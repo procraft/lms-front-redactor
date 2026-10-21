@@ -26,141 +26,142 @@ export type Scalars = {
 
 export interface AbonnementTransactionInput {
   abonnementId: Scalars['Int'];
-  quantity: Scalars['BigDecimal'];
   price: Scalars['BigDecimal'];
+  quantity: Scalars['BigDecimal'];
 }
 
 export interface AddressInput {
-  latitude: Scalars['BigDecimal'];
-  longitude: Scalars['BigDecimal'];
   address1: Scalars['String'];
   address2?: Maybe<Scalars['String']>;
   city?: Maybe<Scalars['String']>;
-  region?: Maybe<Scalars['String']>;
-  zipCode?: Maybe<Scalars['String']>;
   countryCode?: Maybe<Scalars['String']>;
+  latitude: Scalars['BigDecimal'];
+  longitude: Scalars['BigDecimal'];
   notes?: Maybe<Scalars['String']>;
   primary?: Maybe<Scalars['Boolean']>;
+  region?: Maybe<Scalars['String']>;
+  zipCode?: Maybe<Scalars['String']>;
 }
 
 export enum AuthMethod {
-  SMS = 'Sms',
   EMAIL = 'Email',
   PASSWORD = 'Password',
+  SMS = 'Sms',
   TIMELIMITTOKEN = 'TimeLimitToken'
 }
 
 
 export interface BookingClientInput {
+  attachments?: Maybe<Array<PhotoDataInput>>;
+  email?: Maybe<Scalars['String']>;
   firstName?: Maybe<Scalars['String']>;
   lastName?: Maybe<Scalars['String']>;
   middleName?: Maybe<Scalars['String']>;
-  email?: Maybe<Scalars['String']>;
-  phone?: Maybe<Scalars['String']>;
   notes?: Maybe<Scalars['String']>;
-  attachments?: Maybe<Array<PhotoDataInput>>;
   patchMessengers?: Maybe<Array<MessengerPatch>>;
   patchSocials?: Maybe<Array<SocialPatch>>;
+  phone?: Maybe<Scalars['String']>;
 }
 
 export enum CardFieldName {
-  SOCIALTWITTER = 'SocialTwitter',
-  SOCIALOK = 'SocialOk',
-  SOCIALVK = 'SocialVk',
-  SOCIALINSTAGRAM = 'SocialInstagram',
-  SOCIALFACEBOOK = 'SocialFacebook',
-  MESSENGERWHATSAPP = 'MessengerWhatsApp',
-  MESSENGERVIBER = 'MessengerViber',
-  MESSENGERTELEGRAM = 'MessengerTelegram',
-  MESSENGERSKYPE = 'MessengerSkype',
-  MESSENGERIMESSAGE = 'MessengerIMessage',
-  MESSENGERHANGOUTS = 'MessengerHangouts',
-  MESSENGERFACEBOOK = 'MessengerFacebook',
+  ACCEPTAGREEMENTBYDEFAULT = 'AcceptAgreementByDefault',
   ATTACHMENTS = 'Attachments',
-  PHONE = 'Phone',
+  CHILDEMAIL = 'ChildEmail',
   CHILDPHONE = 'ChildPhone',
   COMMENT = 'Comment',
   EMAIL = 'Email',
-  CHILDEMAIL = 'ChildEmail',
   LASTNAME = 'LastName',
+  MESSENGERFACEBOOK = 'MessengerFacebook',
+  MESSENGERHANGOUTS = 'MessengerHangouts',
+  MESSENGERIMESSAGE = 'MessengerIMessage',
+  MESSENGERMAH = 'MessengerMah',
+  MESSENGERSKYPE = 'MessengerSkype',
+  MESSENGERTELEGRAM = 'MessengerTelegram',
+  MESSENGERVIBER = 'MessengerViber',
+  MESSENGERWHATSAPP = 'MessengerWhatsApp',
   MIDDLENAME = 'MiddleName',
-  ACCEPTAGREEMENTBYDEFAULT = 'AcceptAgreementByDefault',
+  NOTIAMWILLBESTUDY = 'NotIamWillBeStudy',
+  PHONE = 'Phone',
   SEPARATECHECKBOXONDOCUMENT = 'SeparateCheckboxOnDocument',
-  NOTIAMWILLBESTUDY = 'NotIamWillBeStudy'
+  SOCIALFACEBOOK = 'SocialFacebook',
+  SOCIALINSTAGRAM = 'SocialInstagram',
+  SOCIALOK = 'SocialOk',
+  SOCIALTWITTER = 'SocialTwitter',
+  SOCIALVK = 'SocialVk'
 }
 
 export enum CardFieldState {
-  REQUIRED = 'Required',
+  DISABLED = 'Disabled',
   ENABLED = 'Enabled',
-  DISABLED = 'Disabled'
+  REQUIRED = 'Required'
 }
 
 export interface CashPaymentAlias {
   __typename?: 'CashPaymentAlias';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
-  name: Scalars['String'];
-  masterId: Scalars['Int'];
   description: Scalars['String'];
+  id: Scalars['ID'];
+  masterId: Scalars['Int'];
+  name: Scalars['String'];
   showInCart: Scalars['Boolean'];
+  uid: Scalars['Int'];
 }
 
 export interface CatalogFieldValue {
   __typename?: 'CatalogFieldValue';
-  /** Первичный ключ элемента в рамках списка полей конкретного элемента каталога */
-  uid: Scalars['String'];
-  fieldId: Scalars['Int'];
-  fieldName: Scalars['String'];
-  optionName: Scalars['String'];
-  optionValue?: Maybe<Scalars['String']>;
-  parents?: Maybe<Scalars['String']>;
-  isSelected: Scalars['Boolean'];
-  isDisplayRemainder?: Maybe<Scalars['Boolean']>;
-  isDefault?: Maybe<Scalars['Boolean']>;
-  /** Используется для группировки по табам */
-  groupName?: Maybe<Scalars['String']>;
+  /** Количество оставшихся мест */
+  availableCount?: Maybe<Scalars['Int']>;
   extraPay: Scalars['BigDecimal'];
   extraPayOriginal?: Maybe<Scalars['BigDecimal']>;
   extraPayPercentage: Scalars['BigDecimal'];
   extraWork: Scalars['BigDecimal'];
   extraWorkPercentage: Scalars['BigDecimal'];
-  /** Количество оставшихся мест */
-  availableCount?: Maybe<Scalars['Int']>;
+  fieldId: Scalars['Int'];
+  fieldName: Scalars['String'];
+  /** Используется для группировки по табам */
+  groupName?: Maybe<Scalars['String']>;
+  isDefault?: Maybe<Scalars['Boolean']>;
+  isDisplayRemainder?: Maybe<Scalars['Boolean']>;
+  isSelected: Scalars['Boolean'];
+  optionName: Scalars['String'];
+  optionValue?: Maybe<Scalars['String']>;
   params?: Maybe<Scalars['String']>;
+  parents?: Maybe<Scalars['String']>;
   /** Кастомный признак типа записи */
   type: CatalogFieldValueType;
+  /** Первичный ключ элемента в рамках списка полей конкретного элемента каталога */
+  uid: Scalars['String'];
 }
 
 export interface CatalogFieldValueInput {
-  fieldId: Scalars['Int'];
-  fieldName?: Maybe<Scalars['String']>;
-  optionName: Scalars['String'];
-  optionValue?: Maybe<Scalars['String']>;
-  parents?: Maybe<Scalars['String']>;
-  isSelected?: Maybe<Scalars['Boolean']>;
   extraPay?: Maybe<Scalars['BigDecimal']>;
   extraPayPercentage?: Maybe<Scalars['BigDecimal']>;
   extraWork?: Maybe<Scalars['BigDecimal']>;
   extraWorkPercentage?: Maybe<Scalars['BigDecimal']>;
+  fieldId: Scalars['Int'];
+  fieldName?: Maybe<Scalars['String']>;
+  isSelected?: Maybe<Scalars['Boolean']>;
+  optionName: Scalars['String'];
+  optionValue?: Maybe<Scalars['String']>;
   params?: Maybe<CatalogFieldValueParamsInput>;
+  parents?: Maybe<Scalars['String']>;
 }
 
 export interface CatalogFieldValueParamsInput {
-  optionUid?: Maybe<Scalars['String']>;
   exactDay?: Maybe<Scalars['Int']>;
+  optionUid?: Maybe<Scalars['String']>;
   trialDays?: Maybe<Scalars['Int']>;
 }
 
 /** Тип поля */
 export enum CatalogFieldValueType {
-  /** Неизвестный тип */
-  UNKNOWN = 'Unknown',
   /** Базовая покупка курса */
   COURSE = 'Course',
+  /** Число занятий */
+  LESSONCOUNT = 'LessonCount',
   /** Подписка */
   SUBSCRIPTION = 'Subscription',
-  /** Число занятий */
-  LESSONCOUNT = 'LessonCount'
+  /** Неизвестный тип */
+  UNKNOWN = 'Unknown'
 }
 
 export interface CatalogItem {
@@ -170,99 +171,99 @@ export interface CatalogItem {
 
 export interface CheckoutPosition {
   __typename?: 'CheckoutPosition';
-  uid: Scalars['Int'];
   catalogItemId?: Maybe<Scalars['Int']>;
   products?: Maybe<Array<CheckoutProduct>>;
+  uid: Scalars['Int'];
 }
 
 export interface CheckoutPriceDetails {
   __typename?: 'CheckoutPriceDetails';
-  strokePrice?: Maybe<Scalars['BigDecimal']>;
   catalogPrice?: Maybe<Scalars['BigDecimal']>;
-  price?: Maybe<Scalars['BigDecimal']>;
-  saleDiscount?: Maybe<Scalars['BigDecimal']>;
-  promoCodeDiscount?: Maybe<Scalars['BigDecimal']>;
-  subscriptionPrice?: Maybe<Scalars['BigDecimal']>;
-  subscriptionFirstPrice?: Maybe<Scalars['BigDecimal']>;
-  hasInstallment: Scalars['Boolean'];
   denyReason?: Maybe<Scalars['String']>;
+  hasInstallment: Scalars['Boolean'];
+  price?: Maybe<Scalars['BigDecimal']>;
+  promoCodeDiscount?: Maybe<Scalars['BigDecimal']>;
+  saleDiscount?: Maybe<Scalars['BigDecimal']>;
+  strokePrice?: Maybe<Scalars['BigDecimal']>;
+  subscriptionFirstPrice?: Maybe<Scalars['BigDecimal']>;
+  subscriptionPrice?: Maybe<Scalars['BigDecimal']>;
 }
 
 export interface CheckoutProduct {
   __typename?: 'CheckoutProduct';
-  name: Scalars['String'];
   amount: Scalars['BigDecimal'];
+  name: Scalars['String'];
 }
 
 export interface ClientForm {
   __typename?: 'ClientForm';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
-  name: Scalars['String'];
-  orgId: Scalars['Int'];
-  isDraft: Scalars['Boolean'];
   createdAt: Scalars['DateTime'];
   deletedAt?: Maybe<Scalars['DateTime']>;
+  id: Scalars['ID'];
+  isDraft: Scalars['Boolean'];
   kind: ClientFormKind;
+  name: Scalars['String'];
+  orgId: Scalars['Int'];
+  uid: Scalars['Int'];
 }
 
 export interface ClientFormAnswer {
   __typename?: 'ClientFormAnswer';
-  uid: Scalars['Int'];
-  responseId: Scalars['Int'];
-  questionId: Scalars['Int'];
   answer?: Maybe<Scalars['String']>;
-  variantId?: Maybe<Scalars['Int']>;
   createdAt: Scalars['DateTime'];
   files?: Maybe<Array<FileMeta>>;
+  questionId: Scalars['Int'];
+  responseId: Scalars['Int'];
+  uid: Scalars['Int'];
+  variantId?: Maybe<Scalars['Int']>;
 }
 
 export interface ClientFormClientAnswer {
-  questionId: Scalars['Int'];
   answer?: Maybe<Scalars['String']>;
   files?: Maybe<Array<FileMetaInput>>;
+  questionId: Scalars['Int'];
   variants?: Maybe<Array<Scalars['Int']>>;
 }
 
 export enum ClientFormKind {
-  NEWMEMBER = 'NewMember',
-  DEFAULT = 'Default'
+  DEFAULT = 'Default',
+  NEWMEMBER = 'NewMember'
 }
 
 export interface ClientFormQuestion {
   __typename?: 'ClientFormQuestion';
-  uid: Scalars['Int'];
+  createdAt: Scalars['DateTime'];
   formId: Scalars['Int'];
-  question: Scalars['String'];
   isMandatory: Scalars['Boolean'];
   kind: ClientFormQuestionKind;
-  createdAt: Scalars['DateTime'];
   orderIndex: Scalars['Float'];
+  question: Scalars['String'];
+  uid: Scalars['Int'];
   variants: Array<ClientFormQuestionVariant>;
 }
 
 export enum ClientFormQuestionKind {
-  INT = 'Int',
-  NUMBER = 'Number',
   FILELIST = 'FileList',
+  INT = 'Int',
   MULTIVARIANT = 'MultiVariant',
-  SINGLEVARIANT = 'SingleVariant',
+  NUMBER = 'Number',
   PARAGRAPH = 'Paragraph',
-  SINGLELINE = 'SingleLine'
+  SINGLELINE = 'SingleLine',
+  SINGLEVARIANT = 'SingleVariant'
 }
 
 export interface ClientFormQuestionVariant {
   __typename?: 'ClientFormQuestionVariant';
-  uid: Scalars['Int'];
-  questionId: Scalars['Int'];
-  name: Scalars['String'];
   createdAt: Scalars['DateTime'];
+  name: Scalars['String'];
   orderIndex: Scalars['Float'];
+  questionId: Scalars['Int'];
+  uid: Scalars['Int'];
 }
 
 export interface ClientFormSubmitExtraFieldsInput {
-  isDraft?: Maybe<Scalars['Boolean']>;
   answers: Array<ClientFormClientAnswer>;
+  isDraft?: Maybe<Scalars['Boolean']>;
 }
 
 export interface ClientFormSubmitExtraFieldsPayload {
@@ -273,92 +274,97 @@ export interface ClientFormSubmitExtraFieldsPayload {
 /** Профиль клиента */
 export interface ClientProfile {
   __typename?: 'ClientProfile';
-  id: Scalars['ID'];
   hasSelfSubmittedOrder: Scalars['Boolean'];
+  id: Scalars['ID'];
 }
 
 /** Контакты пользователя */
 export interface ContactsProfile {
   __typename?: 'ContactsProfile';
-  id: Scalars['ID'];
   email?: Maybe<Scalars['String']>;
+  emails: Array<Email>;
+  id: Scalars['ID'];
+  messengers: Array<Messenger>;
   phone?: Maybe<Scalars['String']>;
+  phones: Array<Phone>;
   primaryEmail?: Maybe<Scalars['String']>;
   primaryPhone?: Maybe<Scalars['String']>;
-  phones: Array<Phone>;
-  emails: Array<Email>;
-  messengers: Array<Messenger>;
   socials: Array<Social>;
 }
 
 export enum CourseFlowBehaviour {
+  CONTINUOUS = 'Continuous',
   MULTIPLE = 'Multiple',
-  SINGLE = 'Single',
-  CONTINUOUS = 'Continuous'
+  SINGLE = 'Single'
 }
 
 export interface CourseItem {
   __typename?: 'CourseItem';
   courseId: Scalars['Int'];
+  courseMeta?: Maybe<CourseItemMeta>;
+  financeDocumentIds: Array<Scalars['Int']>;
   flowId?: Maybe<Scalars['Int']>;
-  tariffId?: Maybe<Scalars['Int']>;
   /** На сколько дней продление. Нужно для prolongation. */
   prolongationDays?: Maybe<Scalars['Int']>;
-  financeDocumentIds: Array<Scalars['Int']>;
-  courseMeta?: Maybe<CourseItemMeta>;
+  tariffId?: Maybe<Scalars['Int']>;
 }
+
+
+export type CourseItemFinanceDocumentIdsArgs = {
+  tariffId?: Maybe<Scalars['Int']>;
+};
 
 export interface CourseItemMeta {
   __typename?: 'CourseItemMeta';
-  courseName: Scalars['String'];
   courseKind: CourseKind;
-  courseSubKindLabel?: Maybe<LangRussianNoun>;
+  courseName: Scalars['String'];
   courseSubKind: CourseSubKind;
-  webinarStartsAt?: Maybe<Scalars['String']>;
+  courseSubKindLabel?: Maybe<LangRussianNoun>;
   webinarHasPassed?: Maybe<Scalars['Boolean']>;
+  webinarStartsAt?: Maybe<Scalars['String']>;
 }
 
 export enum CourseKind {
   ABONNEMENT = 'Abonnement',
+  COURSE = 'Course',
   SUBSCRIPTION = 'Subscription',
-  WEBINAR = 'Webinar',
-  COURSE = 'Course'
+  WEBINAR = 'Webinar'
 }
 
 export interface CoursePublicCustom {
   __typename?: 'CoursePublicCustom';
-  id: Scalars['ID'];
-  name: Scalars['String'];
-  uid: Scalars['Int'];
   catalogItems?: Maybe<Array<OrderCatalogItemFragment>>;
-  tariffs?: Maybe<Array<CourseTariffPublicCustom>>;
-  tariffPerFlowDataItems?: Maybe<Array<CourseTariffFlowPublic>>;
+  id: Scalars['ID'];
   kind?: Maybe<CourseKind>;
+  name: Scalars['String'];
   subKind?: Maybe<CourseSubKind>;
   subKindLabel?: Maybe<LangRussianNoun>;
+  tariffPerFlowDataItems?: Maybe<Array<CourseTariffFlowPublic>>;
+  tariffs?: Maybe<Array<CourseTariffPublicCustom>>;
+  uid: Scalars['Int'];
 }
 
 export enum CourseSubKind {
   ABONNEMENT = 'Abonnement',
   CLUB = 'Club',
-  SUBSCRIPTION = 'Subscription',
-  FORUM = 'Forum',
-  OTHER = 'Other',
-  WORKSHOP = 'Workshop',
-  MASTERCLASS = 'MasterClass',
-  WEBINAR = 'Webinar',
-  FACULTY = 'Faculty',
-  PRERECORDING = 'PreRecording',
-  MARATHON = 'Marathon',
-  INTENSIVE = 'Intensive',
   COURSE = 'Course',
-  TRAINING = 'Training'
+  FACULTY = 'Faculty',
+  FORUM = 'Forum',
+  INTENSIVE = 'Intensive',
+  MARATHON = 'Marathon',
+  MASTERCLASS = 'MasterClass',
+  OTHER = 'Other',
+  PRERECORDING = 'PreRecording',
+  SUBSCRIPTION = 'Subscription',
+  TRAINING = 'Training',
+  WEBINAR = 'Webinar',
+  WORKSHOP = 'Workshop'
 }
 
 export enum CourseTariffFlowBehaviour {
+  CONTINUOUS = 'Continuous',
   MULTIPLE = 'Multiple',
-  SINGLE = 'Single',
-  CONTINUOUS = 'Continuous'
+  SINGLE = 'Single'
 }
 
 export interface CourseTariffFlowPublic {
@@ -366,17 +372,17 @@ export interface CourseTariffFlowPublic {
   courseId: Scalars['Int'];
   courseTariffId: Scalars['Int'];
   flowId: Scalars['Int'];
+  marketingBenefitsComputed: Array<Scalars['String']>;
   priceDetails: CourseTariffPriceDetails;
   /** Условия продления курса */
   prolongation: CourseTariffProlongation;
-  marketingBenefitsComputed: Array<Scalars['String']>;
 }
 
 export interface CourseTariffPriceDetails {
   __typename?: 'CourseTariffPriceDetails';
-  kind: CourseTariffPriceKind;
   /** Изменение цены с учетом даты */
   changeByTime?: Maybe<CourseTariffPriceDetailsChangeByTime>;
+  kind: CourseTariffPriceKind;
 }
 
 export interface CourseTariffPriceDetailsChangeByTime {
@@ -387,20 +393,20 @@ export interface CourseTariffPriceDetailsChangeByTime {
 
 export interface CourseTariffPriceDetailsChangeByTimeItem {
   __typename?: 'CourseTariffPriceDetailsChangeByTimeItem';
+  finishesAt?: Maybe<Scalars['DateTime']>;
   priceMarketing: Scalars['Int'];
   priceReal: Scalars['Int'];
   startsAt?: Maybe<Scalars['DateTime']>;
-  finishesAt?: Maybe<Scalars['DateTime']>;
 }
 
 export enum CourseTariffPriceKind {
-  SUBSCRIPTION = 'Subscription',
   CHANGESBYSALES = 'ChangesBySales',
   CHANGESBYTIME = 'ChangesByTime',
-  FIXEDBYOPTION = 'FixedByOption',
-  FREEBYOPTION = 'FreeByOption',
   FIXED = 'Fixed',
-  FREE = 'Free'
+  FIXEDBYOPTION = 'FixedByOption',
+  FREE = 'Free',
+  FREEBYOPTION = 'FreeByOption',
+  SUBSCRIPTION = 'Subscription'
 }
 
 export interface CourseTariffProlongation {
@@ -410,46 +416,68 @@ export interface CourseTariffProlongation {
 
 export interface CourseTariffProlongationItem {
   __typename?: 'CourseTariffProlongationItem';
-  price: Scalars['Int'];
   periodInDays: Scalars['Int'];
+  price: Scalars['Int'];
 }
 
 export interface CourseTariffPublicCustom {
   __typename?: 'CourseTariffPublicCustom';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
-  name: Scalars['String'];
   courseId: Scalars['Int'];
-  position: Scalars['Int'];
-  isActive: Scalars['Boolean'];
-  ratesVisible: Scalars['Boolean'];
-  withClientForm: Scalars['Boolean'];
   flowBehaviour: CourseTariffFlowBehaviour;
+  id: Scalars['ID'];
+  isActive: Scalars['Boolean'];
   marketingBenefits: Array<Scalars['String']>;
+  name: Scalars['String'];
+  position: Scalars['Int'];
+  ratesVisible: Scalars['Boolean'];
+  uid: Scalars['Int'];
+  withClientForm: Scalars['Boolean'];
 }
 
 export interface CreateLandingOrderInput {
-  positions: Array<OrderPositionInput>;
-  locationId?: Maybe<Scalars['Int']>;
   address?: Maybe<AddressInput>;
-  deliveryId?: Maybe<Scalars['Int']>;
-  selectedTime?: Maybe<Array<OrderSelectedTimeInput>>;
-  isMultiday?: Maybe<Scalars['Boolean']>;
   clientMutationId?: Maybe<Scalars['String']>;
-  promoCode?: Maybe<Scalars['String']>;
-  paymentSchemaUid?: Maybe<Scalars['String']>;
-  paymentSchemaIndexes?: Maybe<Array<Scalars['Int']>>;
+  deliveryId?: Maybe<Scalars['Int']>;
+  isMultiday?: Maybe<Scalars['Boolean']>;
+  locationId?: Maybe<Scalars['Int']>;
   /** Поэтапная оплата */
   partialPayment?: Maybe<Scalars['Boolean']>;
+  partnerCode?: Maybe<Scalars['String']>;
+  paymentSchemaIndexes?: Maybe<Array<Scalars['Int']>>;
+  paymentSchemaUid?: Maybe<Scalars['String']>;
+  positions: Array<OrderPositionInput>;
+  promoCode?: Maybe<Scalars['String']>;
+  selectedTime?: Maybe<Array<OrderSelectedTimeInput>>;
   sourceUrl: Scalars['String'];
-  timezoneOffset?: Maybe<Scalars['Int']>;
   timezoneName?: Maybe<Scalars['String']>;
+  timezoneOffset?: Maybe<Scalars['Int']>;
 }
 
 export interface CreateLandingTemplateInput {
   patch: LandingTemplateCreateInput;
 }
 
+
+export interface DepositTopupConfig {
+  __typename?: 'DepositTopupConfig';
+  /** Id бонусной валюты */
+  bonusCurrencyId: Scalars['Int'];
+  /** Название бонусной валюты */
+  bonusCurrencyName: Scalars['String'];
+  /** Максимум единиц к покупке (если задан) */
+  limit?: Maybe<Scalars['Int']>;
+  /** Курс: рубли за единицу бонусной валюты (руб. = Q × rate) */
+  rate: Scalars['BigDecimal'];
+}
+
+/** Валюта показа. Первый элемент списка — валюта Organization с rate = 1. Правила отбора считает lms-back, клиент их не знает. */
+export interface DisplayCurrency {
+  __typename?: 'DisplayCurrency';
+  /** Код валюты (RUB, USD, …) */
+  currency: Scalars['String'];
+  /** Сколько единиц валюты Organization за 1 единицу этой валюты */
+  rate: Scalars['BigDecimal'];
+}
 
 export interface Email {
   __typename?: 'Email';
@@ -464,54 +492,60 @@ export interface EmailTransport {
 
 export interface FileData {
   __typename?: 'FileData';
-  url: Scalars['String'];
   fileName?: Maybe<Scalars['String']>;
+  url: Scalars['String'];
 }
 
 export interface FileMeta {
   __typename?: 'FileMeta';
-  size: Scalars['Int'];
-  url: Scalars['String'];
+  customInfo?: Maybe<Scalars['String']>;
+  lastModified: Scalars['Float'];
   mimeType: Scalars['String'];
   name: Scalars['String'];
-  lastModified: Scalars['Float'];
-  customInfo?: Maybe<Scalars['String']>;
+  size: Scalars['Int'];
+  url: Scalars['String'];
 }
 
 export interface FileMetaInput {
-  size: Scalars['Int'];
-  url: Scalars['String'];
+  customInfo?: Maybe<Scalars['String']>;
+  lastModified: Scalars['Float'];
   mimeType: Scalars['String'];
   name: Scalars['String'];
-  lastModified: Scalars['Float'];
-  customInfo?: Maybe<Scalars['String']>;
+  size: Scalars['Int'];
+  url: Scalars['String'];
 }
 
 export interface FinanceDocument {
   __typename?: 'FinanceDocument';
+  deletedAt?: Maybe<Scalars['DateTime']>;
+  fileName: Scalars['String'];
+  kind: Scalars['String'];
+  name: Scalars['String'];
+  required: Scalars['Boolean'];
   uid: Scalars['Int'];
   url: Scalars['String'];
-  fileName: Scalars['String'];
-  name: Scalars['String'];
-  kind: Scalars['String'];
-  required: Scalars['Boolean'];
+}
+
+export interface FinanceDocumentConsentInput {
+  agreed: Scalars['Boolean'];
+  financeDocumentId: Scalars['Int'];
 }
 
 export interface FlowPublicCustom {
   __typename?: 'FlowPublicCustom';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
-  name: Scalars['String'];
   colorStyle: Scalars['String'];
-  startsAt?: Maybe<Scalars['DateTime']>;
   finishesAt?: Maybe<Scalars['DateTime']>;
+  id: Scalars['ID'];
   kind: CourseFlowBehaviour;
+  name: Scalars['String'];
+  startsAt?: Maybe<Scalars['DateTime']>;
+  uid: Scalars['Int'];
 }
 
 export interface ItemOrderConditionData {
   __typename?: 'ItemOrderConditionData';
-  shouldContainAll: Scalars['Boolean'];
   catalogItems: Array<OrderCatalogItemFragment>;
+  shouldContainAll: Scalars['Boolean'];
 }
 
 
@@ -523,19 +557,22 @@ export interface LandingCardField {
 
 export interface LandingOrderPayload {
   __typename?: 'LandingOrderPayload';
-  order?: Maybe<OrderCustom>;
   denyReason?: Maybe<Scalars['String']>;
+  order?: Maybe<OrderCustom>;
 }
 
 export interface LandingSite {
   __typename?: 'LandingSite';
+  background?: Maybe<PhotoData>;
+  cardFields: Array<LandingCardField>;
+  cartAuthMethods: Array<AuthMethod>;
+  cartDefaultAuthMethod?: Maybe<AuthMethod>;
+  extraScript?: Maybe<Scalars['String']>;
   id: Scalars['ID'];
   registerAuthMethod?: Maybe<AuthMethod>;
-  cardFields: Array<LandingCardField>;
-  background?: Maybe<PhotoData>;
-  extraScript?: Maybe<Scalars['String']>;
-  verificationCode?: Maybe<Scalars['String']>;
+  searchEngineIndexingDisabled: Scalars['Boolean'];
   showFeedbackWidget?: Maybe<Scalars['Boolean']>;
+  verificationCode?: Maybe<Scalars['String']>;
 }
 
 export interface LandingSitePrivate {
@@ -545,48 +582,48 @@ export interface LandingSitePrivate {
 }
 
 export interface LandingTemplateCreateInput {
-  description?: Maybe<Scalars['String']>;
-  parentId?: Maybe<Scalars['Int']>;
-  uri?: Maybe<Scalars['String']>;
   component: Scalars['String'];
   components: Scalars['Json'];
-  props: Scalars['Json'];
+  description?: Maybe<Scalars['String']>;
   name: Scalars['String'];
+  parentId?: Maybe<Scalars['Int']>;
+  props: Scalars['Json'];
+  uri?: Maybe<Scalars['String']>;
 }
 
 export interface LandingTemplateUpdateInput {
-  description?: Maybe<Scalars['String']>;
-  parentId?: Maybe<Scalars['Int']>;
-  uri?: Maybe<Scalars['String']>;
   component?: Maybe<Scalars['String']>;
   components?: Maybe<Scalars['Json']>;
-  props?: Maybe<Scalars['Json']>;
+  description?: Maybe<Scalars['String']>;
   name?: Maybe<Scalars['String']>;
+  parentId?: Maybe<Scalars['Int']>;
+  props?: Maybe<Scalars['Json']>;
+  uri?: Maybe<Scalars['String']>;
 }
 
 export interface LandingTemplateFragment {
   __typename?: 'LandingTemplate__Fragment';
+  component: Scalars['String'];
+  components: Scalars['Json'];
+  description?: Maybe<Scalars['String']>;
+  /** Иконка сайта */
+  favicon?: Maybe<PhotoData>;
   foo?: Maybe<Scalars['Boolean']>;
   id: Scalars['ID'];
   name: Scalars['String'];
-  component: Scalars['String'];
-  description?: Maybe<Scalars['String']>;
-  components: Scalars['Json'];
   props: Scalars['Json'];
   uri?: Maybe<Scalars['String']>;
-  /** Иконка сайта */
-  favicon?: Maybe<PhotoData>;
 }
 
 /** Роль пользователя */
 export interface LandingViewerUserRoleFragment {
   __typename?: 'LandingViewerUserRole_Fragment';
+  auths: Array<UserAuth>;
+  client: ClientProfile;
+  contacts: ContactsProfile;
+  human: UserHuman;
   id?: Maybe<Scalars['ID']>;
   uid: Scalars['Int'];
-  auths: Array<UserAuth>;
-  human: UserHuman;
-  contacts: ContactsProfile;
-  client: ClientProfile;
 }
 
 export interface LandintTemplatePayload {
@@ -602,22 +639,22 @@ export enum LangGender {
 
 export interface LangRussianNoun {
   __typename?: 'LangRussianNoun';
-  valueNominative: Scalars['String'];
-  valueGenitive: Scalars['String'];
-  valueAccusative: Scalars['String'];
-  valueDative: Scalars['String'];
-  valueInstrumental: Scalars['String'];
-  valuePrepositional: Scalars['String'];
   createdAt: Scalars['DateTime'];
   gender: LangGender;
+  valueAccusative: Scalars['String'];
+  valueDative: Scalars['String'];
+  valueGenitive: Scalars['String'];
+  valueInstrumental: Scalars['String'];
+  valueNominative: Scalars['String'];
+  valuePrepositional: Scalars['String'];
 }
 
 export interface MasterClientProfileCommon {
   __typename?: 'MasterClientProfileCommon';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
   extraFieldsAnswers: Array<ClientFormAnswer>;
+  id: Scalars['ID'];
   supervised: Array<UserProfileCustom>;
+  uid: Scalars['Int'];
 }
 
 export interface MasterClientRole {
@@ -628,30 +665,35 @@ export interface MasterClientRole {
 
 export interface MasterProfileCustom {
   __typename?: 'MasterProfileCustom';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
-  label?: Maybe<Scalars['String']>;
-  documents?: Maybe<Array<FinanceDocument>>;
-  installmentComment: Scalars['String'];
-  currency: Scalars['String'];
   cashPaymentAliases: Array<CashPaymentAlias>;
+  currency: Scalars['String'];
+  documents?: Maybe<Array<FinanceDocument>>;
+  id: Scalars['ID'];
+  installmentComment: Scalars['String'];
+  label?: Maybe<Scalars['String']>;
   /** Лого организации */
   orgPhoto?: Maybe<PhotoData>;
+  uid: Scalars['Int'];
 }
 
+
+export type MasterProfileCustomDocumentsArgs = {
+  withDeleted?: Maybe<Scalars['Boolean']>;
+};
+
 export enum MeetExpectation {
-  /** Выше ожиданий */
-  OVEREXPECTATION = 'OverExpectation',
   /** Как ожидалось */
   ASEXPECTED = 'AsExpected',
   /** Ниже ожиданий */
-  BELOWEXPECTATION = 'BelowExpectation'
+  BELOWEXPECTATION = 'BelowExpectation',
+  /** Выше ожиданий */
+  OVEREXPECTATION = 'OverExpectation'
 }
 
 export interface Messenger {
   __typename?: 'Messenger';
-  service: MessengerServices;
   account: Scalars['String'];
+  service: MessengerServices;
 }
 
 export interface MessengerPatch {
@@ -660,78 +702,52 @@ export interface MessengerPatch {
 }
 
 export enum MessengerServices {
-  WHATSAPP = 'WhatsApp',
-  VIBER = 'Viber',
-  TELEGRAM = 'Telegram',
+  FACEBOOK = 'Facebook',
+  HANGOUTS = 'Hangouts',
+  IMESSAGE = 'IMessage',
   MAH = 'Mah',
   SKYPE = 'Skype',
-  IMESSAGE = 'IMessage',
-  HANGOUTS = 'Hangouts',
-  FACEBOOK = 'Facebook'
+  TELEGRAM = 'Telegram',
+  VIBER = 'Viber',
+  WHATSAPP = 'WhatsApp'
 }
 
 export interface Mutation {
   __typename?: 'Mutation';
-  /** Создание заказа. Необходимо передать минимум одну позицию. */
-  createLandingOrder?: Maybe<LandingOrderPayload>;
-  /** Обновление заказа */
-  updateLandingOrder?: Maybe<LandingOrderPayload>;
-  /** Подтверждение заказа */
-  submitLandingOrder?: Maybe<LandingOrderPayload>;
-  /** Запрос СМС кода для авторизации для существующих клиентов */
-  sendSmsCode?: Maybe<RestApiPayload>;
-  /** Авторизация */
-  login?: Maybe<RestApiPayload>;
   /** Регистрация или авторизация клиента по телефону */
   authClientByPhone?: Maybe<RestApiPayload>;
   /** Регистрация или авторизация кастомера по телефону */
   authCustomer?: Maybe<RestApiPayload>;
-  deleteLandingTemplateCustom: Scalars['Boolean'];
-  /** Создание шаблона */
-  createLandingTemplate?: Maybe<LandintTemplatePayload>;
-  /** Обновление шаблона */
-  updateLandingTemplate?: Maybe<LandintTemplatePayload>;
   /** @deprecated Больше не нужно */
   clientFormSubmitExtraFields: ClientFormSubmitExtraFieldsPayload;
-  /** Получаем подписанный УРЛ для загрузки файлов */
-  s3getSignedUrl: Scalars['String'];
+  /** Создание заказа. Необходимо передать минимум одну позицию. */
+  createLandingOrder?: Maybe<LandingOrderPayload>;
+  /** Создание шаблона */
+  createLandingTemplate?: Maybe<LandintTemplatePayload>;
+  deleteLandingTemplateCustom: Scalars['Boolean'];
+  /** Авторизация */
+  login?: Maybe<RestApiPayload>;
+  /** Ссылка на загрузку файла и его публичный адрес */
+  s3SignUpload: S3SignedUpload;
   /**
    * Загрузка файла
    * @deprecated Пока не реализовано
    */
   s3Upload: Scalars['String'];
+  /**
+   * Получаем подписанный УРЛ для загрузки файлов
+   * @deprecated Публичный адрес файла из этой ссылки не вычисляется, используйте s3SignUpload
+   */
+  s3getSignedUrl: Scalars['String'];
+  /** Запрос СМС кода для авторизации для существующих клиентов */
+  sendSmsCode?: Maybe<RestApiPayload>;
+  /** Подтверждение заказа */
+  submitLandingOrder?: Maybe<LandingOrderPayload>;
+  /** Обновление заказа */
+  updateLandingOrder?: Maybe<LandingOrderPayload>;
+  /** Обновление шаблона */
+  updateLandingTemplate?: Maybe<LandintTemplatePayload>;
 }
-
-
-export type MutationCreateLandingOrderArgs = {
-  input: CreateLandingOrderInput;
-};
-
-
-export type MutationUpdateLandingOrderArgs = {
-  input: UpdateLandingOrderInput;
-};
-
-
-export type MutationSubmitLandingOrderArgs = {
-  input: SubmitLandingOrderInput;
-};
-
-
-export type MutationSendSmsCodeArgs = {
-  token?: Maybe<Scalars['String']>;
-  shouldExist?: Maybe<Scalars['Boolean']>;
-  phone: Scalars['String'];
-  promoCode?: Maybe<Scalars['String']>;
-  promoCodeIsFromCookie?: Maybe<Scalars['Boolean']>;
-};
-
-
-export type MutationLoginArgs = {
-  phone: Scalars['String'];
-  smsCode: Scalars['String'];
-  smsToken: Scalars['String'];
-};
 
 
 export type MutationAuthClientByPhoneArgs = {
@@ -742,29 +758,14 @@ export type MutationAuthClientByPhoneArgs = {
 
 
 export type MutationAuthCustomerArgs = {
+  code?: Maybe<Scalars['String']>;
+  login?: Maybe<Scalars['String']>;
+  method?: Maybe<Scalars['String']>;
   orgId: Scalars['Int'];
   phone?: Maybe<Scalars['String']>;
   smsCode?: Maybe<Scalars['String']>;
   smsToken?: Maybe<Scalars['String']>;
-  method?: Maybe<Scalars['String']>;
-  login?: Maybe<Scalars['String']>;
-  code?: Maybe<Scalars['String']>;
   token?: Maybe<Scalars['String']>;
-};
-
-
-export type MutationDeleteLandingTemplateCustomArgs = {
-  id: Scalars['ID'];
-};
-
-
-export type MutationCreateLandingTemplateArgs = {
-  input: CreateLandingTemplateInput;
-};
-
-
-export type MutationUpdateLandingTemplateArgs = {
-  input: UpdateLandingTemplateInput;
 };
 
 
@@ -773,9 +774,31 @@ export type MutationClientFormSubmitExtraFieldsArgs = {
 };
 
 
-export type MutationS3getSignedUrlArgs = {
-  objectName: Scalars['String'];
+export type MutationCreateLandingOrderArgs = {
+  input: CreateLandingOrderInput;
+};
+
+
+export type MutationCreateLandingTemplateArgs = {
+  input: CreateLandingTemplateInput;
+};
+
+
+export type MutationDeleteLandingTemplateCustomArgs = {
+  id: Scalars['ID'];
+};
+
+
+export type MutationLoginArgs = {
+  phone: Scalars['String'];
+  smsCode: Scalars['String'];
+  smsToken: Scalars['String'];
+};
+
+
+export type MutationS3SignUploadArgs = {
   contentType: Scalars['String'];
+  objectName: Scalars['String'];
 };
 
 
@@ -783,18 +806,49 @@ export type MutationS3UploadArgs = {
   file: Scalars['Upload'];
 };
 
+
+export type MutationS3getSignedUrlArgs = {
+  contentType: Scalars['String'];
+  objectName: Scalars['String'];
+};
+
+
+export type MutationSendSmsCodeArgs = {
+  phone: Scalars['String'];
+  promoCode?: Maybe<Scalars['String']>;
+  promoCodeIsFromCookie?: Maybe<Scalars['Boolean']>;
+  shouldExist?: Maybe<Scalars['Boolean']>;
+  token?: Maybe<Scalars['String']>;
+};
+
+
+export type MutationSubmitLandingOrderArgs = {
+  input: SubmitLandingOrderInput;
+};
+
+
+export type MutationUpdateLandingOrderArgs = {
+  input: UpdateLandingOrderInput;
+};
+
+
+export type MutationUpdateLandingTemplateArgs = {
+  input: UpdateLandingTemplateInput;
+};
+
 export interface OrderCatalogItemMaster {
   __typename?: 'OrderCatalogItemMaster';
+  currency: Scalars['String'];
   id: Scalars['ID'];
   uid: Scalars['Int'];
-  currency: Scalars['String'];
 }
 
 export interface OrderCatalogItemOrg {
   __typename?: 'OrderCatalogItemOrg';
   contacts: OrderCatalogItemOrgContacts;
-  sendingTransport?: Maybe<OrderCatalogItemOrgSendingTransport>;
+  displayCurrencies: Array<DisplayCurrency>;
   language?: Maybe<Scalars['String']>;
+  sendingTransport?: Maybe<OrderCatalogItemOrgSendingTransport>;
 }
 
 export interface OrderCatalogItemOrgContacts {
@@ -814,37 +868,39 @@ export interface OrderCatalogItemOrgSendingTransport {
 
 export interface OrderCatalogItemFragment {
   __typename?: 'OrderCatalogItem_Fragment';
+  /** Тариф */
+  Tariff?: Maybe<CourseTariffPublicCustom>;
+  course?: Maybe<CourseItem>;
+  depositTopup?: Maybe<DepositTopupConfig>;
+  /** Опции с ценами */
+  fieldValues?: Maybe<Array<CatalogFieldValue>>;
   id: Scalars['ID'];
-  uid: Scalars['Int'];
+  kind?: Maybe<Scalars['String']>;
+  master?: Maybe<OrderCatalogItemMaster>;
   name: Scalars['String'];
+  org?: Maybe<OrderCatalogItemOrg>;
+  partialPayment?: Maybe<PartialPayment>;
+  /** Стоимость при использовании промокода */
+  priceWithPromoCode?: Maybe<Scalars['Float']>;
+  /** Примененный промокод */
+  promoCode?: Maybe<PromoCodeFragment>;
+  /** Отзывы */
+  reviews?: Maybe<OrderReviewsConnection>;
+  /** Количество отзывов */
+  reviewsCount?: Maybe<Scalars['Int']>;
+  sales?: Maybe<Array<SaleCustom>>;
   /** @deprecated Заголовки для формирования заказа */
   title: Array<Scalars['String']>;
+  uid: Scalars['Int'];
   /** Цена */
   unitPrice?: Maybe<Scalars['Float']>;
   /** Старая цена */
   unitPriceOriginal?: Maybe<Scalars['Float']>;
-  org?: Maybe<OrderCatalogItemOrg>;
-  master?: Maybe<OrderCatalogItemMaster>;
-  course?: Maybe<CourseItem>;
-  /** Тариф */
-  Tariff?: Maybe<CourseTariffPublicCustom>;
-  sales?: Maybe<Array<SaleCustom>>;
-  /** Примененный промокод */
-  promoCode?: Maybe<PromoCodeFragment>;
-  /** Стоимость при использовании промокода */
-  priceWithPromoCode?: Maybe<Scalars['Float']>;
-  /** Количество отзывов */
-  reviewsCount?: Maybe<Scalars['Int']>;
-  /** Отзывы */
-  reviews?: Maybe<OrderReviewsConnection>;
-  /** Опции с ценами */
-  fieldValues?: Maybe<Array<CatalogFieldValue>>;
-  partialPayment?: Maybe<PartialPayment>;
 }
 
 
-export type OrderCatalogItemFragmentPromoCodeArgs = {
-  code: Scalars['String'];
+export type OrderCatalogItemFragmentPartialPaymentArgs = {
+  fieldValues?: Maybe<Scalars['String']>;
 };
 
 
@@ -853,87 +909,90 @@ export type OrderCatalogItemFragmentPriceWithPromoCodeArgs = {
 };
 
 
-export type OrderCatalogItemFragmentPartialPaymentArgs = {
-  fieldValues?: Maybe<Scalars['String']>;
+export type OrderCatalogItemFragmentPromoCodeArgs = {
+  code: Scalars['String'];
 };
 
 export interface OrderCondition {
   __typename?: 'OrderCondition';
-  kind: Scalars['String'];
   data?: Maybe<OrderConditionData>;
+  kind: Scalars['String'];
 }
 
 export type OrderConditionData = ItemOrderConditionData | PriceOrderConditionData;
 
 export interface OrderCustom {
   __typename?: 'OrderCustom';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
-  price?: Maybe<Scalars['Float']>;
-  /** Цена с учетом всех скидок */
-  salePrice?: Maybe<Scalars['Float']>;
-  /** Оригинальная цена без каких-либо скидок */
-  strokePrice?: Maybe<Scalars['Float']>;
+  availableBonusDiscount?: Maybe<Scalars['BigDecimal']>;
   /** Оригинальная цена без каких-либо скидок */
   catalogPrice?: Maybe<Scalars['Float']>;
-  saleDiscount?: Maybe<Scalars['BigDecimal']>;
-  promoCodeDiscount?: Maybe<Scalars['BigDecimal']>;
-  availableBonusDiscount?: Maybe<Scalars['BigDecimal']>;
-  subscriptionPrice?: Maybe<Scalars['BigDecimal']>;
-  subscriptionFirstPrice?: Maybe<Scalars['BigDecimal']>;
-  status: OrderStatus;
-  paymentUrl?: Maybe<Scalars['String']>;
+  /** Сумма индивидуальной (персональной) скидки клиента на оплату */
+  clientDiscount?: Maybe<Scalars['BigDecimal']>;
+  contractOfferIds: Array<Scalars['Int']>;
+  id: Scalars['ID'];
+  isMultiday?: Maybe<Scalars['Boolean']>;
   /** Суммы поэтапной оплаты */
   partialPrices: Array<PartialPrice>;
-  isMultiday?: Maybe<Scalars['Boolean']>;
-  contractOfferIds: Array<Scalars['Int']>;
+  paymentUrl?: Maybe<Scalars['String']>;
+  positions: Array<OrderPosition>;
+  price?: Maybe<Scalars['Float']>;
+  priceDetails?: Maybe<PriceDetails>;
+  promoCode?: Maybe<PromoCodeFragment>;
+  promoCodeDiscount?: Maybe<Scalars['BigDecimal']>;
+  saleDiscount?: Maybe<Scalars['BigDecimal']>;
+  /** Цена с учетом всех скидок */
+  salePrice?: Maybe<Scalars['Float']>;
+  status: OrderStatus;
+  /** Оригинальная цена без каких-либо скидок */
+  strokePrice?: Maybe<Scalars['Float']>;
+  subscriptionFirstPrice?: Maybe<Scalars['BigDecimal']>;
+  subscriptionPrice?: Maybe<Scalars['BigDecimal']>;
+  uid: Scalars['Int'];
   /** Схема платы заказа */
   usedPartialPayment?: Maybe<UsedPartialPayment>;
-  positions: Array<OrderPosition>;
-  promoCode?: Maybe<PromoCodeFragment>;
 }
 
 export interface OrderPosition {
   __typename?: 'OrderPosition';
-  uid: Scalars['Int'];
-  name: Scalars['String'];
-  quantity: Scalars['Float'];
-  usedCapacity: Scalars['Int'];
-  price?: Maybe<Scalars['Float']>;
-  work?: Maybe<Scalars['Float']>;
   catalogItemId?: Maybe<Scalars['Int']>;
-  parentId?: Maybe<Scalars['Int']>;
-  sales: Array<SaleOrderPosition>;
-  partialPayment: PartialPayment;
-  item?: Maybe<CatalogItem>;
   checkoutProducts?: Maybe<Array<CheckoutProduct>>;
+  item?: Maybe<CatalogItem>;
+  name: Scalars['String'];
+  parentId?: Maybe<Scalars['Int']>;
+  partialPayment: PartialPayment;
+  price?: Maybe<Scalars['Float']>;
+  quantity: Scalars['Float'];
+  sales: Array<SaleOrderPosition>;
+  uid: Scalars['Int'];
+  usedCapacity: Scalars['Int'];
+  work?: Maybe<Scalars['Float']>;
 }
 
 export interface OrderPositionInput {
-  name: Scalars['String'];
-  quantity: Scalars['BigDecimal'];
-  usedCapacity: Scalars['Int'];
-  price?: Maybe<Scalars['BigDecimal']>;
-  work?: Maybe<Scalars['BigDecimal']>;
-  fieldValues?: Maybe<Array<CatalogFieldValueInput>>;
   abonnementTransactions?: Maybe<Array<AbonnementTransactionInput>>;
   catalogItemId?: Maybe<Scalars['Int']>;
-  parentId?: Maybe<Scalars['Int']>;
-  sales?: Maybe<Array<SaleOrderPositionInput>>;
+  fieldValues?: Maybe<Array<CatalogFieldValueInput>>;
   id?: Maybe<Scalars['Int']>;
+  name: Scalars['String'];
+  parentId?: Maybe<Scalars['Int']>;
+  price?: Maybe<Scalars['BigDecimal']>;
+  quantity: Scalars['BigDecimal'];
+  sales?: Maybe<Array<SaleOrderPositionInput>>;
   subscriptionPeriod?: Maybe<TimeUnitWithAmountInput>;
+  usedCapacity: Scalars['Int'];
+  work?: Maybe<Scalars['BigDecimal']>;
 }
 
 export interface OrderReviewCustom {
   __typename?: 'OrderReviewCustom';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
-  rating: Scalars['Int'];
-  timeCreated: Scalars['DateTime'];
-  text?: Maybe<Scalars['String']>;
-  reply?: Maybe<Scalars['String']>;
-  meetExpectation?: Maybe<MeetExpectation>;
   client: Scalars['String'];
+  id: Scalars['ID'];
+  meetExpectation?: Maybe<MeetExpectation>;
+  rating: Scalars['Int'];
+  reply?: Maybe<Scalars['String']>;
+  text?: Maybe<Scalars['String']>;
+  timeCreated: Scalars['DateTime'];
+  uid: Scalars['Int'];
 }
 
 export interface OrderReviewsConnection {
@@ -952,39 +1011,39 @@ export interface OrderSelectedTimeInput {
 }
 
 export enum OrderStatus {
-  FAKE = 'Fake',
-  NOSHOW = 'NoShow',
+  APPROVED = 'Approved',
+  AUTORENEW = 'AutoRenew',
+  AUTORENEWFAILED = 'AutoRenewFailed',
   CANCELLED = 'Cancelled',
   COMPLETED = 'Completed',
-  AUTORENEWFAILED = 'AutoRenewFailed',
-  AUTORENEW = 'AutoRenew',
   DONE = 'Done',
-  PAUSED = 'Paused',
+  DRAFT = 'Draft',
+  FAKE = 'Fake',
   INPROGRESS = 'InProgress',
-  APPROVED = 'Approved',
-  OFFERACCEPTING = 'OfferAccepting',
-  TIMEAPPROVING = 'TimeApproving',
+  LEAD = 'Lead',
   MASTERAPPROVING = 'MasterApproving',
   NEW = 'New',
+  NOSHOW = 'NoShow',
+  OFFERACCEPTING = 'OfferAccepting',
+  PAUSED = 'Paused',
   TEASER = 'Teaser',
-  LEAD = 'Lead',
-  DRAFT = 'Draft'
+  TIMEAPPROVING = 'TimeApproving'
 }
 
 export interface PartialPayment {
   __typename?: 'PartialPayment';
-  kind: Scalars['String'];
   complex?: Maybe<Array<PartialPaymentComplexItem>>;
   complexDefaultUid?: Maybe<Scalars['String']>;
   firstPayment?: Maybe<Scalars['BigDecimal']>;
+  kind: Scalars['String'];
 }
 
 export interface PartialPaymentComplexItem {
   __typename?: 'PartialPaymentComplexItem';
-  uid: Scalars['String'];
-  name: Scalars['String'];
   description: Scalars['String'];
+  name: Scalars['String'];
   triggerKind: Scalars['String'];
+  uid: Scalars['String'];
 }
 
 /** Этап оплаты */
@@ -994,8 +1053,9 @@ export interface PartialPrice {
   amount: Scalars['Float'];
   /** Крайний срок оплаты */
   deadline?: Maybe<Scalars['DateTime']>;
-  selectionUnitNames: Array<Scalars['String']>;
+  name?: Maybe<Scalars['String']>;
   priority: Scalars['Int'];
+  selectionUnitNames: Array<Scalars['String']>;
 }
 
 export interface Phone {
@@ -1005,30 +1065,42 @@ export interface Phone {
 
 export interface PhotoData {
   __typename?: 'PhotoData';
-  url: Scalars['String'];
-  size?: Maybe<Scalars['Int']>;
-  width?: Maybe<Scalars['Int']>;
   height?: Maybe<Scalars['Int']>;
+  size?: Maybe<Scalars['Int']>;
+  url: Scalars['String'];
+  width?: Maybe<Scalars['Int']>;
 }
 
 export interface PhotoDataInput {
-  url: Scalars['String'];
-  size?: Maybe<Scalars['Int']>;
-  width?: Maybe<Scalars['Int']>;
   height?: Maybe<Scalars['Int']>;
+  size?: Maybe<Scalars['Int']>;
+  url: Scalars['String'];
+  width?: Maybe<Scalars['Int']>;
+}
+
+export interface PriceDetails {
+  __typename?: 'PriceDetails';
+  choicePrice?: Maybe<Scalars['BigDecimal']>;
+  customDiscount?: Maybe<Scalars['BigDecimal']>;
+  hiddenPayments?: Maybe<Scalars['BigDecimal']>;
+  name?: Maybe<Scalars['String']>;
+  promoCodeDiscount?: Maybe<Scalars['BigDecimal']>;
+  saleDiscount?: Maybe<Scalars['BigDecimal']>;
+  schemaMarkup?: Maybe<Scalars['BigDecimal']>;
+  strokePrice?: Maybe<Scalars['BigDecimal']>;
 }
 
 export interface PriceOrderConditionData {
   __typename?: 'PriceOrderConditionData';
-  kind: PriceOrderConditionKind;
   from?: Maybe<Scalars['BigDecimal']>;
+  kind: PriceOrderConditionKind;
   to?: Maybe<Scalars['BigDecimal']>;
 }
 
 export enum PriceOrderConditionKind {
+  BETWEEN = 'Between',
   FROM = 'From',
-  TO = 'To',
-  BETWEEN = 'Between'
+  TO = 'To'
 }
 
 /** Текущий авторизованный пользователь */
@@ -1037,84 +1109,73 @@ export interface PrivateApiLandingViewer {
   id: Scalars['ID'];
   /** Пользователь имеет право редактировать сайт */
   isEditor: Scalars['Boolean'];
-  user?: Maybe<LandingViewerUserRoleFragment>;
   landing?: Maybe<LandingSitePrivate>;
   masterClientCommon?: Maybe<MasterClientProfileCommon>;
+  user?: Maybe<LandingViewerUserRoleFragment>;
 }
 
 export interface PromoCodeFragment {
   __typename?: 'PromoCode_Fragment';
-  id: Scalars['ID'];
-  code: Scalars['String'];
-  value: Scalars['Float'];
-  unit: Scalars['String'];
   activeFrom?: Maybe<Scalars['String']>;
   activeTill?: Maybe<Scalars['String']>;
+  code: Scalars['String'];
+  id: Scalars['ID'];
   isActive: Scalars['Boolean'];
+  unit: Scalars['String'];
+  value: Scalars['Float'];
 }
 
 /** Основной объект просмотра сайта */
 export interface PublicLandingViewer {
   __typename?: 'PublicLandingViewer';
-  id: Scalars['ID'];
+  checkoutPositions: Array<CheckoutPosition>;
+  checkoutPriceDetails?: Maybe<CheckoutPriceDetails>;
   /** Prevent import * as Types error */
   foo?: Maybe<Scalars['Boolean']>;
-  master: PublicMasterRole;
+  id: Scalars['ID'];
   landing?: Maybe<LandingSite>;
-  checkoutPriceDetails?: Maybe<CheckoutPriceDetails>;
-  registerAuthMethod?: Maybe<AuthMethod>;
-  checkoutPositions: Array<CheckoutPosition>;
-  sendingTransport?: Maybe<SendingTransport>;
+  master: PublicMasterRole;
   org?: Maybe<ViewerOrgProfile>;
+  registerAuthMethod?: Maybe<AuthMethod>;
+  sendingTransport?: Maybe<SendingTransport>;
 }
 
 export interface PublicMasterRole {
   __typename?: 'PublicMasterRole';
-  uid: Scalars['Int'];
+  contacts: ContactsProfile;
   hasPromoCode: Scalars['Boolean'];
   master: MasterProfileCustom;
-  contacts: ContactsProfile;
   sendingTransport?: Maybe<SendingTransport>;
   /** Ссылка на приложение студента */
   studentUrl?: Maybe<Scalars['String']>;
+  uid: Scalars['Int'];
 }
 
 export interface Query {
   __typename?: 'Query';
-  /** Текущий авторизованный пользователь */
-  me?: Maybe<PrivateApiLandingViewer>;
-  viewer: PublicLandingViewer;
-  /** Список шаблонов */
-  templates: Array<LandingTemplateFragment>;
-  /** Шаблон */
-  template?: Maybe<LandingTemplateFragment>;
-  courses: Array<CoursePublicCustom>;
   course?: Maybe<CoursePublicCustom>;
-  /** Элемент каталога в заказе */
-  orderCatalogItem?: Maybe<OrderCatalogItemFragment>;
-  /** Список файлов и папок в заданной директории */
-  staticFiles: Array<StaticFile>;
+  courses: Array<CoursePublicCustom>;
   /** Вопросы анкет для новых пользователей */
   extraFieldsQuestions?: Maybe<Array<ClientFormQuestion>>;
+  /** Текущий авторизованный пользователь */
+  me?: Maybe<PrivateApiLandingViewer>;
+  /** Элемент каталога в заказе */
+  orderCatalogItem?: Maybe<OrderCatalogItemFragment>;
   /** Поиск промокода */
   promoCode?: Maybe<OrderCatalogItemFragment>;
+  /** Список файлов и папок в заданной директории */
+  staticFiles: Array<StaticFile>;
+  /** Шаблон */
+  template?: Maybe<LandingTemplateFragment>;
+  /** Список шаблонов */
+  templates: Array<LandingTemplateFragment>;
+  viewer: PublicLandingViewer;
 }
 
 
-export type QueryViewerArgs = {
-  positions?: Maybe<Array<Maybe<OrderPositionInput>>>;
-  saleId?: Maybe<Scalars['Int']>;
-  promoCode?: Maybe<Scalars['String']>;
-};
-
-
-export type QueryTemplatesArgs = {
-  where?: Maybe<TemplateWhereInput>;
-};
-
-
-export type QueryTemplateArgs = {
-  where: TemplateWhereUniqueInput;
+export type QueryCourseArgs = {
+  code: Scalars['String'];
+  id: Scalars['Int'];
 };
 
 
@@ -1123,16 +1184,18 @@ export type QueryCoursesArgs = {
 };
 
 
-export type QueryCourseArgs = {
-  id: Scalars['Int'];
+export type QueryOrderCatalogItemArgs = {
   code: Scalars['String'];
+  fieldValues?: Maybe<Scalars['String']>;
+  gid: Scalars['ID'];
 };
 
 
-export type QueryOrderCatalogItemArgs = {
-  gid: Scalars['ID'];
+export type QueryPromoCodeArgs = {
+  catalogItemGid: Scalars['ID'];
   code: Scalars['String'];
   fieldValues?: Maybe<Scalars['String']>;
+  saleId?: Maybe<Scalars['ID']>;
 };
 
 
@@ -1141,30 +1204,48 @@ export type QueryStaticFilesArgs = {
 };
 
 
-export type QueryPromoCodeArgs = {
-  catalogItemGid: Scalars['ID'];
-  fieldValues?: Maybe<Scalars['String']>;
-  code: Scalars['String'];
-  saleId?: Maybe<Scalars['ID']>;
+export type QueryTemplateArgs = {
+  where: TemplateWhereUniqueInput;
+};
+
+
+export type QueryTemplatesArgs = {
+  where?: Maybe<TemplateWhereInput>;
+};
+
+
+export type QueryViewerArgs = {
+  positions?: Maybe<Array<Maybe<OrderPositionInput>>>;
+  promoCode?: Maybe<Scalars['String']>;
+  saleId?: Maybe<Scalars['Int']>;
 };
 
 /** Ответ для REST-запросов */
 export interface RestApiPayload {
   __typename?: 'RestApiPayload';
+  customerId?: Maybe<Scalars['Int']>;
   error: Scalars['Boolean'];
   message: Scalars['String'];
-  token?: Maybe<Scalars['String']>;
-  customerId?: Maybe<Scalars['Int']>;
   methods?: Maybe<Array<Scalars['String']>>;
+  token?: Maybe<Scalars['String']>;
+}
+
+/** Ссылка на загрузку файла и его публичный адрес */
+export interface S3SignedUpload {
+  __typename?: 'S3SignedUpload';
+  /** Публичный адрес файла. Сохранять только его: из uploadUrl он не вычисляется */
+  publicUrl: Scalars['String'];
+  /** Presigned-ссылка для PUT файла */
+  uploadUrl: Scalars['String'];
 }
 
 export enum SaleBenefitKind {
-  GIFTITEMS = 'GiftItems',
-  ALLPRODUCTS = 'AllProducts',
   ALLCRAFTS = 'AllCrafts',
   ALLITEMS = 'AllItems',
+  ALLPRODUCTS = 'AllProducts',
+  CONDITIONITEMS = 'ConditionItems',
   DISCOUNTITEMS = 'DiscountItems',
-  CONDITIONITEMS = 'ConditionItems'
+  GIFTITEMS = 'GiftItems'
 }
 
 export enum SaleBenefitUnit {
@@ -1175,34 +1256,34 @@ export enum SaleBenefitUnit {
 /** Скидка */
 export interface SaleCustom {
   __typename?: 'SaleCustom';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
-  name: Scalars['String'];
-  isActive: Scalars['Boolean'];
-  benefitKind: SaleBenefitKind;
-  benefitItems: Array<OrderCatalogItemFragment>;
   benefitAmount?: Maybe<Scalars['Float']>;
+  benefitItems: Array<OrderCatalogItemFragment>;
+  benefitKind: SaleBenefitKind;
   benefitUnit?: Maybe<SaleBenefitUnit>;
+  id: Scalars['ID'];
+  isActive: Scalars['Boolean'];
+  name: Scalars['String'];
   orderCondition?: Maybe<OrderCondition>;
+  uid: Scalars['Int'];
 }
 
 export interface SaleOrderPosition {
   __typename?: 'SaleOrderPosition';
-  positionId: Scalars['Int'];
-  saleId: Scalars['Int'];
-  saleName: Scalars['String'];
   benefitAmount: Scalars['Float'];
   benefitUnit: SaleBenefitUnit;
   isBest?: Maybe<Scalars['Boolean']>;
-}
-
-export interface SaleOrderPositionInput {
   positionId: Scalars['Int'];
   saleId: Scalars['Int'];
   saleName: Scalars['String'];
+}
+
+export interface SaleOrderPositionInput {
   benefitAmount: Scalars['BigDecimal'];
   benefitUnit: SaleBenefitUnit;
   isBest?: Maybe<Scalars['Boolean']>;
+  positionId: Scalars['Int'];
+  saleId: Scalars['Int'];
+  saleName: Scalars['String'];
 }
 
 export interface SendingTransport {
@@ -1214,16 +1295,16 @@ export interface SendingTransport {
 
 export interface Social {
   __typename?: 'Social';
-  network: SocialNetworks;
   account: Scalars['String'];
+  network: SocialNetworks;
 }
 
 export enum SocialNetworks {
-  TWITTER = 'Twitter',
-  OK = 'Ok',
-  VK = 'Vk',
+  FACEBOOK = 'Facebook',
   INSTAGRAM = 'Instagram',
-  FACEBOOK = 'Facebook'
+  OK = 'Ok',
+  TWITTER = 'Twitter',
+  VK = 'Vk'
 }
 
 export interface SocialPatch {
@@ -1234,10 +1315,10 @@ export interface SocialPatch {
 /** Статический файл или папка */
 export interface StaticFile {
   __typename?: 'StaticFile';
-  type: StaticFileType;
+  mimeType?: Maybe<Scalars['String']>;
   name: Scalars['String'];
   relativePath: Scalars['String'];
-  mimeType?: Maybe<Scalars['String']>;
+  type: StaticFileType;
 }
 
 export enum StaticFileType {
@@ -1246,16 +1327,17 @@ export enum StaticFileType {
 }
 
 export interface SubmitLandingOrderInput {
-  orderId: Scalars['Int'];
-  customerId?: Maybe<Scalars['Int']>;
-  customerToken?: Maybe<Scalars['String']>;
-  customerLogin?: Maybe<Scalars['String']>;
-  isSupervisor: Scalars['Boolean'];
-  extraFields: Array<ClientFormClientAnswer>;
-  client: BookingClientInput;
-  customer?: Maybe<BookingClientInput>;
-  clientMutationId?: Maybe<Scalars['String']>;
   address?: Maybe<AddressInput>;
+  client: BookingClientInput;
+  clientMutationId?: Maybe<Scalars['String']>;
+  customer?: Maybe<BookingClientInput>;
+  customerId?: Maybe<Scalars['Int']>;
+  customerLogin?: Maybe<Scalars['String']>;
+  customerToken?: Maybe<Scalars['String']>;
+  documentConsents?: Maybe<Array<FinanceDocumentConsentInput>>;
+  extraFields: Array<ClientFormClientAnswer>;
+  isSupervisor: Scalars['Boolean'];
+  orderId: Scalars['Int'];
 }
 
 export interface TelegramTransport {
@@ -1264,8 +1346,8 @@ export interface TelegramTransport {
 }
 
 export interface TemplateWhereInput {
-  parentID?: Maybe<Scalars['ID']>;
   name?: Maybe<Scalars['String']>;
+  parentID?: Maybe<Scalars['ID']>;
   /** УРЛ шаблона */
   uri?: Maybe<Scalars['String']>;
 }
@@ -1277,40 +1359,40 @@ export interface TemplateWhereUniqueInput {
 }
 
 export enum TimeUnit {
-  MONTHS = 'Months',
-  WEEKS = 'Weeks',
   DAYS = 'Days',
   HOURS = 'Hours',
-  MINUTES = 'Minutes'
+  MINUTES = 'Minutes',
+  MONTHS = 'Months',
+  WEEKS = 'Weeks'
 }
 
 export interface TimeUnitWithAmount {
   __typename?: 'TimeUnitWithAmount';
-  unit: TimeUnit;
   amount: Scalars['Int'];
+  unit: TimeUnit;
 }
 
 export interface TimeUnitWithAmountInput {
-  unit: TimeUnit;
   amount: Scalars['Int'];
+  unit: TimeUnit;
 }
 
 export interface UpdateLandingOrderInput {
-  orderId: Scalars['Int'];
-  client: BookingClientInput;
-  positions: Array<OrderPositionInput>;
-  locationId?: Maybe<Scalars['Int']>;
   address?: Maybe<AddressInput>;
-  deliveryId?: Maybe<Scalars['Int']>;
-  customParams?: Maybe<Scalars['String']>;
-  selectedTime?: Maybe<Array<OrderSelectedTimeInput>>;
-  isMultiday?: Maybe<Scalars['Boolean']>;
+  client: BookingClientInput;
   clientMutationId?: Maybe<Scalars['String']>;
-  promoCode?: Maybe<Scalars['String']>;
-  paymentSchemaUid?: Maybe<Scalars['String']>;
-  paymentSchemaIndexes?: Maybe<Array<Scalars['Int']>>;
+  customParams?: Maybe<Scalars['String']>;
+  deliveryId?: Maybe<Scalars['Int']>;
+  isMultiday?: Maybe<Scalars['Boolean']>;
+  locationId?: Maybe<Scalars['Int']>;
+  orderId: Scalars['Int'];
   /** Поэтапная оплата */
   partialPayment?: Maybe<Scalars['Boolean']>;
+  paymentSchemaIndexes?: Maybe<Array<Scalars['Int']>>;
+  paymentSchemaUid?: Maybe<Scalars['String']>;
+  positions: Array<OrderPositionInput>;
+  promoCode?: Maybe<Scalars['String']>;
+  selectedTime?: Maybe<Array<OrderSelectedTimeInput>>;
 }
 
 export interface UpdateLandingTemplateInput {
@@ -1321,47 +1403,48 @@ export interface UpdateLandingTemplateInput {
 
 export interface UsedPartialPayment {
   __typename?: 'UsedPartialPayment';
-  kind: Scalars['String'];
   complex?: Maybe<UsedPartialPaymentComplex>;
+  kind: Scalars['String'];
 }
 
 export interface UsedPartialPaymentComplex {
   __typename?: 'UsedPartialPaymentComplex';
-  item: PartialPaymentComplexItem;
   firstPaymentIndexes?: Maybe<Array<Scalars['Int']>>;
+  item: PartialPaymentComplexItem;
 }
 
 export interface UserAuth {
   __typename?: 'UserAuth';
-  method: Scalars['String'];
   key: Scalars['String'];
+  method: Scalars['String'];
 }
 
 export interface UserHuman {
   __typename?: 'UserHuman';
-  id: Scalars['ID'];
-  rawFirstName: Scalars['String'];
   /** Имя */
   firstName: Scalars['String'];
-  /** Отчество */
-  middleName?: Maybe<Scalars['String']>;
+  id: Scalars['ID'];
   /** Фамилия */
   lastName?: Maybe<Scalars['String']>;
+  /** Отчество */
+  middleName?: Maybe<Scalars['String']>;
+  rawFirstName: Scalars['String'];
 }
 
 export interface UserProfileCustom {
   __typename?: 'UserProfileCustom';
-  id: Scalars['ID'];
-  uid: Scalars['Int'];
   auths: Array<UserAuth>;
-  name: Scalars['String'];
-  shortName: Scalars['String'];
   avatarUrl?: Maybe<Scalars['String']>;
   client?: Maybe<MasterClientRole>;
+  id: Scalars['ID'];
+  name: Scalars['String'];
+  shortName: Scalars['String'];
+  uid: Scalars['Int'];
 }
 
 export interface ViewerOrgProfile {
   __typename?: 'ViewerOrgProfile';
+  displayCurrencies: Array<DisplayCurrency>;
   language?: Maybe<Scalars['String']>;
 }
 

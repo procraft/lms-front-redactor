@@ -4,6 +4,10 @@ import { useUploaderProps } from './interfaces'
 import { uploadToS3 } from '../../helpers/S3Uploader'
 import { normalizeFileName } from '../../helpers/normalizeFileName'
 import { UploaderInputStyled, UploaderStyled } from './styles'
+import {
+  Mutation,
+  MutationS3SignUploadArgs,
+} from '../../modules/gql/generated/types'
 
 export const useUploader = ({
   onUpload,
@@ -36,18 +40,19 @@ export const useUploader = ({
 
       if (file) {
         client
-          .mutate<{
-            s3getSignedUrl: string
-          }>({
+          .mutate<Pick<Mutation, 's3SignUpload'>, MutationS3SignUploadArgs>({
             mutation: gql`
-              mutation s3getSignedUrl(
+              mutation s3SignUpload(
                 $objectName: String!
                 $contentType: String!
               ) {
-                s3getSignedUrl(
+                s3SignUpload(
                   objectName: $objectName
                   contentType: $contentType
-                )
+                ) {
+                  uploadUrl
+                  publicUrl
+                }
               }
             `,
             variables: {
@@ -57,26 +62,22 @@ export const useUploader = ({
           })
           .then(async (response) => {
             /**
-             * Если была полученна ссылка на загрузку, загружаем файл
+             * Публичный адрес берём только из ответа подписи: адрес из presigned URL
+             * указывает на хост S3 API и анонимно не читается.
              */
-            if (response.data?.s3getSignedUrl) {
-              await uploadToS3(file, response.data?.s3getSignedUrl)
-                .then((url: string | undefined) => {
-                  /**
-                   * Если загрузка прошла успешно, обновляем содержимое компонента
-                   */
-                  if (url) {
-                    onUpload(url)
-                  } else {
-                    throw new Error('Ошибка загрузки файла')
-                  }
-                })
-                .catch((error: Error) => {
-                  alert(error.message)
-                })
+            const signed = response.data?.s3SignUpload
+            if (!signed?.uploadUrl || !signed.publicUrl) {
+              throw new Error('Не получена ссылка для загрузки файла')
             }
+
+            await uploadToS3(file, signed.uploadUrl)
+
+            onUpload(signed.publicUrl)
           })
-          .catch(console.error)
+          .catch((error: Error) => {
+            console.error(error)
+            alert(error.message)
+          })
           .finally(() => {
             loadingSetter(false)
           })

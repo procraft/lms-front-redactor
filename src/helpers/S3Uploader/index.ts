@@ -72,20 +72,25 @@ type OnProgressFn = (percent: number, status?: string, file?: File) => void
 /**
  * S3 low-level upload, using PUT to the pre-signed URL
  * XHR is used because fetch doesn't support progress tracking.
+ *
+ * Resolves without a URL on purpose: the public file address must be taken from the
+ * `s3SignUpload.publicUrl` response. The presigned URL is signed for the S3 API host,
+ * while anonymous reads are served from a different public host (Selectel
+ * `<uuid>.selstorage.ru`), so an address derived from it answers 403.
  */
 export const uploadToS3 = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   file: File & any,
-  signedUrl: string,
+  uploadUrl: string,
   onProgress?: OnProgressFn
-): Promise<string> => {
+): Promise<void> => {
   // let disposition = this.contentDisposition
   // const uploadRequestHeaders = this.uploadRequestHeaders
   let disposition = ''
   const uploadRequestHeaders: Record<string, string> = {}
 
   return new Promise((resolve, reject) => {
-    const xhr = createCORSRequest('PUT', signedUrl)
+    const xhr = createCORSRequest('PUT', uploadUrl)
     if (!xhr) {
       reject(new Error('CORS not supported' + file))
     } else {
@@ -95,9 +100,7 @@ export const uploadToS3 = async (
             onProgress(100, 'Upload completed', file)
           }
 
-          // need to replace proxy domain with original here to reliably save original URL to the DB
-          const publicUrl = clearProxy(signedUrl.split('?')[0])
-          resolve(publicUrl)
+          resolve()
         } else {
           console.error('Upload to s3 error', xhr)
           reject(new Error('Upload error: ' + xhr.status))
@@ -149,12 +152,6 @@ export const uploadToS3 = async (
 
     xhr.send(file)
   })
-}
-
-const clearProxy = (url: string): string => {
-  // todo: move to config
-  const proxyDomain = 'aws.procraft.com'
-  return proxyDomain ? url.replace(proxyDomain, 'amazonaws.com') : url
 }
 
 // class S3Uploader {
