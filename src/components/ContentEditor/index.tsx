@@ -7,7 +7,7 @@ import {
   RedactorComponentObject,
 } from '../../RedactorComponent/interfaces'
 import { redactor2ComponentAttributes } from '../../styles'
-import EditableContentProxy from './ContentProxy'
+import { EditableContentProxyStyled } from './ContentProxy/styles'
 import { LmsFrontRedactorContext } from '../../Context'
 
 /**
@@ -147,11 +147,10 @@ export const ContentEditor: RedactorComponent = ({
     // }
 
     /**
-     * Правка на месте из редакторского хрома; без него — прежний статический
-     * импорт (запасной путь до выпуска R2)
+     * Правка на месте приходит с редакторским хромом. Без него выводим тот же
+     * контейнер, что EditableContentProxy вне правки текста.
      */
-    const ContentProxy =
-      editorChrome?.ContentEditableProxy ?? EditableContentProxy
+    const ContentProxy = editorChrome?.ContentEditableProxy
 
     return (
       <>
@@ -164,17 +163,28 @@ export const ContentEditor: RedactorComponent = ({
           ref={ref}
           // className={[className, 'content-editor'].join(' ')}
         >
-          <ContentProxy
-            // key={active.toString()}
-            active={active}
-            object={object}
-            // updateObject={updateObject}
-            updateObject={updateObjectCustom}
-            activeSetter={activeSetter}
-            inEditMode={inEditMode}
-          >
-            {content}
-          </ContentProxy>
+          {ContentProxy ? (
+            <ContentProxy
+              // key={active.toString()}
+              active={active}
+              object={object}
+              // updateObject={updateObject}
+              updateObject={updateObjectCustom}
+              activeSetter={activeSetter}
+              inEditMode={inEditMode}
+            >
+              {content}
+            </ContentProxy>
+          ) : (
+            <EditableContentProxyStyled
+              key="false"
+              contentEditable={false}
+              suppressContentEditableWarning
+              inEditMode={inEditMode}
+            >
+              {content}
+            </EditableContentProxyStyled>
+          )}
         </div>
       </>
     )

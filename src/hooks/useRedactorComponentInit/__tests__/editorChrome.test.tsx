@@ -13,15 +13,6 @@ import { RedactorComponentObject } from '../../../RedactorComponent/interfaces'
 import { EditorChrome } from '../../../editorChrome/types'
 import { editorSelectionStore } from '../../../selection/store'
 
-jest.mock('../RedactorComponentWrapper', () => {
-  const mockReact = jest.requireActual('react')
-
-  return {
-    RedactorComponentWrapper: () =>
-      mockReact.createElement('div', null, 'static-wrapper'),
-  }
-})
-
 const makeObject = (text: string): RedactorComponentObject =>
   ({
     id: text,
@@ -116,15 +107,14 @@ describe('useRedactorComponentInit editor chrome', () => {
     fireEvent.click(screen.getByTestId('component'))
 
     expect(screen.getByText('chrome-wrapper')).toBeTruthy()
-    expect(screen.queryByText('static-wrapper')).toBeNull()
   })
 
-  it('falls back to the static wrapper without editorChrome', () => {
-    renderComponent(makeContext(true))
+  it('renders no wrapper without editorChrome', () => {
+    const { container } = renderComponent(makeContext(true))
 
     fireEvent.click(screen.getByTestId('component'))
 
-    expect(screen.getByText('static-wrapper')).toBeTruthy()
+    expect(container.textContent).toBe('content')
   })
 
   it('renders no wrapper in view mode', () => {
@@ -133,7 +123,6 @@ describe('useRedactorComponentInit editor chrome', () => {
     fireEvent.click(screen.getByTestId('component'))
 
     expect(screen.queryByText('chrome-wrapper')).toBeNull()
-    expect(screen.queryByText('static-wrapper')).toBeNull()
   })
 })
 

@@ -25,7 +25,6 @@ import {
   ComponentWrapperProps,
   useRedactorComponentInitProps,
 } from './interfaces'
-import { RedactorComponentWrapper } from './RedactorComponentWrapper'
 import { isBackgroundComponent } from '../../helpers/componentsTree'
 import { useParentOperationsValue } from '../useRedactorRenderComponents/ParentContext'
 import { editorSelectionStore } from '../../selection/store'
@@ -508,8 +507,14 @@ const useRedactorComponentInit = ({
       return
     }
 
-    const ComponentWrapper =
-      context?.editorChrome?.ComponentWrapper ?? RedactorComponentWrapper
+    /**
+     * Обёртка приходит с редакторским хромом; пока его нет, управления нет
+     */
+    const ComponentWrapper = context?.editorChrome?.ComponentWrapper
+
+    if (!ComponentWrapper) {
+      return
+    }
 
     return (
       <ComponentWrapper

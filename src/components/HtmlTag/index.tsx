@@ -1,17 +1,10 @@
-import React, { useCallback, useContext, useMemo } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo } from 'react'
 import NextHead from 'next/head'
 import useRedactorComponentInit from '../../hooks/useRedactorComponentInit'
 import { useRedactorComponentRef } from '../../hooks/useRedactorComponentRef'
 import useRedactorRenderComponents from '../../hooks/useRedactorRenderComponents'
 import { RedactorComponent } from '../../RedactorComponent/interfaces'
 import { redactor2ComponentAttributes } from '../../styles'
-import { ImgWrapper } from './ImgWrapper'
-import { ButtonWrapper } from './ButtonWrapper'
-import { RelStylesheet } from './RelStylesheet'
-import { Script } from './Script'
-import { Style } from './Style'
-import { VideoWrapper } from './VideoWrapper'
-import { HtmlTagContentEditable } from './ContentEditable'
 import { RawHtmlTag } from './RawHtmlTag'
 import { isValidTagName, normalizeStyleProp } from './helpers'
 import { LmsFrontRedactorContext } from '../../Context'
@@ -32,19 +25,14 @@ export const HtmlTag: RedactorComponent = ({
   _children
 
   /**
-   * Редакторский хром из контекста. Без него — прежние статические импорты
-   * (запасной путь до выпуска R2).
+   * Редакторский хром из контекста. Без него (просмотр сайта, хром ещё не
+   * загружен) выводится только содержимое тега.
    */
   const chrome = useContext(LmsFrontRedactorContext)?.editorChrome
   const editors = useMemo(
     () => ({
-      Img: chrome?.HtmlTagEditors.Img ?? ImgWrapper,
-      Button: chrome?.HtmlTagEditors.Button ?? ButtonWrapper,
-      Video: chrome?.HtmlTagEditors.Video ?? VideoWrapper,
-      Style: chrome?.HtmlTagEditors.Style ?? Style,
-      Script: chrome?.HtmlTagEditors.Script ?? Script,
-      RelStylesheet: chrome?.HtmlTagEditors.RelStylesheet ?? RelStylesheet,
-      ContentEditable: chrome?.HtmlTagContentEditable ?? HtmlTagContentEditable,
+      ...chrome?.HtmlTagEditors,
+      ContentEditable: chrome?.HtmlTagContentEditable,
     }),
     [chrome]
   )
@@ -74,6 +62,25 @@ export const HtmlTag: RedactorComponent = ({
 
   const { ref, element, active, activeSetter } =
     useRedactorComponentRef<HTMLElement>()
+
+  const isVideo = typeof Tag === 'string' && Tag.toLowerCase() === 'video'
+  const { muted } = object.props
+
+  /**
+   * React не выводит атрибут muted у video, а без него браузер не запускает
+   * автовоспроизведение. Нужно и при просмотре сайта, поэтому не в хроме.
+   */
+  useEffect(() => {
+    if (!element || !isVideo) {
+      return
+    }
+
+    if (muted !== undefined) {
+      element.setAttribute('muted', muted)
+    } else {
+      element.removeAttribute('muted')
+    }
+  }, [element, isVideo, muted])
 
   const { hoverable, canContentEditable, allowChildComponents } =
     useMemo(() => {
@@ -251,17 +258,19 @@ export const HtmlTag: RedactorComponent = ({
             >
               {childrenContent}
             </video>
-            <VideoEditor
-              // {...renderProps}
-              ref={undefined}
-              // forwardedRef={renderProps.ref}
-              forwardedRef={ref}
-              object={object}
-              updateObject={updateObject}
-              active={active}
-              closeHandler={closeHandler}
-              element={element}
-            />
+            {VideoEditor ? (
+              <VideoEditor
+                // {...renderProps}
+                ref={undefined}
+                // forwardedRef={renderProps.ref}
+                forwardedRef={ref}
+                object={object}
+                updateObject={updateObject}
+                active={active}
+                closeHandler={closeHandler}
+                element={element}
+              />
+            ) : null}
           </>
         )
       }
@@ -371,6 +380,10 @@ export const HtmlTag: RedactorComponent = ({
             return content
           }
 
+          if (!StyleEditor) {
+            break
+          }
+
           elementContent = (
             <StyleEditor
               {...renderProps}
@@ -391,6 +404,10 @@ export const HtmlTag: RedactorComponent = ({
         case 'script':
           if (!showHiddenTags) {
             return content
+          }
+
+          if (!ScriptEditor) {
+            break
           }
 
           elementContent = (
@@ -416,6 +433,10 @@ export const HtmlTag: RedactorComponent = ({
             return content
           }
 
+          if (!RelStylesheetEditor) {
+            break
+          }
+
           elementContent = (
             <>
               {content}
@@ -432,6 +453,10 @@ export const HtmlTag: RedactorComponent = ({
           break
 
         case 'img':
+          if (!ImgEditor) {
+            break
+          }
+
           elementContent = (
             <>
               <ImgEditor
@@ -451,6 +476,10 @@ export const HtmlTag: RedactorComponent = ({
           break
 
         case 'button':
+          if (!ButtonEditor) {
+            break
+          }
+
           elementContent = (
             <>
               <ButtonEditor
@@ -496,7 +525,7 @@ export const HtmlTag: RedactorComponent = ({
       <>
         {wrapperContent}
         {elementContent}
-        {inEditMode && canContentEditable ? (
+        {inEditMode && canContentEditable && ContentEditableEditor ? (
           <ContentEditableEditor
             active={active}
             element={element}

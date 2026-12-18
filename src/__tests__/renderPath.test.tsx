@@ -1,0 +1,138 @@
+/**
+ * @jest-environment jsdom
+ */
+import React from 'react'
+import { render } from '@testing-library/react'
+
+/**
+ * Компоненты рендера не тянут редакторский хром: он приходит через
+ * editorChrome (dist/editorChrome), который приложение грузит только в правке.
+ */
+const editorModules = {
+  wrapper: '../hooks/useRedactorComponentInit/RedactorComponentWrapper',
+  toolbar:
+    '../components/ContentEditor/ContentProxy/ContentEditorTextToolbar/Toolbar',
+  textToolbar:
+    '../components/ContentEditor/ContentProxy/ContentEditorTextToolbar',
+  contentProxy: '../components/ContentEditor/ContentProxy',
+  imgWrapper: '../components/HtmlTag/ImgWrapper',
+  buttonWrapper: '../components/HtmlTag/ButtonWrapper',
+  videoWrapper: '../components/HtmlTag/VideoWrapper',
+  contentEditable: '../components/HtmlTag/ContentEditable',
+  properties: '../components/HtmlTag/properties/ImgProperties',
+  buttonProperties: '../components/HtmlTag/properties/ButtonProperties',
+  addWidget: '../ui/AddWidgetButton/AddWidgetModal',
+  modal2: '../ui/Modal2',
+  monaco: '../hooks/useMonacoEditor',
+  headEditor: '../components/Head/HeadEditor',
+}
+
+const renderModules = {
+  index: '..',
+  htmlTag: '../components/HtmlTag',
+  section: '../components/Section',
+  contentEditor: '../components/ContentEditor',
+  head: '../components/Head',
+}
+
+const loadedEditorModules = (renderModule: string) => {
+  const loaded: string[] = []
+
+  jest.isolateModules(() => {
+    Object.entries(editorModules).forEach(([name, path]) => {
+      jest.doMock(path, () => {
+        loaded.push(name)
+
+        /**
+         * Любой экспорт — пустой компонент: модули хрома строят на них styled()
+         */
+        return new Proxy(
+          {},
+          { get: (_target, key) => (key === '__esModule' ? true : () => null) }
+        )
+      })
+    })
+
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    require(renderModule)
+  })
+
+  Object.values(editorModules).forEach((path) => jest.dontMock(path))
+
+  return loaded
+}
+
+describe('render path', () => {
+  it.each(Object.entries(renderModules))(
+    '%s does not load editor chrome',
+    (_name, path) => {
+      expect(loadedEditorModules(path)).toEqual([])
+    }
+  )
+
+  it('the chrome module loads the editor components', () => {
+    expect(loadedEditorModules('../editorChrome')).toEqual(
+      expect.arrayContaining([
+        'wrapper',
+        'imgWrapper',
+        'addWidget',
+        'headEditor',
+      ])
+    )
+  })
+
+  it('renders site content without editor chrome', () => {
+    jest.isolateModules(() => {
+      /* eslint-disable @typescript-eslint/no-var-requires */
+      const { default: LmsFrontRedactor } = require('..')
+      const {
+        default: getRedactorObjectComponent,
+      } = require('../hooks/RedactorObjectRender')
+      /* eslint-enable @typescript-eslint/no-var-requires */
+
+      const object = {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [
+          {
+            name: 'HtmlTag',
+            component: 'HtmlTag',
+            props: { tag: 'p' },
+            components: [
+              {
+                name: 'HtmlTag',
+                component: 'HtmlTag',
+                props: { text: 'Привет' },
+                components: [],
+              },
+            ],
+          },
+          {
+            name: 'HtmlTag',
+            component: 'HtmlTag',
+            props: { tag: 'img', src: '/a.png', alt: 'Картинка' },
+            components: [],
+          },
+        ],
+      }
+
+      const { container } = render(
+        <LmsFrontRedactor
+          object={object}
+          inEditMode={false}
+          updateObject={jest.fn()}
+          getRedactorObjectComponent={getRedactorObjectComponent}
+          objectTemplates={[]}
+          linksList={undefined}
+          showHiddenTags={false}
+        />
+      )
+
+      expect(container.querySelector('p')?.textContent).toBe('Привет')
+      expect(container.querySelector('img')?.getAttribute('alt')).toBe(
+        'Картинка'
+      )
+    })
+  })
+})

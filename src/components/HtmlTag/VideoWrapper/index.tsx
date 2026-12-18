@@ -31,18 +31,6 @@ export const VideoWrapper: React.FC<VideoWrapperProps> = (props) => {
   }, [closeHandler])
 
   useEffect(() => {
-    if (!element) {
-      return
-    }
-
-    if (object.props.muted !== undefined) {
-      element.setAttribute('muted', object.props.muted)
-    } else {
-      element.removeAttribute('muted')
-    }
-  }, [element, object.props])
-
-  useEffect(() => {
     if (!element || !active || isV2) {
       return
     }

@@ -11,6 +11,7 @@ import { AddWidgetModal } from '../ui/AddWidgetButton/AddWidgetModal'
 import { ImgProperties } from '../components/HtmlTag/properties/ImgProperties'
 import { ButtonProperties } from '../components/HtmlTag/properties/ButtonProperties'
 import { VideoProperties } from '../components/HtmlTag/properties/VideoProperties'
+import { HeadEditor } from '../components/Head/HeadEditor'
 import { EditorChrome } from './types'
 
 export type { EditorChrome, EditorShell } from './types'
@@ -33,6 +34,7 @@ export const editorChrome: EditorChrome = {
   HtmlTagContentEditable,
   ContentEditableProxy: EditableContentProxy,
   SectionAddWidget: AddWidgetModal,
+  HeadEditor,
   properties: {
     Img: ImgProperties,
     Button: ButtonProperties,

@@ -10,7 +10,6 @@ import { useRedactorComponentRef } from '../../hooks/useRedactorComponentRef'
 import useRedactorRenderComponents from '../../hooks/useRedactorRenderComponents'
 import { RedactorComponent } from '../../RedactorComponent/interfaces'
 // import { AddWidgetButton } from '../../ui/AddWidgetButton'
-import { AddWidgetModal } from '../../ui/AddWidgetButton/AddWidgetModal'
 import { EDITOR_ONLY_ATTRIBUTE } from '../../styles'
 import { SectionEmptyPlaceholderStyled, SectionStyled } from './styles'
 import { LmsFrontRedactorContext } from '../../Context'
@@ -139,10 +138,9 @@ export const Section: RedactorComponent = ({
     // Надо все во враппер перенести, чтобы срабатывало только при редактировании.
 
     /**
-     * Каталог из редакторского хрома; без него — прежний статический импорт
-     * (запасной путь до выпуска R2)
+     * Каталог приходит с редакторским хромом
      */
-    const AddWidget = editorChrome?.SectionAddWidget ?? AddWidgetModal
+    const AddWidget = editorChrome?.SectionAddWidget
 
     return (
       <>
@@ -151,7 +149,7 @@ export const Section: RedactorComponent = ({
         {inEditMode ? (
           <>
             {wrapperContent}
-            {catalogOpened && isEmpty ? (
+            {catalogOpened && isEmpty && AddWidget ? (
               <AddWidget
                 object={object}
                 updateObject={updateObject}

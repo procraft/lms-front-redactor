@@ -9,9 +9,18 @@
 - The app loads it with one `import('@procraft/lms-front-redactor/dist/editorChrome')` in edit
   mode and passes it to `LmsFrontRedactor` as `editorChrome`; it reaches components through
   `LmsFrontRedactorContext`.
-- R1 keeps a fallback: without `editorChrome` in the context, components use the old static
-  imports, so an app that does not pass it behaves as before. Step Ш4 (R2) removes the fallback;
-  after that, a render component must not import editor chrome statically.
+- Since R2 (Ш4) there is no static fallback: without `editorChrome` in the context, render
+  components output content only (no wrapper, toolbar, settings windows, inline editing, Head code
+  window). A render component must not import editor chrome statically;
+  `src/__tests__/renderPath.test.tsx` loads `index`, `HtmlTag`, `Section`, `ContentEditor` and
+  `Head` in `jest.isolateModules` and fails if any chrome module is required.
+- Things that look editor-related but must stay in the render path: the `muted` attribute effect
+  for `<video>` (autoplay needs it for visitors, so it lives in `HtmlTag`), and the
+  `EditableContentProxyStyled` container that `ContentEditor` renders without chrome (same DOM as
+  `EditableContentProxy` outside text editing, keeps SSR markup stable).
+- `@prisma-cms/front-editor` (pulls material-ui 1-beta) is referenced from the render path only by
+  `import type`; the runtime `CSSTransform` import sits in the chrome path
+  (`nodeToEditorComponentObject`) and has no dependencies.
 - `shell?: 'v1' | 'v2'` (default `'v1'`) is only carried in the context for the app's shell.
 
 ## Selection store

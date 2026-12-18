@@ -10,6 +10,7 @@ import type { HtmlTagContentEditableProps } from '../components/HtmlTag/ContentE
 import type { EditableContentProxyProps } from '../components/ContentEditor/ContentProxy/interfaces'
 import type { AddWidgetModalProps } from '../ui/AddWidgetButton/AddWidgetModal/interfaces'
 import type { HtmlTagPropertiesProps } from '../components/HtmlTag/properties/interfaces'
+import type { HeadEditorProps } from '../components/Head/HeadEditor'
 
 /**
  * Редакторские компоненты, которые компоненты рендера выводят только в режиме
@@ -49,6 +50,11 @@ export type EditorChrome = {
    * Каталог «Добавить элемент» пустой секции
    */
   SectionAddWidget: React.FC<AddWidgetModalProps>
+
+  /**
+   * Окно кода служебных тегов (Head)
+   */
+  HeadEditor: React.FC<HeadEditorProps>
 
   /**
    * Формы свойств без окна: для правой панели оболочки v2

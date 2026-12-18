@@ -1,5 +1,5 @@
 /* eslint-disable react/no-children-prop */
-import React, { useMemo } from 'react'
+import React, { useContext, useMemo } from 'react'
 // import ReactDOM from 'react-dom'
 import NextHead from 'next/head'
 import useRedactorComponentInit from '../../hooks/useRedactorComponentInit'
@@ -8,8 +8,7 @@ import { RedactorComponent } from '../../RedactorComponent/interfaces'
 import { useRedactorComponentRef } from '../../hooks/useRedactorComponentRef'
 import { RedactorComponentStyled } from '../../RedactorComponent/styles'
 import { useOpened } from '../../hooks/useOpened'
-import { Modal2 } from '../../ui/Modal2'
-import { ContentEditorHTMLEditorMonacoEditor } from '../ContentEditor/HTMLEditor/MonacoEditor'
+import { LmsFrontRedactorContext } from '../../Context'
 
 /**
  * Выводит содержимое в <head></head>
@@ -72,12 +71,19 @@ export const Head: RedactorComponent = ({
     return inEditMode ? childrenContent : <NextHead>{childrenContent}</NextHead>
   }, [childrenContent, inEditMode])
 
+  /**
+   * Окно кода приходит с редакторским хромом
+   */
+  const editorChrome = useContext(LmsFrontRedactorContext)?.editorChrome
+
   const { opened, closeHandler } = useOpened({
     active,
     element,
   })
 
   return useMemo(() => {
+    const HeadEditor = editorChrome?.HeadEditor
+
     return (
       <>
         {wrapperContent}
@@ -92,27 +98,15 @@ export const Head: RedactorComponent = ({
             {editor}
           </MonacoEditorModal>
         ) : null} */}
-        {active && opened && element ? (
-          <Modal2
-            title=" "
-            modal
-            moveable={false}
-            preventClickEvent
-            fullScreen
+        {active && opened && element && HeadEditor ? (
+          <HeadEditor
+            element={element}
+            object={object}
+            updateObject={updateObject}
+            parent={parent}
+            updateParent={updateParent}
             closeHandler={closeHandler}
-            role="monaco-modal"
-          >
-            {/* {editor} */}
-
-            <ContentEditorHTMLEditorMonacoEditor
-              active
-              element={element}
-              object={object}
-              updateObject={updateObject}
-              parent={parent}
-              updateParent={updateParent}
-            />
-          </Modal2>
+          />
         ) : null}
         <RedactorComponentStyled
           {...other}
@@ -142,5 +136,6 @@ export const Head: RedactorComponent = ({
     inEditMode,
     ref,
     content,
+    editorChrome,
   ])
 }

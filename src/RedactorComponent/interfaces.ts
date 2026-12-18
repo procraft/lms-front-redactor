@@ -1,4 +1,4 @@
-import { EditorComponentObject } from '@prisma-cms/front-editor/dist'
+import type { EditorComponentObject } from '@prisma-cms/front-editor/dist'
 import React from 'react'
 import { RedactorComponentWrapperProps } from '../hooks/useRedactorComponentInit/RedactorComponentWrapper/interfaces'
 
