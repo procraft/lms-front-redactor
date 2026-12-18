@@ -4,6 +4,7 @@ import { RedactorComponentProps } from '../../RedactorComponent/interfaces'
 import { LmsFrontRedactorContext } from '../../Context'
 import { SavedBlock } from './SavedBlock'
 import { findComponentInParent } from '../../helpers/findComponentInParent'
+import { RedactorNodeErrorBoundary } from './RedactorNodeErrorBoundary'
 
 /**
  * В цикле выводим дочерние компоненты
@@ -122,22 +123,25 @@ const useRedactorRenderComponents = ({
           tagsDisabled,
         }
 
+        /**
+         * Ошибка рендера одного узла не должна ронять всю страницу
+         */
         curr.push(
-          next.id ? (
-            <SavedBlock
-              key={`${next.id}--${index}`}
-              id={next.id}
-              Component={Component}
-              {...renderProps}
-            />
-          ) : (
-            <Component
-              key={index}
-              isDirty={undefined}
-              updateTemplate={undefined}
-              {...renderProps}
-            />
-          )
+          <RedactorNodeErrorBoundary
+            key={next.id ? `${next.id}--${index}` : index}
+            object={next}
+            inEditMode={inEditMode}
+          >
+            {next.id ? (
+              <SavedBlock id={next.id} Component={Component} {...renderProps} />
+            ) : (
+              <Component
+                isDirty={undefined}
+                updateTemplate={undefined}
+                {...renderProps}
+              />
+            )}
+          </RedactorNodeErrorBoundary>
         )
       }
 
@@ -149,6 +153,7 @@ const useRedactorRenderComponents = ({
     updateObjectChildComponent,
     inEditMode,
     wrapperContainer,
+    tagsDisabled,
   ])
 }
 

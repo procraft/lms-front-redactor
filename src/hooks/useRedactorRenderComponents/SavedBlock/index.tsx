@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo } from 'react'
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+} from 'react'
 import { useState } from 'react'
 import {
   RedactorComponentUpdatedObjectEventDetail,
@@ -9,7 +15,55 @@ import { useUpdateLandingTemplateMutation } from '../../../gql/updateLandingTemp
 import { RedactorComponentProps } from '../../../RedactorComponent/interfaces'
 import { SavedBlockProps } from './interfaces'
 
-export const SavedBlock: React.FC<SavedBlockProps> = ({
+/**
+ * Предел вложенности сохранённых блоков, как LINKED_TEMPLATES_MAX_DEPTH в лендинге
+ */
+export const SAVED_BLOCK_MAX_DEPTH = 5
+
+/**
+ * id сохранённых блоков-предков текущего узла
+ */
+const SavedBlockAncestorsContext = createContext<readonly string[]>([])
+
+/**
+ * Блок, вложенный сам в себя (напрямую или через другие блоки), рендерился бы бесконечно.
+ * Такой блок и блок глубже SAVED_BLOCK_MAX_DEPTH не выводим.
+ */
+export const SavedBlock: React.FC<SavedBlockProps> = (props) => {
+  const ancestors = useContext(SavedBlockAncestorsContext)
+  const id = String(props.id)
+
+  const nextAncestors = useMemo(() => [...ancestors, id], [ancestors, id])
+
+  if (ancestors.includes(id) || ancestors.length >= SAVED_BLOCK_MAX_DEPTH) {
+    // eslint-disable-next-line no-console
+    console.error('SavedBlock: cyclic or too deep saved block', id, ancestors)
+
+    return props.inEditMode ? (
+      <div
+        data-redactor-saved-block-cycle
+        style={{
+          padding: 8,
+          border: '1px dashed #d32f2f',
+          color: '#d32f2f',
+          fontSize: 12,
+        }}
+      >
+        {ancestors.includes(id)
+          ? 'Блок вложен сам в себя'
+          : 'Слишком глубокая вложенность блоков'}
+      </div>
+    ) : null
+  }
+
+  return (
+    <SavedBlockAncestorsContext.Provider value={nextAncestors}>
+      <SavedBlockContent {...props} />
+    </SavedBlockAncestorsContext.Provider>
+  )
+}
+
+const SavedBlockContent: React.FC<SavedBlockProps> = ({
   id,
   Component,
   object,

@@ -1,5 +1,11 @@
 import React, { useEffect, useRef } from 'react'
 
+/**
+ * Атрибут ставится только в серверной разметке. React при гидрации не исправляет атрибуты,
+ * поэтому он остаётся у узлов из SSR и отсутствует у созданных в браузере.
+ */
+const SSR_ATTRIBUTE = 'data-raw-html-ssr'
+
 type RawHtmlIslandProps = {
   html: string
   className?: string
@@ -12,6 +18,7 @@ export function RawHtmlIsland({
   executeScripts = false,
 }: RawHtmlIslandProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const initialHtmlRef = useRef(html)
 
   useEffect(() => {
     const root = rootRef.current
@@ -20,7 +27,12 @@ export function RawHtmlIsland({
     // Если нужны <script> внутри пользовательского HTML:
     // script из innerHTML сам по себе обычно не исполняется,
     // поэтому заменяем их на реальные DOM script-элементы.
-    if (executeScripts) {
+    // Скрипты из серверного HTML браузер уже выполнил при разборе страницы,
+    // повторное выполнение дублирует счётчики, виджеты и обработчики.
+    const fromSsr =
+      root.hasAttribute(SSR_ATTRIBUTE) && html === initialHtmlRef.current
+
+    if (executeScripts && !fromSsr) {
       const scripts = Array.from(root.querySelectorAll('script'))
 
       for (const oldScript of scripts) {
@@ -40,6 +52,7 @@ export function RawHtmlIsland({
     <div
       ref={rootRef}
       className={className}
+      {...{ [SSR_ATTRIBUTE]: typeof window === 'undefined' ? '' : undefined }}
       dangerouslySetInnerHTML={{ __html: html }}
       suppressHydrationWarning
     />

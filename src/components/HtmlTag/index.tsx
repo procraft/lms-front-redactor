@@ -13,6 +13,7 @@ import { Style } from './Style'
 import { VideoWrapper } from './VideoWrapper'
 import { HtmlTagContentEditable } from './ContentEditable'
 import { RawHtmlTag } from './RawHtmlTag'
+import { isValidTagName, normalizeStyleProp } from './helpers'
 
 export const HtmlTag: RedactorComponent = ({
   object,
@@ -35,8 +36,19 @@ export const HtmlTag: RedactorComponent = ({
     className: componentClassName,
     query: _query,
     first: _first,
-    ...tagProps
+    ...rawTagProps
   } = object.props
+
+  /**
+   * Строковый style из HTML роняет React, поэтому переводим его в объект
+   */
+  const tagProps = useMemo(
+    () =>
+      rawTagProps.style === undefined
+        ? rawTagProps
+        : { ...rawTagProps, style: normalizeStyleProp(rawTagProps.style) },
+    [rawTagProps]
+  )
 
   _query
   _first
@@ -51,7 +63,7 @@ export const HtmlTag: RedactorComponent = ({
       let allowChildComponents = true
 
       if (inEditMode) {
-        if (Tag) {
+        if (typeof Tag === 'string') {
           const tagName = Tag.toLowerCase()
 
           switch (tagName) {
@@ -136,6 +148,17 @@ export const HtmlTag: RedactorComponent = ({
   const content = useMemo<JSX.Element | null>(() => {
     if (!Tag) {
       return <>{text}</>
+    }
+
+    /**
+     * Невалидное имя тега (например, с пробелом) роняет createElement и всю страницу.
+     * Выводим только содержимое.
+     */
+    if (!isValidTagName(Tag)) {
+      // eslint-disable-next-line no-console
+      console.error('HtmlTag: invalid tag name', Tag)
+
+      return <>{object.props.children || childrenContent}</>
     }
 
     const tagLower = Tag.toLowerCase()
