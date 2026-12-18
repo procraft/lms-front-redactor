@@ -1,6 +1,14 @@
 import { IconButton } from '@procraft/ui/dist/IconButton'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import ReactDOM from 'react-dom'
+import { LmsFrontRedactorContext } from '../../Context'
 import { Modal2Props } from './interfaces'
 import { MoveButton } from './MoveButton'
 import {
@@ -10,6 +18,12 @@ import {
   Modal2Styled,
   Modal2TitleStyled,
 } from './styles'
+import {
+  getV2InitialModalPosition,
+  ModalInitialPosition,
+  readCanvasInsets,
+  V2_MODAL_Z_INDEX,
+} from './shellPosition'
 
 export * from './interfaces'
 
@@ -101,21 +115,68 @@ export const Modal2: React.FC<Modal2Props> = ({
     top: number
   } | null>(null)
 
-  const collapseController = useCollapseModal(refAnchor, stylesState)
+  /**
+   * Оболочка v2: окно открывается внутри холста, а не под её панелями
+   */
+  const isV2 = useContext(LmsFrontRedactorContext)?.shell === 'v2'
+
+  const [v2Position, v2PositionSetter] = useState<ModalInitialPosition | null>(
+    null
+  )
+
+  const requestedLeft =
+    typeof styleProps?.left === 'number' ? styleProps.left : undefined
+  const requestedTop =
+    typeof styleProps?.top === 'number' ? styleProps.top : undefined
+
+  useEffect(() => {
+    if (!isV2) {
+      v2PositionSetter(null)
+      return
+    }
+
+    v2PositionSetter(
+      getV2InitialModalPosition(
+        readCanvasInsets(),
+        { width: window.innerWidth, height: window.innerHeight },
+        { left: requestedLeft, top: requestedTop }
+      )
+    )
+  }, [isV2, requestedLeft, requestedTop])
+
+  const position = useMemo(
+    () =>
+      stylesState ??
+      (v2Position ? { left: v2Position.left, top: v2Position.top } : null),
+    [stylesState, v2Position]
+  )
+
+  const collapseController = useCollapseModal(refAnchor, position)
 
   const style = useMemo(() => {
+    if (!isV2) {
+      return {
+        ...styleProps,
+        ...collapseController.modalStyle,
+      }
+    }
+
     return {
       ...styleProps,
       ...collapseController.modalStyle,
+      zIndex: V2_MODAL_Z_INDEX,
+      ...(!stylesState && v2Position
+        ? { maxWidth: v2Position.maxWidth, maxHeight: v2Position.maxHeight }
+        : null),
     }
-  }, [styleProps, collapseController.modalStyle])
+  }, [isV2, styleProps, collapseController.modalStyle, stylesState, v2Position])
 
   const styleAnchor = useMemo(() => {
     return {
       ...styleProps,
-      ...stylesState,
+      ...position,
     }
-  }, [styleProps, stylesState])
+  }, [styleProps, position])
 
   const toolbar: JSX.Element[] = useMemo(() => {
     const toolbar: JSX.Element[] = []
@@ -196,7 +257,11 @@ export const Modal2: React.FC<Modal2Props> = ({
     )
 
     const content = modal ? (
-      <Modal2ModalWrapperStyled ref={wrapperState[1]} data-redactor--modal>
+      <Modal2ModalWrapperStyled
+        ref={wrapperState[1]}
+        data-redactor--modal
+        style={isV2 ? { zIndex: V2_MODAL_Z_INDEX } : undefined}
+      >
         {anchor}
         {modalWindow}
       </Modal2ModalWrapperStyled>
@@ -218,6 +283,7 @@ export const Modal2: React.FC<Modal2Props> = ({
     collapseController.openContentStyle,
     collapseController.toggleCollapse,
     styleAnchor,
+    isV2,
   ])
 }
 
