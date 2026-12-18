@@ -1,0 +1,180 @@
+import React, { useCallback, useContext, useMemo, useState } from 'react'
+import { RedactorComponentObject } from '../../../RedactorComponent/interfaces'
+import type { CatalogItem } from '../../../catalog/insertPlace'
+import { AddButtonWidgetButton } from './buttons/AddButton'
+import { AddWidgetButtonCourse } from './buttons/AddWidgetButtonCourse'
+import { AddImageWidgetButton } from './buttons/AddImageWidgetButton'
+import { AddVideoWidgetButton } from './buttons/AddVideoWidgetButton'
+import { EditorBlockTitleH1 } from './buttons/EditorBlockTitleH1'
+import { EditorBlockTitleH2 } from './buttons/EditorBlockTitleH2'
+import { EditorBlockText } from './buttons/EditorBlockText'
+import { EditorBlockAccordionButton } from './buttons/EditorBlockAccordion'
+import { AddWidgetModalContext } from './Context'
+import { AddWidgetButtonButtonProps } from './buttons/interfaces'
+import { SECTION_LAYOUTS } from '../../../hooks/useRedactorComponentInit/RedactorComponentWrapper/AddBlockModal2/layouts'
+import { AddBlockModal2ButtonStyled } from '../../../hooks/useRedactorComponentInit/RedactorComponentWrapper/AddBlockModal2/Button/styles'
+import { Section } from '../../../components/Section'
+import { AddWidgetCatalogStyled } from './styles'
+
+export type AddWidgetCatalogProps = {
+  /**
+   * Выбран элемент или раскладка. Вставляет вызывающий: окно v1 — своим
+   * addComponent, панель v2 — insertFromCatalog(resolveCatalogInsertPlace(…))
+   */
+  onPick: (item: CatalogItem) => void
+
+  /**
+   * Выделенный компонент: кнопкам каталога (их проп object)
+   */
+  object?: RedactorComponentObject
+
+  /**
+   * Кнопки каталога вызывают его после выбора (окно v1 закрывается)
+   */
+  closeHandler?: () => void
+
+  /**
+   * panel (по умолчанию) — вкладки «Элементы» и «Раскладки», сетка по 2 для
+   * панели 292 px; modal — только элементы списком, разметка окна v1
+   */
+  layout?: 'panel' | 'modal'
+}
+
+enum CatalogTab {
+  elements = 'elements',
+  layouts = 'layouts',
+}
+
+const noop = () => undefined
+
+const EMPTY_OBJECT: RedactorComponentObject = {
+  name: 'Section',
+  component: 'Section',
+  props: {},
+  components: [],
+}
+
+/**
+ * Тело каталога «Добавить»: без окна. Окно v1 (AddWidgetModal) и левая
+ * панель v2 выводят один и тот же каталог.
+ */
+export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
+  onPick,
+  object = EMPTY_OBJECT,
+  closeHandler = noop,
+  layout = 'panel',
+}) => {
+  const context = useContext(AddWidgetModalContext)
+
+  const addComponent = useCallback(
+    (component: RedactorComponentObject) =>
+      onPick({ kind: 'element', component }),
+    [onPick]
+  )
+
+  const elements = useMemo(() => {
+    const props: AddWidgetButtonButtonProps = {
+      addComponent,
+      object,
+      closeHandler,
+    }
+
+    return (
+      <div role="secondaryButtons" className="vidgets">
+        <EditorBlockTitleH1 {...props} />
+        <EditorBlockTitleH2 {...props} />
+        <EditorBlockText {...props} />
+        <AddImageWidgetButton {...props} />
+        <AddVideoWidgetButton {...props} />
+        {/* убрала возможность добавлять компонент Head, т.к. он добавлялся пустым */}
+        <AddButtonWidgetButton {...props} />
+        <AddWidgetButtonCourse {...props} />
+        <EditorBlockAccordionButton {...props} />
+        {/* Slider убран из списка: компонент — заглушка */}
+        {/* Элементы приложения (например, «Список курсов») */}
+        {context?.buttons.map((Button, index) => (
+          <Button key={index} {...props} />
+        ))}
+      </div>
+    )
+  }, [addComponent, closeHandler, context?.buttons, object])
+
+  const [tab, tabSetter] = useState<CatalogTab>(CatalogTab.elements)
+
+  const onTabClick = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) =>
+      tabSetter(event.currentTarget.value as CatalogTab),
+    []
+  )
+
+  const onLayoutClick = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      const layout = SECTION_LAYOUTS[Number(event.currentTarget.value)]
+
+      if (layout) {
+        onPick({ kind: 'layout', component: layout.component })
+      }
+    },
+    [onPick]
+  )
+
+  const layouts = useMemo(() => {
+    if (layout === 'modal' || tab !== CatalogTab.layouts) {
+      return null
+    }
+
+    return (
+      <div className="layouts">
+        {SECTION_LAYOUTS.map(({ title, component }, index) => (
+          <AddBlockModal2ButtonStyled
+            key={index}
+            as="button"
+            type="button"
+            title={title}
+            role="addLayout"
+            value={index}
+            onClick={onLayoutClick}
+          >
+            <span className="caption">{title}</span>
+            <Section
+              inEditMode={false}
+              updateObject={noop}
+              wrapperContainer={undefined}
+              object={component}
+              isDirty={undefined}
+              updateTemplate={undefined}
+            />
+          </AddBlockModal2ButtonStyled>
+        ))}
+      </div>
+    )
+  }, [layout, onLayoutClick, tab])
+
+  if (layout === 'modal') {
+    return elements
+  }
+
+  return (
+    <AddWidgetCatalogStyled>
+      <div role="tablist" className="tabs">
+        {[
+          { value: CatalogTab.elements, label: 'Элементы' },
+          { value: CatalogTab.layouts, label: 'Раскладки' },
+        ].map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={tab === value}
+            value={value}
+            className={tab === value ? 'tab active' : 'tab'}
+            onClick={onTabClick}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === CatalogTab.elements ? elements : layouts}
+    </AddWidgetCatalogStyled>
+  )
+}

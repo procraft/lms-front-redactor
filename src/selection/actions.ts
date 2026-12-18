@@ -2,7 +2,10 @@ import {
   RedactorComponentActiveEventDetail,
   RedactorComponentOpenSettingsEventDetail,
   REDACTOR_OPEN_SETTINGS_EVENT,
+  requestSelectObject,
 } from '../FrontEditor/Context'
+import { getParentSelectionTarget } from './path'
+import type { EditorSelection } from './store'
 
 /**
  * Выделить компонент по объекту (крошки, «на уровень выше»). Срабатывает,
@@ -49,5 +52,23 @@ export function subscribeOpenSettings(
 
   return () => {
     document.removeEventListener(REDACTOR_OPEN_SETTINGS_EVENT, onRequest)
+  }
+}
+
+/**
+ * Esc в оболочке v2: выделить родителя, у корня страницы — снять выделение
+ */
+export function requestSelectParent(
+  selection: Pick<EditorSelection, 'object' | 'parentOps'>
+) {
+  const target = getParentSelectionTarget(
+    selection.object,
+    selection.parentOps
+  )
+
+  if (target) {
+    requestSelectObject(target)
+  } else {
+    requestClearSelection()
   }
 }

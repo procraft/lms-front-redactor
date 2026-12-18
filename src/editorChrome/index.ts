@@ -12,6 +12,9 @@ import { ImgProperties } from '../components/HtmlTag/properties/ImgProperties'
 import { ButtonProperties } from '../components/HtmlTag/properties/ButtonProperties'
 import { VideoProperties } from '../components/HtmlTag/properties/VideoProperties'
 import { HeadEditor } from '../components/Head/HeadEditor'
+import { AddWidgetCatalog } from '../ui/AddWidgetButton/AddWidgetModal/AddWidgetCatalog'
+import LmsFrontRedactorStateEditor from '../hooks/useRedactorComponentInit/RedactorComponentWrapper/StateEditor'
+import { EditModeStyle } from './EditModeStyle'
 import { EditorChrome } from './types'
 
 export type { EditorChrome, EditorShell } from './types'
@@ -40,4 +43,7 @@ export const editorChrome: EditorChrome = {
     Button: ButtonProperties,
     Video: VideoProperties,
   },
+  AddWidgetCatalog,
+  StateEditor: LmsFrontRedactorStateEditor,
+  EditModeStyle,
 }

@@ -25,6 +25,10 @@ const editorModules = {
   modal2: '../ui/Modal2',
   monaco: '../hooks/useMonacoEditor',
   headEditor: '../components/Head/HeadEditor',
+  catalog: '../ui/AddWidgetButton/AddWidgetModal/AddWidgetCatalog',
+  editModeStyle: '../editorChrome/EditModeStyle',
+  stateEditor:
+    '../hooks/useRedactorComponentInit/RedactorComponentWrapper/StateEditor',
 }
 
 const renderModules = {
@@ -77,6 +81,9 @@ describe('render path', () => {
         'imgWrapper',
         'addWidget',
         'headEditor',
+        'catalog',
+        'editModeStyle',
+        'stateEditor',
       ])
     )
   })

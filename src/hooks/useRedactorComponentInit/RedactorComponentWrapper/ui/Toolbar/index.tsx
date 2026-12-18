@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useCallback, useState } from 'react'
+import type { EditorShell } from '../../../../../editorChrome/types'
 import { Button } from '@procraft/ui/dist/Button'
 import { SvgIconCode } from '../../../../../ui/SvgIcon/Code'
 import { RedactorComponentWrapperAddComponentButton } from '../../buttons/AddComponent'
@@ -8,6 +9,7 @@ import {
   RedactorComponentWrapperButtonsStyled,
   RedactorComponentWrapperStyled,
 } from '../../styles'
+import { ToolbarMoreMenuStyled, ToolbarMoreStyled } from './styles'
 
 /**
  * Выводить дополнительные отладочные инструменты
@@ -57,6 +59,11 @@ type RedactorComponentWrapperToolbarProps = {
    * при удалении и перестановке
    */
   canDuplicate: boolean
+
+  /**
+   * v2: «Изменить HTML» в меню «⋯», без кнопки «Снять выделение» (снимает Esc)
+   */
+  shell?: EditorShell
 }
 
 /**
@@ -96,8 +103,28 @@ export const RedactorComponentWrapperToolbar: React.FC<
   duplicateHandler,
   canDuplicate,
   addSectionHandler,
+  shell = 'v1',
 }) => {
   const canChangeOrder = !!parent && !structural
+
+  const v2 = shell === 'v2'
+
+  const [moreOpened, moreOpenedSetter] = useState(false)
+
+  const toggleMore = useCallback((event: MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+
+    moreOpenedSetter((opened) => !opened)
+  }, [])
+
+  const openHtmlEditorFromMore = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      moreOpenedSetter(false)
+      openHtmlEditor(event.nativeEvent)
+    },
+    [openHtmlEditor]
+  )
 
   return (
     <RedactorComponentWrapperStyled role="redactor-wrapper">
@@ -221,7 +248,7 @@ export const RedactorComponentWrapperToolbar: React.FC<
           </>
         ) : null}
 
-        {canEditHTML ? (
+        {canEditHTML && !v2 ? (
           <Button
             className="vidget"
             onClick={openHtmlEditor}
@@ -252,6 +279,37 @@ export const RedactorComponentWrapperToolbar: React.FC<
             </svg>
           </Button>
         ) : null}
+        {v2 && canEditHTML ? (
+          <ToolbarMoreStyled>
+            <Button
+              className="vidget"
+              onClick={toggleMore}
+              role="toolbarMore"
+              aria-haspopup="menu"
+              aria-expanded={moreOpened}
+              {...label('Ещё')}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M3.5 9.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Zm4.5 0a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Zm4.5 0a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5Z"
+                  fill="white"
+                />
+              </svg>
+            </Button>
+            {moreOpened ? (
+              <ToolbarMoreMenuStyled role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={openHtmlEditorFromMore}
+                >
+                  Изменить HTML (для разработчика)
+                </button>
+              </ToolbarMoreMenuStyled>
+            ) : null}
+          </ToolbarMoreStyled>
+        ) : null}
+        {v2 ? null : (
         <Button
           className="vidget"
           onClick={closeEditor}
@@ -271,6 +329,7 @@ export const RedactorComponentWrapperToolbar: React.FC<
             />
           </svg>
         </Button>
+        )}
       </RedactorComponentWrapperButtonsStyled>
     </RedactorComponentWrapperStyled>
   )

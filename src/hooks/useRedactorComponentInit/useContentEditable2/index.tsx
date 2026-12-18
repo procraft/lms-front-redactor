@@ -1,4 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import { LmsFrontRedactorContext } from '../../../Context'
+import { isTouchInteraction } from '../../../helpers/touch'
+import {
+  REDACTOR_START_INLINE_EDIT_EVENT,
+  RedactorStartInlineEditEventDetail,
+} from '../../../selection/inlineEdit'
 import { ContentEditorTextToolbar } from '../../../components/ContentEditor/ContentProxy/ContentEditorTextToolbar'
 import { nodeChildsToEditorComponentObjectComponents } from '../../../components/ContentEditor/ContentProxy/hooks/useContentEditable/helpers/nodeToEditorComponentObject'
 import { getReactFiber } from '../../../helpers/ReactFiber'
@@ -65,6 +77,8 @@ export const useContentEditable2 = ({
 
   const [contentEditable, contentEditableSetter] = useState<boolean>(false)
 
+  const v2 = useContext(LmsFrontRedactorContext)?.shell === 'v2'
+
   /**
    * Копия ноды нужна, чтобы перед редактированием склонировать исходный объект,
    * чтобы перед сохранением его можно было заменить
@@ -86,21 +100,78 @@ export const useContentEditable2 = ({
       return
     }
 
-    const onClick = (_event: MouseEvent) => {
+    const onClick = (event: MouseEvent) => {
+      /**
+       * В v2 касание пальцем правку на месте не открывает: текст правится в
+       * листе приложения, «Править на месте» вызывает startInlineEdit
+       */
+      if (v2 && isTouchInteraction(event)) {
+        return
+      }
+
       contentEditableSetter(true)
     }
 
+    const onStartInlineEdit = (event: Event) => {
+      const { detail } = event as CustomEvent<RedactorStartInlineEditEventDetail>
+
+      if (detail.element !== element) {
+        return
+      }
+
+      contentEditableSetter(true)
+
+      /**
+       * Фокус — когда атрибут contentEditable уже выставлен
+       */
+      setTimeout(() => element.focus(), 0)
+    }
+
     element.addEventListener('click', onClick)
+    document.addEventListener(REDACTOR_START_INLINE_EDIT_EVENT, onStartInlineEdit)
 
     return () => {
       element.removeEventListener('click', onClick)
+      document.removeEventListener(
+        REDACTOR_START_INLINE_EDIT_EVENT,
+        onStartInlineEdit
+      )
 
       /**
        * Выключаем режим редактирования
        */
       contentEditableSetter(false)
     }
-  }, [active, canContentEditable, element])
+  }, [active, canContentEditable, element, v2])
+
+  /**
+   * v2: Esc заканчивает правку текста, выделение остаётся на элементе.
+   * Следующий Esc (обёртка компонента) выделяет родителя.
+   */
+  useEffect(() => {
+    if (!element || !contentEditable || !v2) {
+      return
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') {
+        return
+      }
+
+      event.preventDefault()
+      event.stopPropagation()
+
+      commitRef.current?.()
+      contentEditableSetter(false)
+      element.blur()
+    }
+
+    element.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      element.removeEventListener('keydown', onKeyDown)
+    }
+  }, [contentEditable, element, v2])
 
   /**
    * Клонируем элемент в начале редактирования

@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useMemo, useState } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import ReactDOM from 'react-dom'
 import { RedactorComponentObject } from '../../..'
 import { InsertPlace } from '../../../hooks/useAddComponent/interfaces'
@@ -12,24 +12,10 @@ import {
   useParentOperations,
 } from '../../../hooks/useRedactorRenderComponents/ParentContext'
 import { requestSelectObject } from '../../../FrontEditor/Context'
-// import { AddHeadWidgetButton } from './buttons/AddHead'
-import { AddButtonWidgetButton } from './buttons/AddButton'
-import { AddWidgetButtonCourse } from './buttons/AddWidgetButtonCourse'
-import { AddImageWidgetButton } from './buttons/AddImageWidgetButton'
-import { AddVideoWidgetButton } from './buttons/AddVideoWidgetButton'
-import { AddWidgetModalContext } from './Context'
 import { AddWidgetModalProps } from './interfaces'
 import { AddWidgetModalStyled } from './styles'
-import { AddWidgetModalSavedBlocks } from './tabs/Saved'
-import { EditorBlockTitleH1 } from './buttons/EditorBlockTitleH1'
-import { EditorBlockTitleH2 } from './buttons/EditorBlockTitleH2'
-import { EditorBlockText } from './buttons/EditorBlockText'
-import { EditorBlockAccordionButton } from './buttons/EditorBlockAccordion'
-
-enum TabState {
-  default = 'default',
-  saved = 'saved',
-}
+import { AddWidgetCatalog } from './AddWidgetCatalog'
+import type { CatalogItem } from '../../../catalog/insertPlace'
 
 /**
  * Модалка выбора и вставки виджета
@@ -42,8 +28,6 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
   updateParent,
   allowChildComponents = true,
 }) => {
-  const context = useContext(AddWidgetModalContext)
-
   /**
    * Добавляем дочерний компонент
    */
@@ -93,105 +77,22 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
     [allowChildComponents, object, parentOperations, updateObject]
   )
 
-  const buttons = useMemo(() => {
-    return context?.buttons.map((Button, index) => {
-      return (
-        <Button
-          key={index}
-          closeHandler={closeHandler}
-          object={object}
-          // updateObject={updateObject}
-          addComponent={addComponent}
-        />
-      )
-    })
-  }, [addComponent, closeHandler, context?.buttons, object])
+  const onPick = useCallback(
+    (item: CatalogItem) => addComponent(item.component),
+    [addComponent]
+  )
 
-  const [tab] = useState<TabState>(TabState.default)
-
-  // const onTabClick = useCallback<NonNullable<ButtonProps['onClick']>>(
-  //   (event) => {
-  //     if (event.target instanceof HTMLButtonElement) {
-  //       tabSetter(event.target.value as TabState)
-  //     }
-  //   },
-  //   []
-  // )
-
-  const tabs = useMemo(() => {
-    let tabContent: JSX.Element | null = null
-    const props = { addComponent, object, closeHandler }
-
-    switch (tab) {
-      case TabState.default:
-        tabContent = (
-          <div role="secondaryButtons" className="vidgets">
-            <EditorBlockTitleH1 {...props} />
-            <EditorBlockTitleH2 {...props} />
-            <EditorBlockText {...props} />
-            <AddImageWidgetButton {...props} />
-            <AddVideoWidgetButton {...props} />
-            {/* убрала возможность добавлять компонент Head, т.к. он добавлялся пустым */}
-            {/* <AddHeadWidgetButton {...props} /> */}
-            <AddButtonWidgetButton {...props} />
-            <AddWidgetButtonCourse {...props} />
-            <EditorBlockAccordionButton {...props} />
-            {/* Slider убран из списка: компонент — заглушка */}
-            {/* Элементы приложения (например, «Список курсов») */}
-            {buttons}
-          </div>
-        )
-        break
-
-      case TabState.saved:
-        tabContent = (
-          <AddWidgetModalSavedBlocks
-            closeHandler={closeHandler}
-            object={object}
-            addComponent={addComponent}
-          />
-        )
-        break
-    }
-
-    return (
-      <>
-        {/*
-        <Tabs value={tab}>
-          {[
-            {
-              value: TabState.default,
-              label: 'Системные',
-            },
-            {
-              value: TabState.saved,
-              label: 'Блоки',
-            },
-          ].map((n) => {
-            return (
-              <Button
-                key={n.value}
-                value={n.value}
-                onClick={onTabClick}
-                className={tab === n.value ? 'btn active' : 'btn'}
-              >
-                {n.label}
-              </Button>
-            )
-          })}
-        </Tabs>
-        */}
-        {tabContent}
-      </>
-    )
-  }, [
-    addComponent,
-    buttons,
-    closeHandler,
-    object,
-    // onTabClick,
-    tab,
-  ])
+  const tabs = useMemo(
+    () => (
+      <AddWidgetCatalog
+        layout="modal"
+        object={object}
+        closeHandler={closeHandler}
+        onPick={onPick}
+      />
+    ),
+    [closeHandler, object, onPick]
+  )
 
   return useMemo(() => {
     return ReactDOM.createPortal(

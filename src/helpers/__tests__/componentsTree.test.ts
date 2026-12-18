@@ -2,6 +2,8 @@ import { InsertPlace } from '../../hooks/useAddComponent/interfaces'
 import { RedactorComponentObject } from '../../RedactorComponent/interfaces'
 import {
   canContainBlockChildren,
+  changeTag,
+  shouldPassSelectionToParent,
   duplicateComponent,
   insertComponent,
   isBackgroundComponent,
@@ -204,5 +206,85 @@ describe('isBackgroundComponent', () => {
     expect(isBackgroundComponent(node('LayoutRoot'))).toBe(true)
     expect(isBackgroundComponent(node('LayoutHeader'))).toBe(false)
     expect(isBackgroundComponent(node('Section'))).toBe(false)
+  })
+})
+
+describe('changeTag', () => {
+  const text = node('HtmlTag', { text: 'Привет' })
+
+  it('keeps children and other props', () => {
+    const heading: RedactorComponentObject = {
+      ...node('HtmlTag', { tag: 'h1', style: { color: 'red' }, id: 'top' }),
+      components: [text],
+    }
+
+    const changed = changeTag(heading, 'h2')
+
+    expect(changed).toEqual({
+      ...heading,
+      props: { tag: 'h2', style: { color: 'red' }, id: 'top' },
+    })
+    expect(changed.components[0]).toBe(text)
+    expect(heading.props.tag).toBe('h1')
+  })
+
+  it('changes the element of a text block wrapper, the wrapper stays a div', () => {
+    const paragraph: RedactorComponentObject = {
+      ...node('HtmlTag', { tag: 'p' }),
+      components: [text],
+    }
+    const wrapper: RedactorComponentObject = {
+      ...node('HtmlTag', { tag: 'div', role: 'text-block-widget' }),
+      components: [paragraph],
+    }
+
+    const changed = changeTag(wrapper, 'h3')
+
+    expect(changed.props).toBe(wrapper.props)
+    expect(changed.components[0]).toMatchObject({
+      props: { tag: 'h3' },
+      components: [text],
+    })
+  })
+
+  it('returns the same object for the same tag', () => {
+    const paragraph = node('HtmlTag', { tag: 'P' })
+
+    expect(changeTag(paragraph, 'p')).toBe(paragraph)
+  })
+})
+
+describe('shouldPassSelectionToParent', () => {
+  it('passes inline formatting inside text to the text', () => {
+    expect(
+      shouldPassSelectionToParent(
+        node('HtmlTag', { tag: 'b' }),
+        node('HtmlTag', { tag: 'p' })
+      )
+    ).toBe(true)
+    expect(
+      shouldPassSelectionToParent(
+        node('HtmlTag', { tag: 'span' }),
+        node('HtmlTag', { tag: 'a', role: 'contentButton' })
+      )
+    ).toBe(true)
+  })
+
+  it('keeps blocks, inline elements in containers and the root', () => {
+    expect(
+      shouldPassSelectionToParent(
+        node('HtmlTag', { tag: 'span' }),
+        node('Section')
+      )
+    ).toBe(false)
+    expect(
+      shouldPassSelectionToParent(
+        node('HtmlTag', { tag: 'p' }),
+        node('HtmlTag', { tag: 'div' })
+      )
+    ).toBe(false)
+    expect(shouldPassSelectionToParent(node('HtmlTag', { tag: 'b' }), undefined)).toBe(
+      false
+    )
   })
 })

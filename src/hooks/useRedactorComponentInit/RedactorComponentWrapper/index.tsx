@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import ReactDOM from 'react-dom'
 import AddBlockModal from './AddBlockModal'
 import AddBlockModal2 from './AddBlockModal2'
@@ -40,6 +46,8 @@ import {
   requestOpenSettings,
   requestSelectObject,
 } from '../../../FrontEditor/Context'
+import { LmsFrontRedactorContext } from '../../../Context'
+import { requestSelectParent } from '../../../selection/actions'
 
 const NARROW_WIDTH = 340
 
@@ -73,6 +81,8 @@ export const RedactorComponentWrapper: React.FC<
   hasSettings,
 }) => {
   const parentOperations = useParentOperations(parent, updateParent)
+
+  const v2 = useContext(LmsFrontRedactorContext)?.shell === 'v2'
 
   const title =
     wrapperTitle ||
@@ -594,6 +604,43 @@ export const RedactorComponentWrapper: React.FC<
 
   const closeAddSection = useCallback(() => addSectionOpenedSetter(false), [])
 
+  /**
+   * v2: Esc выделяет родителя, у корня страницы снимает выделение. Правка
+   * текста забирает Esc раньше (useContentEditable2), поля ввода и окна — тоже.
+   */
+  useEffect(() => {
+    if (!v2 || !active) {
+      return
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) {
+        return
+      }
+
+      const target = event.target
+
+      if (
+        target instanceof Element &&
+        target.closest(
+          'input, textarea, select, [contenteditable=true], [data-redactor--modal], .MuiModal-root'
+        )
+      ) {
+        return
+      }
+
+      event.preventDefault()
+
+      requestSelectParent({ object, parentOps: parentOperations })
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [active, object, parentOperations, v2])
+
   const [htmlEditorOpened, htmlEditorOpenedSetter] = useState(false)
 
   const openHtmlEditor = useCallback((event: MouseEvent) => {
@@ -646,6 +693,7 @@ export const RedactorComponentWrapper: React.FC<
                 moveDownHandler={moveDownHandler}
                 duplicateHandler={duplicateHandler}
                 canDuplicate={canDuplicate}
+                shell={v2 ? 'v2' : 'v1'}
               />,
               wrapper
             )
@@ -724,5 +772,6 @@ export const RedactorComponentWrapper: React.FC<
     addSectionOpened,
     openAddSection,
     closeAddSection,
+    v2,
   ])
 }

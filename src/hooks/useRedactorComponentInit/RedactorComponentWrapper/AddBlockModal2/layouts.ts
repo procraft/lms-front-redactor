@@ -1,0 +1,540 @@
+import { RedactorComponentObject } from '../../../../RedactorComponent/interfaces'
+
+export type SectionLayout = {
+  /**
+   * Подпись раскладки в каталоге
+   */
+  title: string
+  component: RedactorComponentObject
+}
+
+const LAYOUT_COMPONENTS: RedactorComponentObject[] = [
+  {
+    name: 'Inline section',
+    component: 'Section',
+    props: {},
+    components: [],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateRows: 'auto auto',
+        gridTemplateColumns: 'repeat(3, 4fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 1,
+            gridRowEnd: 3,
+          },
+        },
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 2,
+            gridRowEnd: 3,
+            gridColumnStart: 2,
+            gridColumnEnd: 4,
+          },
+        },
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateRows: 'auto auto',
+        gridTemplateColumns: 'repeat(3, 4fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 2,
+            gridRowEnd: 3,
+            gridColumnStart: 1,
+            gridColumnEnd: 3,
+          },
+        },
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 1,
+            gridRowEnd: 3,
+          },
+        },
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateRows: 'auto auto',
+        gridTemplateColumns: 'repeat(3, 4fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 1,
+            gridRowEnd: 3,
+          },
+        },
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 1,
+            gridRowEnd: 2,
+            gridColumnStart: 2,
+            gridColumnEnd: 4,
+          },
+        },
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateRows: 'auto auto',
+        gridTemplateColumns: 'repeat(3, 4fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 1,
+            gridRowEnd: 2,
+            gridColumnStart: 1,
+            gridColumnEnd: 3,
+          },
+        },
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 1,
+            gridRowEnd: 3,
+          },
+        },
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateRows: 'auto auto',
+        gridTemplateColumns: 'repeat(3, 4fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 2,
+            gridRowEnd: 3,
+            gridColumnStart: 1,
+            gridColumnEnd: 4,
+          },
+        },
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateRows: 'auto auto',
+        gridTemplateColumns: 'repeat(3, 4fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 1,
+            gridRowEnd: 2,
+            gridColumnStart: 1,
+            gridColumnEnd: 4,
+          },
+        },
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateRows: 'auto auto',
+        gridTemplateColumns: 'repeat(3, 4fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 1,
+            gridRowEnd: 3,
+            gridColumnStart: 2,
+            gridColumnEnd: 4,
+          },
+        },
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateRows: 'auto auto',
+        gridTemplateColumns: 'repeat(3, 4fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {
+          style: {
+            gridRowStart: 1,
+            gridRowEnd: 3,
+            gridColumnStart: 1,
+            gridColumnEnd: 3,
+          },
+        },
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 4fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateColumns: '2fr 8fr 2fr',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(4, 3fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+    ],
+  },
+  {
+    name: 'Section',
+    component: 'Section',
+    props: {
+      style: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, 6fr)',
+        gridGap: '10px',
+      },
+    },
+    components: [
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+      {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [],
+      },
+    ],
+  },
+]
+
+/**
+ * Подписи раскладок в порядке LAYOUT_COMPONENTS
+ */
+const LAYOUT_TITLES = [
+  '1 колонка',
+  'Высокий блок слева, справа два и широкий',
+  'Высокий блок справа, слева два и широкий',
+  'Высокий блок слева, справа широкий и два',
+  'Высокий блок справа, слева широкий и два',
+  '3 колонки и широкий блок снизу',
+  'Широкий блок и 3 колонки снизу',
+  'Два блока слева, большой справа',
+  'Большой блок слева, два справа',
+  '3 колонки',
+  '3 колонки, широкая по центру',
+  '4 колонки',
+  '2 колонки',
+]
+
+/**
+ * Раскладки секций: окно «Добавить секцию» (v1) и вкладка «Раскладки»
+ * каталога. Вставлять копию (cloneComponent): объект общий.
+ */
+export const SECTION_LAYOUTS: SectionLayout[] = LAYOUT_COMPONENTS.map(
+  (component, index) => ({
+    title: LAYOUT_TITLES[index] ?? 'Секция',
+    component,
+  })
+)

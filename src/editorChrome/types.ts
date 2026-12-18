@@ -11,6 +11,8 @@ import type { EditableContentProxyProps } from '../components/ContentEditor/Cont
 import type { AddWidgetModalProps } from '../ui/AddWidgetButton/AddWidgetModal/interfaces'
 import type { HtmlTagPropertiesProps } from '../components/HtmlTag/properties/interfaces'
 import type { HeadEditorProps } from '../components/Head/HeadEditor'
+import type { AddWidgetCatalogProps } from '../ui/AddWidgetButton/AddWidgetModal/AddWidgetCatalog'
+import type { LmsFrontRedactorStateEditorProps } from '../hooks/useRedactorComponentInit/RedactorComponentWrapper/StateEditor/interfaces'
 
 /**
  * Редакторские компоненты, которые компоненты рендера выводят только в режиме
@@ -65,6 +67,23 @@ export type EditorChrome = {
     Button: React.FC<HtmlTagPropertiesProps>
     Video: React.FC<HtmlTagPropertiesProps>
   }
+
+  /**
+   * Тело каталога «Добавить» без окна: левая панель v2. Вставка —
+   * insertFromCatalog(resolveCatalogInsertPlace(…)) из dist/catalog/insertPlace
+   */
+  AddWidgetCatalog: React.FC<AddWidgetCatalogProps>
+
+  /**
+   * «Для верстальщика»: окно JSON выделенного узла
+   */
+  StateEditor: React.FC<LmsFrontRedactorStateEditorProps>
+
+  /**
+   * Глобальные стили правки v2 (скрытые узлы). Выводит LmsFrontRedactor
+   * при inEditMode и shell === 'v2'
+   */
+  EditModeStyle: React.ComponentType
 }
 
 /**

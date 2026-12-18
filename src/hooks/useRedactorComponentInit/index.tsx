@@ -14,6 +14,7 @@ import {
   RedactorComponentHoveredEventDetail,
   RedactorComponentSelectObjectEvent,
   REDACTOR_SELECT_OBJECT_EVENT,
+  requestSelectObject,
   // RedactorComponentClickEvent,
   // RedactorComponentClickEventDetail,
 } from '../../FrontEditor/Context'
@@ -25,7 +26,13 @@ import {
   ComponentWrapperProps,
   useRedactorComponentInitProps,
 } from './interfaces'
-import { isBackgroundComponent } from '../../helpers/componentsTree'
+import {
+  getSelectionTarget,
+  isBackgroundComponent,
+  isSoleChildWrapper,
+  shouldPassSelectionToParent,
+} from '../../helpers/componentsTree'
+import { isTouchInteraction } from '../../helpers/touch'
 import { useParentOperationsValue } from '../useRedactorRenderComponents/ParentContext'
 import { editorSelectionStore } from '../../selection/store'
 import {
@@ -63,6 +70,8 @@ const useRedactorComponentInit = ({
   const context = useContext(LmsFrontRedactorContext)
 
   const background = isBackgroundComponent(object)
+
+  const v2 = context?.shell === 'v2'
 
   /**
    * Наведена мышка
@@ -286,6 +295,30 @@ const useRedactorComponentInit = ({
         return
       }
 
+      /**
+       * v2: первый клик выбирает смысловой элемент. Строчное оформление внутри
+       * текста отдаёт клик родителю, обёртка текстового блока — своему
+       * элементу. С Alt выделяется самый глубокий узел, как раньше.
+       */
+      if (v2 && !event.altKey) {
+        if (
+          shouldPassSelectionToParent(
+            objectRef.current,
+            parent ?? parentOps?.getObject()
+          )
+        ) {
+          return
+        }
+
+        if (isSoleChildWrapper(objectRef.current)) {
+          event.stopPropagation()
+          event.preventDefault()
+
+          requestSelectObject(getSelectionTarget(objectRef.current))
+          return
+        }
+      }
+
       event.stopPropagation()
       event.preventDefault()
 
@@ -302,7 +335,13 @@ const useRedactorComponentInit = ({
         return
       }
 
-      hoveredSetter(true)
+      /**
+       * v2 на касании: без рамки наведения, сразу выделение
+       */
+      if (!(v2 && isTouchInteraction(event))) {
+        hoveredSetter(true)
+      }
+
       activeSetter(true)
     }
 
@@ -311,7 +350,16 @@ const useRedactorComponentInit = ({
     return () => {
       element.removeEventListener('click', onClick)
     }
-  }, [active, activeSetter, background, context?.inEditMode, element])
+  }, [
+    active,
+    activeSetter,
+    background,
+    context?.inEditMode,
+    element,
+    parent,
+    parentOps,
+    v2,
+  ])
 
   /**
    * Глобальные обработчики, когда компонент активный
@@ -428,6 +476,15 @@ const useRedactorComponentInit = ({
 
       if (hoverable || event.altKey || active) {
         event.stopPropagation()
+
+        /**
+         * v2 на устройстве без наведения рамку наведения не показываем:
+         * браузер шлёт mouseover и на касание
+         */
+        if (v2 && isTouchInteraction(event)) {
+          return
+        }
+
         hoveredSetter(true)
       }
 
@@ -463,7 +520,7 @@ const useRedactorComponentInit = ({
       element.removeEventListener('mouseover', onMouseOver)
       // element.removeEventListener('mouseleave', onMouseLeave)
     }
-  }, [context?.inEditMode, element, hoverable, active, background])
+  }, [context?.inEditMode, element, hoverable, active, background, v2])
 
   /**
    * Обновление текущуего объекта компонента.

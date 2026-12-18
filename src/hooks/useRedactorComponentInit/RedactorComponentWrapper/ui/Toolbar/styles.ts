@@ -1,0 +1,43 @@
+import styled from 'styled-components'
+
+/**
+ * Кнопка «⋯» тулбара v2 и её меню
+ */
+export const ToolbarMoreStyled = styled.div`
+  position: relative;
+  display: inline-flex;
+`
+
+export const ToolbarMoreMenuStyled = styled.div`
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 2;
+  min-width: 220px;
+  padding: 4px 0;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+  pointer-events: all;
+
+  && > button {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #0f172a;
+    font: 400 14px/1.3 'Inter', sans-serif;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(37, 99, 235, 0.08);
+    }
+  }
+`

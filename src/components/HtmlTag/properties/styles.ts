@@ -1,5 +1,9 @@
 import React from 'react'
 import styled from 'styled-components'
+import {
+  FormControlElementStyled,
+  FormControlLabelStyled,
+} from '@procraft/ui/dist/form/FormControl/styles'
 
 /**
  * Форма в панели: поля в одну колонку на всю ширину, подписи над полями,
@@ -131,6 +135,43 @@ export const PropertiesPanelStyled = styled.div`
       position: static !important;
       width: 100%;
     }
+  }
+
+  /**
+   * Замеры панели v2: подпись 15/20 500, до поля 4px, поля одной высоты 36px,
+   * от заголовка панели до первой подписи — только отступ панели
+   */
+  .controls:first-child {
+    margin-top: 0;
+  }
+
+  && ${FormControlLabelStyled},
+  && .btn-page-select,
+  && .color-input label {
+    margin: 0;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  && ${FormControlElementStyled} {
+    margin-top: 4px;
+  }
+
+  && .btn-page-select {
+    gap: 4px;
+  }
+
+  && input:not([type='checkbox']):not([type='radio']),
+  && select {
+    height: 36px;
+    line-height: 20px;
+  }
+
+  && .pick-site-file,
+  && .btn-pick-file {
+    font-size: 14px;
   }
 `
 

@@ -126,6 +126,9 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
         {inEditMode ? (
           <>
             <LmsFrontRedactorGlobalStyle />
+            {shell === 'v2' && editorChrome ? (
+              <editorChrome.EditModeStyle />
+            ) : null}
             {/* <FrontEditor /> */}
           </>
         ) : null}
@@ -137,7 +140,7 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
       </>
     )
     // }
-  }, [inEditMode, redactorContent])
+  }, [editorChrome, inEditMode, redactorContent, shell])
 }
 
 export default LmsFrontRedactor

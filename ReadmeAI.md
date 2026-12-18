@@ -62,3 +62,29 @@
   `@prisma-cms/front-editor`.
 - Package tests render styled components inside `ThemeProvider` with `src/theme`: several styles
   read `theme.frontRedactor`.
+
+## Shell v2: catalog, selection, keys, touch (R3)
+
+- `AddWidgetCatalog` (`editorChrome.AddWidgetCatalog`) is the catalog body without a window: tabs
+  «Элементы» (2-column grid for the 292 px panel) and «Раскладки» (`AddBlockModal2/layouts.ts`, the
+  same list the v1 «Добавить секцию» window uses). `layout="modal"` renders only the elements with
+  the v1 markup; `AddWidgetModal` (v1) renders it that way. App buttons still come from
+  `AddWidgetModalContext`, so the panel must sit inside its provider.
+- Insertion from the panel goes through `dist/catalog/insertPlace`: `resolveCatalogInsertPlace`
+  (built on `resolveInsertPlace`; no selection → end of the page root; a layout goes after the
+  top-level section, like «Добавить секцию ниже») and `insertFromCatalog` (inserts a clone and calls
+  `requestSelectObject`). The page root (`LandingRouter` renders it with `RedactorParentContext`
+  `null`) is passed by the app as `{ object, updateObject }`.
+- v2 click (`useRedactorComponentInit`): inline formatting inside text
+  (`shouldPassSelectionToParent`) leaves the click to its parent, a text block wrapper hands the
+  selection to its element; Alt keeps the deepest node. On touch (`helpers/touch`) there is no hover
+  frame and a tap on selected text does not start inline editing.
+- v2 Esc: `useContentEditable2` ends text editing first (commit, selection stays), then the active
+  `RedactorComponentWrapper` calls `requestSelectParent` (`getParentSelectionTarget`; the page root
+  and the site background clear the selection). Inputs, textareas and modals keep their Esc.
+- `startInlineEdit(element)` (`dist/selection/inlineEdit`) is the same as a second click in v1; it
+  works only for the selected node whose text can be edited.
+- Hidden nodes (`props.hidden` → native `hidden` attribute) are styled for editing by
+  `editorChrome.EditModeStyle`, which `LmsFrontRedactor` renders only with `inEditMode` and
+  `shell === 'v2'`. An inline `style.display` on the node overrides the browser's `display: none`,
+  so such a node stays visible to visitors.

@@ -246,3 +246,77 @@ export function restoreComponent<T>(
 
   return result
 }
+
+/**
+ * Смена тега узла (тип текста: «Заголовок 1–3», «Абзац»). Дети и остальные
+ * свойства сохраняются. У обёртки текстового блока меняется тег её
+ * единственного элемента: сама обёртка остаётся div.
+ */
+export function changeTag<T extends TreeObject>(object: T, tag: string): T {
+  if (isSoleChildWrapper(object)) {
+    const [child] = object.components
+
+    const changed = changeTag(child, tag)
+
+    return changed === child ? object : { ...object, components: [changed] }
+  }
+
+  if (getTagName(object) === tag.toLowerCase()) {
+    return object
+  }
+
+  return { ...object, props: { ...object.props, tag } } as T
+}
+
+/**
+ * Строчное оформление внутри текста: в оболочке v2 первый клик по нему
+ * выделяет сам текст (абзац, заголовок, кнопку), а не жирное слово
+ */
+const INLINE_FORMATTING_TAGS = new Set([
+  'span',
+  'b',
+  'strong',
+  'i',
+  'em',
+  'u',
+  's',
+  'small',
+  'sub',
+  'sup',
+  'mark',
+  'font',
+  'br',
+])
+
+/**
+ * Клик по компоненту уходит его родителю (оболочка v2, без Alt): строчное
+ * оформление внутри текста не является смысловым элементом
+ */
+export function shouldPassSelectionToParent(
+  object: TreeObject,
+  parent: TreeObject | undefined
+): boolean {
+  if (!parent || object.component !== 'HtmlTag') {
+    return false
+  }
+
+  const tag = getTagName(object)
+
+  return (
+    !!tag &&
+    INLINE_FORMATTING_TAGS.has(tag) &&
+    parent.component === 'HtmlTag' &&
+    !canContainBlockChildren(parent)
+  )
+}
+
+/**
+ * Текстовый узел дерева: HtmlTag без тега со строкой text
+ */
+export function isTextNode(object: TreeObject): boolean {
+  return (
+    object.component === 'HtmlTag' &&
+    !getTagName(object) &&
+    typeof object.props?.text === 'string'
+  )
+}
