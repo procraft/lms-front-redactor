@@ -26,4 +26,14 @@ export type LmsFrontRedactorProps = {
    * Выбор файла из файлов сайта для картинки, ссылки и кнопки
    */
   pickFile?: LmsFrontRedactorContextValue['pickFile']
+
+  /**
+   * Редакторский хром из `@procraft/lms-front-redactor/dist/editorChrome`
+   */
+  editorChrome?: LmsFrontRedactorContextValue['editorChrome']
+
+  /**
+   * Оболочка редактора: 'v1' (по умолчанию) или 'v2'
+   */
+  shell?: LmsFrontRedactorContextValue['shell']
 }

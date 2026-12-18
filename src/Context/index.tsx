@@ -1,4 +1,5 @@
 import React from 'react'
+import type { EditorChrome, EditorShell } from '../editorChrome/types'
 import { LmsFrontRedactorProps } from '../interfaces'
 import {
   RedactorComponent,
@@ -60,6 +61,18 @@ export type LmsFrontRedactorContextValue = {
    * кнопки «Из файлов сайта», остаётся только загрузка с компьютера.
    */
   pickFile?: RedactorPickFile
+
+  /**
+   * Редакторский хром, загруженный приложением отдельным чанком
+   * (`dist/editorChrome`). Пока его нет, компоненты берут прежние статические
+   * импорты.
+   */
+  editorChrome?: EditorChrome
+
+  /**
+   * Оболочка редактора в приложении. По умолчанию 'v1'.
+   */
+  shell?: EditorShell
 }
 
 export const LmsFrontRedactorContext =

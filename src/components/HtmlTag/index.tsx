@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useContext, useMemo } from 'react'
 import NextHead from 'next/head'
 import useRedactorComponentInit from '../../hooks/useRedactorComponentInit'
 import { useRedactorComponentRef } from '../../hooks/useRedactorComponentRef'
@@ -14,6 +14,7 @@ import { VideoWrapper } from './VideoWrapper'
 import { HtmlTagContentEditable } from './ContentEditable'
 import { RawHtmlTag } from './RawHtmlTag'
 import { isValidTagName, normalizeStyleProp } from './helpers'
+import { LmsFrontRedactorContext } from '../../Context'
 
 export const HtmlTag: RedactorComponent = ({
   object,
@@ -29,6 +30,24 @@ export const HtmlTag: RedactorComponent = ({
   // ...other
 }) => {
   _children
+
+  /**
+   * Редакторский хром из контекста. Без него — прежние статические импорты
+   * (запасной путь до выпуска R2).
+   */
+  const chrome = useContext(LmsFrontRedactorContext)?.editorChrome
+  const editors = useMemo(
+    () => ({
+      Img: chrome?.HtmlTagEditors.Img ?? ImgWrapper,
+      Button: chrome?.HtmlTagEditors.Button ?? ButtonWrapper,
+      Video: chrome?.HtmlTagEditors.Video ?? VideoWrapper,
+      Style: chrome?.HtmlTagEditors.Style ?? Style,
+      Script: chrome?.HtmlTagEditors.Script ?? Script,
+      RelStylesheet: chrome?.HtmlTagEditors.RelStylesheet ?? RelStylesheet,
+      ContentEditable: chrome?.HtmlTagContentEditable ?? HtmlTagContentEditable,
+    }),
+    [chrome]
+  )
 
   const {
     tag: Tag,
@@ -150,6 +169,8 @@ export const HtmlTag: RedactorComponent = ({
   })
 
   const content = useMemo<JSX.Element | null>(() => {
+    const { Video: VideoEditor } = editors
+
     if (!Tag) {
       return <>{text}</>
     }
@@ -230,7 +251,7 @@ export const HtmlTag: RedactorComponent = ({
             >
               {childrenContent}
             </video>
-            <VideoWrapper
+            <VideoEditor
               // {...renderProps}
               ref={undefined}
               // forwardedRef={renderProps.ref}
@@ -294,6 +315,7 @@ export const HtmlTag: RedactorComponent = ({
     closeHandler,
     element,
     tagsDisabled,
+    editors,
   ])
 
   // TODO: Было: Пока отключил этот перехватчик, но надо будет понаблюдать (за кнопками, селектами и т.п.)
@@ -308,6 +330,15 @@ export const HtmlTag: RedactorComponent = ({
   }, [])
 
   return useMemo(() => {
+    const {
+      Img: ImgEditor,
+      Button: ButtonEditor,
+      Style: StyleEditor,
+      Script: ScriptEditor,
+      RelStylesheet: RelStylesheetEditor,
+      ContentEditable: ContentEditableEditor,
+    } = editors
+
     // return content;
 
     if (
@@ -341,7 +372,7 @@ export const HtmlTag: RedactorComponent = ({
           }
 
           elementContent = (
-            <Style
+            <StyleEditor
               {...renderProps}
               ref={undefined}
               forwardedRef={renderProps.ref}
@@ -352,7 +383,7 @@ export const HtmlTag: RedactorComponent = ({
               element={element}
             >
               {content}
-            </Style>
+            </StyleEditor>
           )
 
           break
@@ -364,7 +395,7 @@ export const HtmlTag: RedactorComponent = ({
 
           elementContent = (
             <>
-              <Script
+              <ScriptEditor
                 {...renderProps}
                 ref={undefined}
                 forwardedRef={renderProps.ref}
@@ -375,7 +406,7 @@ export const HtmlTag: RedactorComponent = ({
                 element={element}
               >
                 {content}
-              </Script>
+              </ScriptEditor>
             </>
           )
           break
@@ -388,7 +419,7 @@ export const HtmlTag: RedactorComponent = ({
           elementContent = (
             <>
               {content}
-              <RelStylesheet
+              <RelStylesheetEditor
                 {...renderProps}
                 ref={undefined}
                 forwardedRef={renderProps.ref}
@@ -403,7 +434,7 @@ export const HtmlTag: RedactorComponent = ({
         case 'img':
           elementContent = (
             <>
-              <ImgWrapper
+              <ImgEditor
                 {...renderProps}
                 ref={undefined}
                 forwardedRef={renderProps.ref}
@@ -414,7 +445,7 @@ export const HtmlTag: RedactorComponent = ({
                 element={element}
               >
                 {content}
-              </ImgWrapper>
+              </ImgEditor>
             </>
           )
           break
@@ -422,7 +453,7 @@ export const HtmlTag: RedactorComponent = ({
         case 'button':
           elementContent = (
             <>
-              <ButtonWrapper
+              <ButtonEditor
                 {...renderProps}
                 ref={undefined}
                 forwardedRef={renderProps.ref}
@@ -433,7 +464,7 @@ export const HtmlTag: RedactorComponent = ({
                 element={element}
               >
                 {content}
-              </ButtonWrapper>
+              </ButtonEditor>
             </>
           )
           break
@@ -466,7 +497,7 @@ export const HtmlTag: RedactorComponent = ({
         {wrapperContent}
         {elementContent}
         {inEditMode && canContentEditable ? (
-          <HtmlTagContentEditable
+          <ContentEditableEditor
             active={active}
             element={element}
             canContentEditable={canContentEditable}
@@ -493,5 +524,6 @@ export const HtmlTag: RedactorComponent = ({
     closeHandler,
     element,
     activeSetter,
+    editors,
   ])
 }

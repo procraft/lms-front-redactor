@@ -27,6 +27,12 @@ import {
 } from './interfaces'
 import { RedactorComponentWrapper } from './RedactorComponentWrapper'
 import { isBackgroundComponent } from '../../helpers/componentsTree'
+import { useParentOperationsValue } from '../useRedactorRenderComponents/ParentContext'
+import { editorSelectionStore } from '../../selection/store'
+import {
+  getComponentKind,
+  getComponentLabel,
+} from '../../helpers/componentLabel'
 
 /**
  * Выделенный сейчас элемент. Нужен обработчикам клика предков: клик внутри
@@ -164,6 +170,57 @@ const useRedactorComponentInit = ({
       }
     }
   }, [active, activeSetter, context?.inEditMode, element])
+
+  const parentOps = useParentOperationsValue(parent, updateParent)
+
+  /**
+   * Снимок выделения для оболочки v2. Снимаем только свой снимок: компонент,
+   * потерявший активность после соседа, не стирает его выделение.
+   */
+  useEffect(() => {
+    if (!element || !context?.inEditMode || !active) {
+      return
+    }
+
+    return () => {
+      editorSelectionStore.clear(element)
+    }
+  }, [active, context?.inEditMode, element])
+
+  /**
+   * Публикуем выделение и обновляем его, когда приходит новый object
+   * (после updateObject) или меняется родитель
+   */
+  useEffect(() => {
+    if (!element || !context?.inEditMode || !active) {
+      return
+    }
+
+    editorSelectionStore.set({
+      element,
+      object,
+      updateObject,
+      parentOps,
+      kind: getComponentKind(object),
+      /**
+       * Как заголовок обёртки (RedactorComponentWrapper)
+       */
+      label:
+        wrapperTitle ||
+        getComponentLabel(object, parent ?? parentOps?.getObject(), {
+          parentIsRoot: !!parentOps && !parentOps.parent,
+        }),
+    })
+  }, [
+    active,
+    context?.inEditMode,
+    element,
+    object,
+    parent,
+    parentOps,
+    updateObject,
+    wrapperTitle,
+  ])
 
   const objectRef = useRef(object)
 
@@ -451,8 +508,11 @@ const useRedactorComponentInit = ({
       return
     }
 
+    const ComponentWrapper =
+      context?.editorChrome?.ComponentWrapper ?? RedactorComponentWrapper
+
     return (
-      <RedactorComponentWrapper
+      <ComponentWrapper
         element={element}
         updateObject={updateObject}
         object={object}
@@ -486,6 +546,7 @@ const useRedactorComponentInit = ({
     updateTemplate,
     allowChildComponents,
     hasSettings,
+    context?.editorChrome,
   ])
 
   return useMemo(() => {

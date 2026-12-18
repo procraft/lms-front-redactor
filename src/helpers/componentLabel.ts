@@ -106,6 +106,65 @@ export function getComponentLabel(
 }
 
 /**
+ * Вид выделенного компонента для панели свойств
+ */
+export type EditorComponentKind =
+  | 'img'
+  | 'button'
+  | 'video'
+  | 'text'
+  | 'section'
+  | `widget:${string}`
+  | 'block'
+
+const TEXT_LABELS = new Set(['Заголовок', 'Подзаголовок', 'Текст'])
+
+/**
+ * Вид компонента по тем же правилам, что и его название
+ */
+export function getComponentKind(object: TreeObject): EditorComponentKind {
+  if (object.component === 'Section') {
+    return 'section'
+  }
+
+  if (object.component === 'ContentEditor') {
+    return 'text'
+  }
+
+  if (object.component !== 'HtmlTag') {
+    return `widget:${object.component}`
+  }
+
+  const { role, tag } = object.props ?? {}
+
+  if (role === 'text-block-widget') {
+    return 'text'
+  }
+
+  if (role === 'contentButton') {
+    return 'button'
+  }
+
+  if (typeof tag !== 'string') {
+    return 'text'
+  }
+
+  const label = TAG_LABELS[tag.toLowerCase()]
+
+  switch (label) {
+    case 'Картинка':
+      return 'img'
+    case 'Кнопка':
+      return 'button'
+    case 'Видео':
+      return 'video'
+    default:
+  }
+
+  return label && TEXT_LABELS.has(label) ? 'text' : 'block'
+}
+
+/**
  * В пути не показываем каркас и обёртку, которую редактор создаёт сам
  */
 const PATH_HIDDEN_COMPONENTS = new Set(['LandingLayout', 'LayoutRoot'])

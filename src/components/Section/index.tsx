@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import useRedactorComponentInit from '../../hooks/useRedactorComponentInit'
 import { useRedactorComponentRef } from '../../hooks/useRedactorComponentRef'
 import useRedactorRenderComponents from '../../hooks/useRedactorRenderComponents'
@@ -7,6 +13,7 @@ import { RedactorComponent } from '../../RedactorComponent/interfaces'
 import { AddWidgetModal } from '../../ui/AddWidgetButton/AddWidgetModal'
 import { EDITOR_ONLY_ATTRIBUTE } from '../../styles'
 import { SectionEmptyPlaceholderStyled, SectionStyled } from './styles'
+import { LmsFrontRedactorContext } from '../../Context'
 
 /**
  * @deprecated
@@ -25,6 +32,8 @@ export const Section: RedactorComponent = ({
 }) => {
   const { ref, element, active, activeSetter } =
     useRedactorComponentRef<HTMLDivElement>()
+
+  const editorChrome = useContext(LmsFrontRedactorContext)?.editorChrome
 
   const {
     wrapperContent,
@@ -128,6 +137,13 @@ export const Section: RedactorComponent = ({
     // хотя они нужны именно только в режиме редактирования.
     // Это бьет по производиельности.
     // Надо все во враппер перенести, чтобы срабатывало только при редактировании.
+
+    /**
+     * Каталог из редакторского хрома; без него — прежний статический импорт
+     * (запасной путь до выпуска R2)
+     */
+    const AddWidget = editorChrome?.SectionAddWidget ?? AddWidgetModal
+
     return (
       <>
         {content}
@@ -136,7 +152,7 @@ export const Section: RedactorComponent = ({
           <>
             {wrapperContent}
             {catalogOpened && isEmpty ? (
-              <AddWidgetModal
+              <AddWidget
                 object={object}
                 updateObject={updateObject}
                 closeHandler={closeCatalog}
@@ -170,5 +186,6 @@ export const Section: RedactorComponent = ({
     closeCatalog,
     parent,
     updateParent,
+    editorChrome,
   ])
 }

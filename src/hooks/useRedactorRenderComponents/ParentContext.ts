@@ -46,18 +46,17 @@ const noopUnsubscribe = () => undefined
 const noopSubscribe = () => noopUnsubscribe
 
 /**
- * Операции родителя для элементов управления компонента. Если компонент выведен
- * не через useRedactorRenderComponents, собираем их из пропсов.
- * Перерисовывает вызывающего при изменении родителя и родителя родителя:
- * от них зависит доступность кнопок «Выше» и «Ниже».
+ * Операции родителя без подписки на его изменения: для выделения, которое
+ * публикует каждый компонент страницы (перерисовка всех при каждой правке
+ * родителя была бы дорогой). Методы и так читают актуальный объект.
  */
-export function useParentOperations(
+export function useParentOperationsValue(
   parent: TreeObject | undefined,
   updateParent: RedactorComponentProps['updateObject'] | undefined
 ): RedactorParentContextValue | null {
   const context = useContext(RedactorParentContext)
 
-  const operations = useMemo<RedactorParentContextValue | null>(() => {
+  return useMemo<RedactorParentContextValue | null>(() => {
     if (context) {
       return context
     }
@@ -74,6 +73,19 @@ export function useParentOperations(
       isMounted: () => true,
     }
   }, [context, parent, updateParent])
+}
+
+/**
+ * Операции родителя для элементов управления компонента. Если компонент выведен
+ * не через useRedactorRenderComponents, собираем их из пропсов.
+ * Перерисовывает вызывающего при изменении родителя и родителя родителя:
+ * от них зависит доступность кнопок «Выше» и «Ниже».
+ */
+export function useParentOperations(
+  parent: TreeObject | undefined,
+  updateParent: RedactorComponentProps['updateObject'] | undefined
+): RedactorParentContextValue | null {
+  const operations = useParentOperationsValue(parent, updateParent)
 
   const [, forceUpdate] = useReducer((x: number) => x + 1, 0)
 

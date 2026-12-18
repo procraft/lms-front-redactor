@@ -1,5 +1,6 @@
 import { RedactorComponentObject } from '../../RedactorComponent/interfaces'
 import {
+  getComponentKind,
   getComponentLabel,
   getComponentLabelAccusative,
   getComponentPath,
@@ -120,5 +121,26 @@ describe('isPlaceholderText', () => {
     expect(isPlaceholderText('Заголовок курса')).toBe(false)
     expect(isPlaceholderText('')).toBe(false)
     expect(isPlaceholderText(null)).toBe(false)
+  })
+})
+
+describe('getComponentKind', () => {
+  it('maps components to the property panel kinds', () => {
+    expect(getComponentKind(node('Section'))).toBe('section')
+    expect(getComponentKind(node('ContentEditor'))).toBe('text')
+    expect(getComponentKind(node('CourseOrder'))).toBe('widget:CourseOrder')
+    expect(getComponentKind(node('HtmlTag', { tag: 'img' }))).toBe('img')
+    expect(getComponentKind(node('HtmlTag', { tag: 'button' }))).toBe('button')
+    expect(
+      getComponentKind(node('HtmlTag', { tag: 'a', role: 'contentButton' }))
+    ).toBe('button')
+    expect(getComponentKind(node('HtmlTag', { tag: 'video' }))).toBe('video')
+    expect(getComponentKind(node('HtmlTag', { tag: 'h2' }))).toBe('text')
+    expect(getComponentKind(node('HtmlTag', {}))).toBe('text')
+    expect(
+      getComponentKind(node('HtmlTag', { tag: 'div', role: 'text-block-widget' }))
+    ).toBe('text')
+    expect(getComponentKind(node('HtmlTag', { tag: 'div' }))).toBe('block')
+    expect(getComponentKind(node('HtmlTag', { tag: 'ul' }))).toBe('block')
   })
 })

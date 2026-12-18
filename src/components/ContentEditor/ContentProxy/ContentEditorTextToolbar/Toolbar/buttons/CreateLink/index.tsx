@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react'
-import LinkIcon from 'material-ui-icons/Link'
+import LinkIcon from '@mui/icons-material/Link'
 import { ToolbarButtonProps } from '../../interfaces'
 import { CreateLinkButtonProps, useCreateLinkButtonProps } from './interfaces'
 import { Modal2 } from '../../../../../../../ui/Modal2'

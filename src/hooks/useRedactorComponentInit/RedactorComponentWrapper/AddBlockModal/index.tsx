@@ -1,9 +1,9 @@
 import React, { useCallback, useContext, useMemo, useState } from 'react'
 import ReactDOM from 'react-dom'
-import Button from 'material-ui/Button'
+import Button from '@mui/material/Button'
 import { AddBlockModalProps } from './interfaces'
-import IconButton from 'material-ui/IconButton'
-import SaveIcon from 'material-ui-icons/Save'
+import IconButton from '@mui/material/IconButton'
+import SaveIcon from '@mui/icons-material/Save'
 import {
   LandingTemplateFragment,
   RedactorComponentObject,
@@ -219,7 +219,7 @@ const AddBlockModal: React.FC<AddBlockModalProps> = ({
       return (
         <div key={index}>
           <Button
-            variant="raised"
+            variant="contained"
             size="small"
             title={n.template.description || ''}
             value={index}

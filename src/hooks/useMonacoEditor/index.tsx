@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import * as monacoEditor from 'monaco-editor'
 
-const MonacoEditor = dynamic(import('./MonacoEditor'), { ssr: false })
+const MonacoEditor = dynamic(() => import('./MonacoEditor'), { ssr: false })
 
 type Props = {
   active: boolean

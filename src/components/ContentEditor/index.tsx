@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useContext, useMemo } from 'react'
 import useRedactorComponentInit from '../../hooks/useRedactorComponentInit'
 import { useRedactorComponentRef } from '../../hooks/useRedactorComponentRef'
 import useRedactorRenderComponents from '../../hooks/useRedactorRenderComponents'
@@ -8,6 +8,7 @@ import {
 } from '../../RedactorComponent/interfaces'
 import { redactor2ComponentAttributes } from '../../styles'
 import EditableContentProxy from './ContentProxy'
+import { LmsFrontRedactorContext } from '../../Context'
 
 /**
  * @deprecated
@@ -26,6 +27,8 @@ export const ContentEditor: RedactorComponent = ({
 }) => {
   const { ref, element, active, activeSetter } =
     useRedactorComponentRef<HTMLDivElement>()
+
+  const editorChrome = useContext(LmsFrontRedactorContext)?.editorChrome
 
   // console.log('element', element);
 
@@ -143,6 +146,13 @@ export const ContentEditor: RedactorComponent = ({
     //   return content
     // }
 
+    /**
+     * Правка на месте из редакторского хрома; без него — прежний статический
+     * импорт (запасной путь до выпуска R2)
+     */
+    const ContentProxy =
+      editorChrome?.ContentEditableProxy ?? EditableContentProxy
+
     return (
       <>
         {wrapperContent}
@@ -154,7 +164,7 @@ export const ContentEditor: RedactorComponent = ({
           ref={ref}
           // className={[className, 'content-editor'].join(' ')}
         >
-          <EditableContentProxy
+          <ContentProxy
             // key={active.toString()}
             active={active}
             object={object}
@@ -164,7 +174,7 @@ export const ContentEditor: RedactorComponent = ({
             inEditMode={inEditMode}
           >
             {content}
-          </EditableContentProxy>
+          </ContentProxy>
         </div>
       </>
     )
@@ -180,5 +190,6 @@ export const ContentEditor: RedactorComponent = ({
     content,
     activeSetter,
     inEditMode,
+    editorChrome,
   ])
 }

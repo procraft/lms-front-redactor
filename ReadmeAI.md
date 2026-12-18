@@ -1,0 +1,40 @@
+# lms-front-redactor — technical context for agents
+
+## Editor chrome injection (site editor redesign, R1)
+
+- `src/editorChrome/index.ts` (`dist/editorChrome`) exports `editorChrome: EditorChrome`: every
+  editor-only component that render components show in edit mode (component wrapper, HtmlTag
+  settings/editors, inline text editing, the empty-section catalog). The type lives in
+  `src/editorChrome/types.ts`.
+- The app loads it with one `import('@procraft/lms-front-redactor/dist/editorChrome')` in edit
+  mode and passes it to `LmsFrontRedactor` as `editorChrome`; it reaches components through
+  `LmsFrontRedactorContext`.
+- R1 keeps a fallback: without `editorChrome` in the context, components use the old static
+  imports, so an app that does not pass it behaves as before. Step Ш4 (R2) removes the fallback;
+  after that, a render component must not import editor chrome statically.
+- `shell?: 'v1' | 'v2'` (default `'v1'`) is only carried in the context for the app's shell.
+
+## Selection store
+
+- `src/selection/store.ts` (`dist/selection/store`): module-level `editorSelectionStore`
+  (`subscribe` / `getSnapshot` / `set` / `clear(element?)`). `useEditorSelection()` in
+  `dist/selection/useEditorSelection` reads it with `useEffect` + `useState` (React 17: no
+  `useSyncExternalStore`).
+- `useRedactorComponentInit` publishes the snapshot while a component is active in edit mode and
+  republishes on a new `object`/`updateObject`/parent. On deactivation or unmount it clears only
+  its own snapshot (`clear(element)`), so a component that loses activity after a sibling has
+  been selected does not erase the sibling's selection. The existing CustomEvents stay the source
+  of truth for activity.
+- `parentOps` comes from `useParentOperationsValue` (no subscription): subscribing every component
+  to its parent would re-render the whole page on each edit.
+- `dist/selection/actions`: `requestSelectObject(object)` (the existing
+  `REDACTOR_SELECT_OBJECT_EVENT`, fired after 50 ms so React renders the new tree first) and
+  `requestClearSelection()` (same as a click on the site background).
+
+## MUI
+
+- The package uses MUI v5 (`@mui/material`, `@mui/icons-material`) as peer dependencies; the old
+  `material-ui` 1-beta is no longer imported from `src`. It still arrives transitively through
+  `@prisma-cms/front-editor`.
+- Package tests render styled components inside `ThemeProvider` with `src/theme`: several styles
+  read `theme.frontRedactor`.

@@ -29,6 +29,8 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
   showHiddenTags,
   tagsDisabled,
   pickFile,
+  editorChrome,
+  shell = 'v1',
 }) => {
   const context = useMemo<LmsFrontRedactorContextValue>(() => {
     return {
@@ -38,13 +40,17 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
       linksList,
       showHiddenTags,
       pickFile,
+      editorChrome,
+      shell,
     }
   }, [
+    editorChrome,
     getRedactorObjectComponent,
     inEditMode,
     linksList,
     objectTemplates,
     pickFile,
+    shell,
     showHiddenTags,
   ])
 
@@ -135,3 +141,8 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
 }
 
 export default LmsFrontRedactor
+
+export type { EditorChrome, EditorShell } from './editorChrome/types'
+export type { EditorSelection, EditorSelectionStore } from './selection/store'
+export { editorSelectionStore } from './selection/store'
+export { useEditorSelection } from './selection/useEditorSelection'

@@ -6,11 +6,8 @@ import React, {
   useState,
 } from 'react'
 import { LinkFormProps } from './interfaces'
-import {
-  // Button,
-  Grid,
-  TextField,
-} from 'material-ui'
+import Grid from '@mui/material/Grid'
+import TextField from '@mui/material/TextField'
 import { LmsFrontRedactorContext } from '../../../../../../../../Context'
 import {
   LinkFormLinksListStyled,
@@ -213,7 +210,7 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
       <LinkFormStyled>
         <Grid
           container
-          spacing={8}
+          spacing={1}
           style={{
             margin: '0',
           }}
@@ -225,6 +222,7 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
           >
             <LinkFormLinkWrapperStyled>
               <TextField
+                variant="standard"
                 value={link || ''}
                 onChange={onChangeLink}
                 label="Куда ведёт ссылка"
