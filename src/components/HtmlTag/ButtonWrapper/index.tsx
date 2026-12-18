@@ -1,10 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { TextField } from '@procraft/ui/dist/form/TextField'
 import { ButtonProps } from './interfaces'
 import { ButtonWrapperModalStyled } from './styles'
 import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
+import { useOpenSettingsRequest } from '../../../hooks/useOpenSettingsRequest'
 import { ColorResult, SketchPicker } from 'react-color'
 import { Button } from '@procraft/ui/dist/Button'
+import { LmsFrontRedactorContext } from '../../../Context'
 
 export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
   const { children, object, updateObject, active, closeHandler, element } =
@@ -13,6 +21,15 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
   const [opened, openedSetter] = useState(false)
   const [backgroundColor, setBackgroundColor] = useState(false)
   const [textColor, setTextColor] = useState(false)
+
+  const openModal = useCallback(() => {
+    openedSetter(true)
+  }, [])
+
+  /**
+   * Кнопка «Настройки» в тулбаре компонента
+   */
+  useOpenSettingsRequest(element, openModal)
 
   const closeModal = useCallback(() => {
     openedSetter(false)
@@ -72,9 +89,8 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
     [object, updateObject]
   )
 
-  const onChangeLink = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const value = event.target.value
+  const setLink = useCallback(
+    (value: string) => {
       updateObject(object, {
         components: [
           {
@@ -87,14 +103,40 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
             components: [],
           },
         ],
-        props:{
+        props: {
           ...object.props,
           // Добавила аттрибут чтобы передать его в onClick
-          "data-href": value,
-        }
+          'data-href': value,
+        },
       })
     },
     [object, updateObject]
+  )
+
+  const onChangeLink = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setLink(event.target.value)
+    },
+    [setLink]
+  )
+
+  /**
+   * Выбор страницы сайта из списка
+   */
+  const onSelectPage = useCallback(
+    (event: React.ChangeEvent<HTMLSelectElement>) => {
+      if (event.target.value) {
+        setLink(event.target.value)
+      }
+    },
+    [setLink]
+  )
+
+  const context = useContext(LmsFrontRedactorContext)
+
+  const pages = useMemo(
+    () => context?.linksList?.filter((n) => !!n.uri) ?? [],
+    [context?.linksList]
   )
 
   const onChangeColor = useCallback(
@@ -142,16 +184,36 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
             value={object.components[0].props.text || ''}
             title="Текст кнопки"
             onChange={onChangeValue}
-            placeholder="Например, отправить"
+            placeholder="Например, Записаться"
           />
           <TextField
             className="btn-width"
             fullWidth
             value={object.components[0].props.href || ''}
-            title="Ссылка для кнопки"
+            title="Куда ведёт кнопка"
             onChange={onChangeLink}
-            placeholder="https://..."
+            placeholder="/about или https://…"
           />
+          {pages.length ? (
+            <label className="btn-page-select">
+              Страница сайта
+              <select
+                value={
+                  pages.find(
+                    (n) => n.uri === object.components[0].props.href
+                  )?.uri ?? ''
+                }
+                onChange={onSelectPage}
+              >
+                <option value="">Выберите страницу…</option>
+                {pages.map((n) => (
+                  <option key={n.id} value={n.uri ?? ''}>
+                    {n.name || n.uri} ({n.uri})
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <TextField
             className="btn-width"
             fullWidth
@@ -159,7 +221,7 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
             name="fontSize"
             value={object.props.style?.fontSize || ''}
             onChange={onChangeStyles}
-            placeholder="в пикселях или rem"
+            placeholder="Например, 16px"
           />
           <div className="btn-width">
             <TextField
@@ -168,7 +230,7 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
               title="Ширина кнопки"
               name="width"
               onChange={onChangeStyles}
-              placeholder="50px, 10%"
+              placeholder="200px или 100%"
             />
             <TextField
               className="btn-input"
@@ -176,7 +238,7 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
               title="Макс. ширина"
               name="maxWidth"
               onChange={onChangeStyles}
-              placeholder="50px, 10%"
+              placeholder="200px или 100%"
             />
           </div>
 
@@ -248,6 +310,8 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
     closeModal,
     onChangeValue,
     onChangeLink,
+    onSelectPage,
+    pages,
     onChangeStyles,
     backgroundColor,
     textColor,

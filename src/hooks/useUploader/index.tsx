@@ -13,7 +13,7 @@ export const useUploader = ({
   onUpload,
   inputProps,
   disabled,
-  // title,
+  title,
   ...other
 }: useUploaderProps) => {
   const client = useApolloClient()
@@ -124,13 +124,13 @@ export const useUploader = ({
                 />
               </svg>
             )}
-            {/* <p>{title}</p> */}
+            {title && !loading ? <p>{title}</p> : null}
           </div>
         </UploaderStyled>
         {/* {loading ? ' Loading...' : null} */}
       </>
     )
-  }, [inputProps, onChange, onClick, loading, disabled, other])
+  }, [inputProps, onChange, onClick, loading, disabled, other, title])
 
   return useMemo(() => {
     return {

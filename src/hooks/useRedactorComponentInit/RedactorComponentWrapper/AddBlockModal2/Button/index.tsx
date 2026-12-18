@@ -2,6 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Section } from '../../../../../components/Section'
 import { AddBlockModal2ButtonStyled } from './styles'
 import { AddBlockModal2ButtonProps } from './interfaces'
+import {
+  resolveOperationTarget,
+  useParentOperations,
+} from '../../../../useRedactorRenderComponents/ParentContext'
+import {
+  cloneComponent,
+  insertComponent,
+} from '../../../../../helpers/componentsTree'
+import { InsertPlace } from '../../../../useAddComponent/interfaces'
 
 /**
  * Кнопка добавления блока
@@ -18,6 +27,8 @@ export const AddBlockModal2Button: React.FC<AddBlockModal2ButtonProps> = ({
 }) => {
   const elementState = useState<HTMLDivElement | null>()
 
+  const operations = useParentOperations(parent, updateParent)
+
   useEffect(() => {
     if (!elementState[0]) {
       return
@@ -31,24 +42,25 @@ export const AddBlockModal2Button: React.FC<AddBlockModal2ButtonProps> = ({
       /**
        * Добавляем блок
        */
-      const components = [...parent.components]
+      /**
+       * У единственного элемента обёртки текстового блока секция встаёт
+       * рядом с обёрткой, а не внутрь неё
+       */
+      const target = resolveOperationTarget(object, operations)
 
-      const index = parent.components.findIndex((n) => n === object)
-      if (index === -1) {
+      if (!target) {
         console.error('Can not get object index')
         return
       }
 
-      if (direction === 'Top') {
-        components.splice(index, 0, newObject)
-      } else if (direction === 'Bottom') {
-        components.splice(index + 1, 0, newObject)
-      }
-
-      /**
-       * Обновляем родителя
-       */
-      updateParent(parent, { components })
+      target.operations.setComponents(
+        insertComponent(
+          target.operations.getObject().components,
+          target.index,
+          direction === 'Top' ? InsertPlace.Before : InsertPlace.After,
+          cloneComponent(newObject)
+        )
+      )
 
       /**
        * Закрываем блок.
@@ -68,9 +80,7 @@ export const AddBlockModal2Button: React.FC<AddBlockModal2ButtonProps> = ({
     elementState,
     object,
     newObject,
-    parent,
-    parent.components,
-    updateParent,
+    operations,
   ])
 
   return useMemo(() => {
@@ -80,6 +90,7 @@ export const AddBlockModal2Button: React.FC<AddBlockModal2ButtonProps> = ({
         {...other}
         ref={elementState[1]}
       >
+        <span className="caption">{title}</span>
         <Section
           inEditMode={false}
           // eslint-disable-next-line no-console

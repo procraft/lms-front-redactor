@@ -26,6 +26,15 @@ export const AddImageWidgetButton: React.FC<AddWidgetButtonButtonProps> = ({
         props: {
           tag: 'img',
           src: '',
+          alt: '',
+          /**
+           * Блочная: строчная картинка встаёт в строку с соседней кнопкой
+           * и наползает на неё
+           */
+          style: {
+            display: 'block',
+            maxWidth: '100%',
+          },
         },
         components: [],
       })

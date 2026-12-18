@@ -20,13 +20,11 @@ import { AddVideoWidgetButton } from './buttons/AddVideoWidgetButton'
 import { AddWidgetModalContext } from './Context'
 import { AddWidgetModalProps } from './interfaces'
 import { AddWidgetModalStyled } from './styles'
-import { Button, ButtonProps } from '@procraft/ui/dist/Button'
 import { AddWidgetModalSavedBlocks } from './tabs/Saved'
 import { EditorBlockTitleH1 } from './buttons/EditorBlockTitleH1'
 import { EditorBlockTitleH2 } from './buttons/EditorBlockTitleH2'
 import { EditorBlockText } from './buttons/EditorBlockText'
 import { EditorBlockAccordionButton } from './buttons/EditorBlockAccordion'
-import { EditorBlockSlider } from "./buttons/EditorBlockSlider"
 
 enum TabState {
   default = 'default',
@@ -111,17 +109,6 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
 
   const [tab] = useState<TabState>(TabState.default)
 
-  const [showMore, setShowMore] = useState(false)
-
-  const showMoreButton = useCallback<NonNullable<ButtonProps['onClick']>>(
-    (event) => {
-      if (event.target instanceof HTMLButtonElement) {
-        setShowMore(true)
-      }
-    },
-    []
-  )
-
   // const onTabClick = useCallback<NonNullable<ButtonProps['onClick']>>(
   //   (event) => {
   //     if (event.target instanceof HTMLButtonElement) {
@@ -149,27 +136,9 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
             <AddButtonWidgetButton {...props} />
             <AddWidgetButtonCourse {...props} />
             <EditorBlockAccordionButton {...props} />
-            <EditorBlockSlider {...props} />
-
-            <Button
-              className={'show-more ' + (showMore && 'hide')}
-              onClick={showMoreButton}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M7.33301 7.33331V3.33331H8.66634V7.33331H12.6663V8.66665H8.66634V12.6666H7.33301V8.66665H3.33301V7.33331H7.33301Z"
-                  fill="black"
-                />
-              </svg>
-              Показать больше
-            </Button>
-            {showMore && buttons}
+            {/* Slider убран из списка: компонент — заглушка */}
+            {/* Элементы приложения (например, «Список курсов») */}
+            {buttons}
           </div>
         )
         break
@@ -221,9 +190,7 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
     closeHandler,
     object,
     // onTabClick,
-    showMore,
     tab,
-    showMoreButton,
   ])
 
   return useMemo(() => {
@@ -231,7 +198,7 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
       <AddWidgetModalStyled
         modal
         preventClickEvent
-        title="Добавить виджет"
+        title="Добавить элемент"
         closeHandler={closeHandler}
         moveable
         role="redactor--modal"

@@ -55,4 +55,10 @@ export type RedactorComponentWrapperProps = {
    * Можно добавлять дочерние компоненты
    */
   allowChildComponents: boolean
+
+  /**
+   * У компонента есть окно настроек: в тулбаре появляется кнопка «Настройки».
+   * Окно открывает сам компонент через useOpenSettingsRequest.
+   */
+  hasSettings?: boolean
 }

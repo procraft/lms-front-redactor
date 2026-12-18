@@ -129,6 +129,10 @@ export const HtmlTag: RedactorComponent = ({
     isDirty,
     updateTemplate,
     allowChildComponents,
+    hasSettings:
+      inEditMode &&
+      typeof Tag === 'string' &&
+      ['img', 'button', 'video'].includes(Tag.toLowerCase()),
   })
 
   _hovered

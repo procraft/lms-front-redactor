@@ -519,6 +519,25 @@ const AddBlockModal2: React.FC<AddBlockModal2Props> = ({
       },
     ]
 
+    /**
+     * Подписи раскладок в порядке blocksObjects
+     */
+    const blocksTitles = [
+      '1 колонка',
+      'Высокий блок слева, справа два и широкий',
+      'Высокий блок справа, слева два и широкий',
+      'Высокий блок слева, справа широкий и два',
+      'Высокий блок справа, слева широкий и два',
+      '3 колонки и широкий блок снизу',
+      'Широкий блок и 3 колонки снизу',
+      'Два блока слева, большой справа',
+      'Большой блок слева, два справа',
+      '3 колонки',
+      '3 колонки, широкая по центру',
+      '4 колонки',
+      '2 колонки',
+    ]
+
     blocksObjects.forEach((newObject, index) => {
       blocks.push(
         <AddBlockModal2Button
@@ -529,7 +548,7 @@ const AddBlockModal2: React.FC<AddBlockModal2Props> = ({
           parent={parent}
           updateParent={updateParent}
           closeHandler={closeHandler}
-          title={newObject.name}
+          title={blocksTitles[index] ?? 'Секция'}
         />
       )
     })
@@ -540,7 +559,7 @@ const AddBlockModal2: React.FC<AddBlockModal2Props> = ({
   return useMemo(() => {
     return ReactDOM.createPortal(
       <AddBlockModal2Styled
-        title="Добавить блок"
+        title="Добавить секцию"
         preventClickEvent
         closeHandler={closeHandler}
         modal

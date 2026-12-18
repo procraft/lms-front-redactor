@@ -4,6 +4,7 @@ import { VideoWrapperProps } from './interfaces'
 import { useUploader } from '../../../hooks/useUploader'
 import { VideoWrapperModalStyled } from './styles'
 import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
+import { useOpenSettingsRequest } from '../../../hooks/useOpenSettingsRequest'
 
 export const VideoWrapper: React.FC<VideoWrapperProps> = (props) => {
   const {
@@ -18,6 +19,15 @@ export const VideoWrapper: React.FC<VideoWrapperProps> = (props) => {
   } = props
 
   const [opened, openedSetter] = useState(false)
+
+  const openModal = useCallback(() => {
+    openedSetter(true)
+  }, [])
+
+  /**
+   * Кнопка «Настройки» в тулбаре компонента
+   */
+  useOpenSettingsRequest(element, openModal)
 
   const closeModal = useCallback(() => {
     openedSetter(false)
@@ -81,7 +91,7 @@ export const VideoWrapper: React.FC<VideoWrapperProps> = (props) => {
 
   const { uploader } = useUploader({
     onUpload,
-    title: 'Загрузите видео',
+    title: 'Выбрать видео с компьютера',
     inputProps: {
       accept: 'video/*',
     },

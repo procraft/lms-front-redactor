@@ -50,6 +50,26 @@ export const ButtonWrapperModalStyled = styled(Modal2)`
     }
   }
 
+  & .btn-page-select {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: -8px 0 16px;
+    color: #1e293b;
+    font-size: 12px;
+
+    & select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #fff;
+      color: #1e293b;
+      font: inherit;
+      font-size: 14px;
+    }
+  }
+
   & .btn-colors {
     display: flex;
     justify-content: space-between;

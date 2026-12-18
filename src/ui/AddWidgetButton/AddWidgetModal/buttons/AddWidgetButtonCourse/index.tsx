@@ -56,7 +56,7 @@ export const AddWidgetButtonCourse: React.FC<AddWidgetButtonButtonProps> = ({
               fill="black"
             />
           </svg>
-          Учебный курс
+          Запись на курс
         </AddWidgetModalButtonStyled>
       </>
     )

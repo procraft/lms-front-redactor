@@ -37,7 +37,7 @@ export const EditorBlockText = (props: AddWidgetButtonButtonProps) => {
             name: 'HtmlTag',
             component: 'HtmlTag',
             props: {
-              text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+              text: 'Напишите здесь текст…',
             },
             components: [],
           },

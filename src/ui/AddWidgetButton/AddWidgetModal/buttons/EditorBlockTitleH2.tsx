@@ -8,7 +8,7 @@ export const EditorBlockTitleH2 = (props: AddWidgetButtonButtonProps) => {
   const title = useMemo(
     () => (
       <>
-        <IconTitleH2 /> Второстепенный заголовок
+        <IconTitleH2 /> Подзаголовок
       </>
     ),
     []
@@ -33,7 +33,7 @@ export const EditorBlockTitleH2 = (props: AddWidgetButtonButtonProps) => {
             name: 'HtmlTag',
             component: 'HtmlTag',
             props: {
-              text: 'Heading 2',
+              text: 'Подзаголовок',
             },
             components: [],
           },

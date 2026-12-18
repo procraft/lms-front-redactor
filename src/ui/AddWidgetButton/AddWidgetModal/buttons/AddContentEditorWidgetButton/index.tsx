@@ -36,7 +36,7 @@ export const AddContentEditorWidgetButton: React.FC<
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Heading',
+                  text: 'Заголовок',
                 },
                 components: [],
               },
@@ -53,7 +53,7 @@ export const AddContentEditorWidgetButton: React.FC<
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+                  text: 'Напишите здесь текст…',
                 },
                 components: [],
               },

@@ -51,7 +51,7 @@ export const AddButtonWidgetButton: React.FC<AddWidgetButtonButtonProps> = ({
             name: 'HtmlTag',
             component: 'HtmlTag',
             props: {
-              text: 'Отправить',
+              text: 'Кнопка',
             },
             components: [],
           },

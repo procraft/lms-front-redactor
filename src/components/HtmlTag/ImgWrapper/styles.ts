@@ -21,6 +21,10 @@ export const ImgWrapperModalStyled = styled(Modal2)`
       margin-botton: 0 !important;
     }
 
+    & .img-input--wide {
+      width: 100% !important;
+    }
+
     & .img-input {
       width: 45%;
       & label {

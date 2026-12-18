@@ -6,7 +6,7 @@ import { IconTitleH1 } from './buttonIcons'
 
 export const EditorBlockTitleH1 = (props: AddWidgetButtonButtonProps) => {
   const title = useMemo(() => (
-    <><IconTitleH1/> Главный заголовок</>
+    <><IconTitleH1/> Заголовок</>
   ), [])
 
   const component: RedactorComponentObject = {
@@ -28,7 +28,7 @@ export const EditorBlockTitleH1 = (props: AddWidgetButtonButtonProps) => {
             name: 'HtmlTag',
             component: 'HtmlTag',
             props: {
-              text: 'Heading',
+              text: 'Заголовок',
             },
             components: [],
           },

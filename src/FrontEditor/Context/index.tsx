@@ -65,6 +65,25 @@ export function requestSelectObject(object: RedactorComponentProps['object']) {
 }
 
 /**
+ * Просьба открыть настройки компонента (кнопка «Настройки» в тулбаре).
+ * Окно настроек принадлежит самому компоненту, тулбар о нём не знает.
+ */
+export type RedactorComponentOpenSettingsEventDetail = {
+  element: HTMLElement
+}
+
+export const REDACTOR_OPEN_SETTINGS_EVENT = 'redactorComponentOpenSettings'
+
+export function requestOpenSettings(element: HTMLElement) {
+  document.dispatchEvent(
+    new CustomEvent<RedactorComponentOpenSettingsEventDetail>(
+      REDACTOR_OPEN_SETTINGS_EVENT,
+      { detail: { element } }
+    )
+  )
+}
+
+/**
  * Сохранить все элементы.
  * Сейчас выполняется только в @procraft/lms-redactor
  */

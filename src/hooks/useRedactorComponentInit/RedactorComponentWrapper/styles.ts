@@ -64,6 +64,8 @@ export const RedactorComponentWrapperButtonsStyled = styled.div`
   }
 `
 
+export const NARROW_WRAPPER_ATTRIBUTE = 'data-redactor--wrapper-narrow'
+
 export const RedactorComponentWrapperStyled = styled.div`
   height: 100%;
   white-space: nowrap;
@@ -73,6 +75,17 @@ export const RedactorComponentWrapperStyled = styled.div`
     bottom: calc(100% - 5px);
     right: 14px;
     display: flex;
+  }
+
+  [${NARROW_WRAPPER_ATTRIBUTE}] & ${RedactorComponentWrapperButtonsStyled} {
+    right: auto;
+    left: -2px;
+    bottom: calc(100% + 26px);
+
+    [data-tooltip]::after {
+      right: auto;
+      left: 0;
+    }
   }
 
   button {

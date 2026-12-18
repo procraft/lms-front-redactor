@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo } from 'react'
 // import dynamic from 'next/dynamic'
 import {
   LmsFrontRedactorContext,
@@ -10,6 +10,7 @@ import useRedactorRenderComponents from './hooks/useRedactorRenderComponents'
 import { LmsFrontRedactorProps } from './interfaces'
 // import { LmsFrontRedactorStyled } from './styles'
 import { LmsFrontRedactorGlobalStyle } from './styles/GlobalStyle'
+import { redactor2ComponentAttributes } from './styles'
 
 // const FrontEditor = dynamic(() => import('./FrontEditor'))
 
@@ -43,6 +44,35 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
     objectTemplates,
     showHiddenTags,
   ])
+
+  /**
+   * В режиме правки ссылки внутри сайта не уводят со страницы: иначе клик по
+   * пункту меню или ссылке в тексте выходит из редактора без предупреждения.
+   * Ссылки интерфейса редактора (панель страниц, окна) лежат вне компонентов.
+   */
+  useEffect(() => {
+    if (!inEditMode) {
+      return
+    }
+
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) {
+        return
+      }
+
+      const anchor = event.target.closest('a[href]')
+
+      if (anchor?.closest(`[${redactor2ComponentAttributes.component}]`)) {
+        event.preventDefault()
+      }
+    }
+
+    document.addEventListener('click', onClick, true)
+
+    return () => {
+      document.removeEventListener('click', onClick, true)
+    }
+  }, [inEditMode])
 
   const content = useMemo(() => {
     if (!object) {

@@ -7,7 +7,10 @@ import { useAddBlockButton } from './hooks/useAddBlockButton'
 import { useAddBlockButtonProps } from './hooks/useAddBlockButton/interfaces'
 import { RedactorComponentWrapperProps } from './interfaces'
 import LmsFrontRedactorStateEditor from './StateEditor'
-import { RedactorComponentWrapperGlobalStyled } from './styles'
+import {
+  NARROW_WRAPPER_ATTRIBUTE,
+  RedactorComponentWrapperGlobalStyled,
+} from './styles'
 import { RedactorComponentWrapperHTMLEditor } from './HtmlEditor'
 import { RedactorComponentWrapperToolbar } from './ui/Toolbar'
 import { getComponentLabel } from '../../../helpers/componentLabel'
@@ -24,7 +27,12 @@ import {
   useParentOperations,
 } from '../../useRedactorRenderComponents/ParentContext'
 import { showUndoToast } from '../../../ui/UndoToast'
-import { requestSelectObject } from '../../../FrontEditor/Context'
+import {
+  requestOpenSettings,
+  requestSelectObject,
+} from '../../../FrontEditor/Context'
+
+const NARROW_WIDTH = 340
 
 /**
  * Враппер для компонентов редактора.
@@ -47,6 +55,7 @@ export const RedactorComponentWrapper: React.FC<
   isDirty,
   updateTemplate,
   allowChildComponents,
+  hasSettings,
 }) => {
   const title = wrapperTitle || getComponentLabel(object, parent)
 
@@ -215,6 +224,12 @@ export const RedactorComponentWrapper: React.FC<
       }
 
       Object.assign(wrapper.style, style)
+
+      /**
+       * У узкого элемента (кнопка, картинка) тулбар шире самого элемента:
+       * ставим его от левого края над ярлыком, иначе он уезжает влево за экран
+       */
+      wrapper.toggleAttribute(NARROW_WRAPPER_ATTRIBUTE, width < NARROW_WIDTH)
     }
 
     setRect()
@@ -437,6 +452,16 @@ export const RedactorComponentWrapper: React.FC<
     )
   }, [closeContentEditor, object, stateEditorOpened, updateObject])
 
+  const openSettingsHandler = useCallback(
+    (event: MouseEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
+
+      requestOpenSettings(element)
+    },
+    [element]
+  )
+
   const [htmlEditorOpened, htmlEditorOpenedSetter] = useState(false)
 
   const openHtmlEditor = useCallback((event: MouseEvent) => {
@@ -477,6 +502,7 @@ export const RedactorComponentWrapper: React.FC<
                 removeObjectHandler={removeObjectHandler}
                 closeEditor={closeEditor}
                 structural={structural}
+                openSettingsHandler={hasSettings ? openSettingsHandler : undefined}
                 canMoveUp={canMoveUp}
                 canMoveDown={canMoveDown}
                 moveUpHandler={moveUpHandler}
@@ -535,6 +561,8 @@ export const RedactorComponentWrapper: React.FC<
     isDirty,
     updateTemplate,
     allowChildComponents,
+    hasSettings,
+    openSettingsHandler,
     structural,
     canMoveUp,
     canMoveDown,

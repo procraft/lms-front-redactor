@@ -4,6 +4,7 @@ import { ImgProps } from './interfaces'
 import { useUploader } from '../../../hooks/useUploader'
 import { ImgWrapperModalStyled } from './styles'
 import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
+import { useOpenSettingsRequest } from '../../../hooks/useOpenSettingsRequest'
 
 export const ImgWrapper: React.FC<ImgProps> = (props) => {
   const {
@@ -18,6 +19,15 @@ export const ImgWrapper: React.FC<ImgProps> = (props) => {
   } = props
 
   const [opened, openedSetter] = useState(false)
+
+  const openModal = useCallback(() => {
+    openedSetter(true)
+  }, [])
+
+  /**
+   * Кнопка «Настройки» в тулбаре компонента
+   */
+  useOpenSettingsRequest(element, openModal)
 
   const closeModal = useCallback(() => {
     openedSetter(false)
@@ -59,7 +69,7 @@ export const ImgWrapper: React.FC<ImgProps> = (props) => {
 
   const { uploader } = useUploader({
     onUpload,
-    title: 'Загрузите картинку',
+    title: 'Выбрать картинку с компьютера',
     inputProps: {
       accept: 'image/*',
       className: 'upload-img',
@@ -102,6 +112,18 @@ export const ImgWrapper: React.FC<ImgProps> = (props) => {
     updateObject,
   })
 
+  const onChangeAlt = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      updateObject(object, {
+        props: {
+          ...object.props,
+          alt: event.target.value,
+        },
+      })
+    },
+    [object, updateObject]
+  )
+
   const uploaderModal = useMemo(() => {
     if (!opened) {
       return null
@@ -121,12 +143,22 @@ export const ImgWrapper: React.FC<ImgProps> = (props) => {
         <div className="controls">
           <div className="image-inputs">
             <TextField
+              className="img-input img-input--wide"
+              value={object.props.alt || ''}
+              title="Описание картинки"
+              name="alt"
+              onChange={onChangeAlt}
+              placeholder="Что на картинке: для поиска и незрячих"
+            />
+          </div>
+          <div className="image-inputs">
+            <TextField
               className="img-input"
               value={object.props.style?.width || ''}
               title="Ширина"
               name="width"
               onChange={onChangeStyles}
-              placeholder="(50px, 10%)"
+              placeholder="300px или 50%"
             />
 
             <TextField
@@ -135,7 +167,7 @@ export const ImgWrapper: React.FC<ImgProps> = (props) => {
               title="Макс. ширина"
               name="maxWidth"
               onChange={onChangeStyles}
-              placeholder="(50px, 10%)"
+              placeholder="300px или 50%"
             />
           </div>
           <div className="image-inputs">
@@ -145,7 +177,7 @@ export const ImgWrapper: React.FC<ImgProps> = (props) => {
               title="Высота"
               name="height"
               onChange={onChangeStyles}
-              placeholder="(50px, 10%)"
+              placeholder="300px или 50%"
             />
 
             <TextField
@@ -154,13 +186,22 @@ export const ImgWrapper: React.FC<ImgProps> = (props) => {
               title="Макс. высота"
               name="maxHeight"
               onChange={onChangeStyles}
-              placeholder="(50px, 10%)"
+              placeholder="300px или 50%"
             />
           </div>
         </div>
       </ImgWrapperModalStyled>
     )
-  }, [opened, closeModal, image, active, uploader, object, onChangeStyles])
+  }, [
+    opened,
+    closeModal,
+    image,
+    active,
+    uploader,
+    object,
+    onChangeStyles,
+    onChangeAlt,
+  ])
 
   return (
     <>

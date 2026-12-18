@@ -17,6 +17,16 @@ export const AddBlockModal2ButtonStyled = styled.div`
 
   border: 1px solid transparent;
 
+  .caption {
+    display: block;
+    margin-bottom: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    line-height: 1.2;
+    color: #475569;
+    max-width: 150px;
+  }
+
   &:hover {
     border-color: #ddd;
   }

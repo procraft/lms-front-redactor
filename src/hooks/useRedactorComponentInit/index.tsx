@@ -46,6 +46,7 @@ const useRedactorComponentInit = ({
   isDirty,
   updateTemplate,
   allowChildComponents,
+  hasSettings,
 }: useRedactorComponentInitProps): ComponentWrapperProps => {
   const context = useContext(LmsFrontRedactorContext)
 
@@ -439,6 +440,7 @@ const useRedactorComponentInit = ({
         isDirty={isDirty}
         updateTemplate={updateTemplate}
         allowChildComponents={allowChildComponents}
+        hasSettings={hasSettings}
       />
     )
   }, [
@@ -456,6 +458,7 @@ const useRedactorComponentInit = ({
     isDirty,
     updateTemplate,
     allowChildComponents,
+    hasSettings,
   ])
 
   return useMemo(() => {

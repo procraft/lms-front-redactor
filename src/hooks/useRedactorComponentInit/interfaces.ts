@@ -51,6 +51,7 @@ export type useRedactorComponentInitProps<
   isDirty: RedactorComponentWrapperProps['isDirty']
   updateTemplate: RedactorComponentWrapperProps['updateTemplate']
   allowChildComponents: RedactorComponentWrapperProps['allowChildComponents']
+  hasSettings?: RedactorComponentWrapperProps['hasSettings']
 }
 
 export type ComponentWrapperProps = {

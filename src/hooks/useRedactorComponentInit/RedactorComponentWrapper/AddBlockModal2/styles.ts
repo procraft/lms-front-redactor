@@ -22,7 +22,7 @@ export const AddBlockModal2ContentStyled = styled.div`
   }
 
   > * {
-    > * {
+    > :not(.caption) {
       /**
       Некоторым блокам может быть указано 100% ширина.
       Тогда выходит за рамки.

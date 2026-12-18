@@ -13,6 +13,7 @@ import {
 } from './styles'
 import { Button } from '@procraft/ui/dist/Button'
 import { useUploader } from '../../../../../../../../hooks/useUploader'
+import { applyLinkTarget } from '../../../../../../../../helpers/linkTarget'
 
 /**
  * Форма создания/редактирования ссылки
@@ -56,7 +57,10 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
           'a'
         ) as HTMLAnchorElement | null
         if (anchor) {
-          linkSetter(anchor.href)
+          /**
+           * Адрес как он записан: anchor.href превращает /about в абсолютный
+           */
+          linkSetter(anchor.getAttribute('href'))
         }
       }
       rangeSetter(r)
@@ -96,14 +100,14 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
     const result = document.execCommand('createLink', false, link)
 
     if (result) {
-      // Всем ссылкам по умолчанию добавляем target="_blank"
-      if (selection.anchorNode) {
-        if (
-          selection.anchorNode.parentElement &&
-          selection.anchorNode.parentElement instanceof HTMLAnchorElement
-        ) {
-          selection.anchorNode.parentElement.target = '_blank'
-        }
+      /**
+       * Страницы этого сайта открываются в той же вкладке,
+       * внешние адреса — в новой с rel="noopener"
+       */
+      const anchor = selection.anchorNode?.parentElement?.closest('a')
+
+      if (anchor instanceof HTMLAnchorElement) {
+        applyLinkTarget(anchor, global.location?.origin)
       }
       /**
        * Снимаем все селекшены.
@@ -150,9 +154,9 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
       event.stopPropagation()
 
       if (event.target instanceof HTMLElement) {
-        const link = event.target.dataset.link
+        const item = event.target.closest<HTMLElement>('[data-link]')
 
-        linkSetter(link || null)
+        linkSetter(item?.dataset.link || null)
       }
     }
 
@@ -190,7 +194,8 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
               <TextField
                 value={link || ''}
                 onChange={onChangeLink}
-                label="Адрес ссылки"
+                label="Куда ведёт ссылка"
+                placeholder="/about или https://…"
                 fullWidth
                 style={{
                   minWidth: '250px',
@@ -202,15 +207,23 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
             </LinkFormLinkWrapperStyled>
 
             <LinkFormLinksListStyled ref={listElementRef}>
+              {context?.linksList?.length ? (
+                <div className="links-title">Страницы сайта</div>
+              ) : null}
               {context?.linksList?.map((n) => {
+                if (!n.uri) {
+                  return null
+                }
+
                 return (
                   <div
                     key={n.id}
-                    // onClick={onClickLink}
+                    className="links-item"
                     data-link={n.uri}
-                    title={n.name || undefined}
+                    role="button"
                   >
-                    {n.uri}
+                    <span className="links-item-name">{n.name || n.uri}</span>{' '}
+                    <span className="links-item-uri">{n.uri}</span>
                   </div>
                 )
               })}

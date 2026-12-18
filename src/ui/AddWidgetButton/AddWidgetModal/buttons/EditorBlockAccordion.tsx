@@ -10,7 +10,7 @@ export const EditorBlockAccordionButton = (
   const title = useMemo(
     () => (
       <>
-        <IconAccordion /> Спойлеры
+        <IconAccordion /> Раскрывающийся блок (вопрос–ответ)
       </>
     ),
     []
@@ -117,7 +117,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Заголовок 1',
+                  text: 'Вопрос 1',
                 },
                 components: [],
               },
@@ -136,7 +136,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Скрывающийся текст 1',
+                  text: 'Ответ на вопрос 1',
                 },
                 components: [],
               },
@@ -166,7 +166,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Заголовок 2',
+                  text: 'Вопрос 2',
                 },
                 components: [],
               },
@@ -185,7 +185,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Скрывающийся текст 2',
+                  text: 'Ответ на вопрос 2',
                 },
                 components: [],
               },
@@ -215,7 +215,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Заголовок 3',
+                  text: 'Вопрос 3',
                 },
                 components: [],
               },
@@ -234,7 +234,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Скрывающийся текст 3',
+                  text: 'Ответ на вопрос 3',
                 },
                 components: [],
               },
@@ -264,7 +264,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Заголовок 4',
+                  text: 'Вопрос 4',
                 },
                 components: [],
               },
@@ -283,7 +283,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Скрывающийся текст 4',
+                  text: 'Ответ на вопрос 4',
                 },
                 components: [],
               },
@@ -313,7 +313,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Заголовок 5',
+                  text: 'Вопрос 5',
                 },
                 components: [],
               },
@@ -332,7 +332,7 @@ export const EditorBlockAccordionButton = (
                 name: 'HtmlTag',
                 component: 'HtmlTag',
                 props: {
-                  text: 'Скрывающийся текст 5',
+                  text: 'Ответ на вопрос 5',
                 },
                 components: [],
               },

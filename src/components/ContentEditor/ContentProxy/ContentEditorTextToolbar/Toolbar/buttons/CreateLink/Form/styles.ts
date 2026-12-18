@@ -12,7 +12,24 @@ export const LinkFormLinksListStyled = styled.div`
 
   > div {
     margin: 10px 0;
+  }
+
+  .links-title {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .links-item {
     cursor: pointer;
+
+    &:hover .links-item-name {
+      text-decoration: underline;
+    }
+  }
+
+  .links-item-uri {
+    color: #64748b;
+    font-size: 12px;
   }
 `
 
