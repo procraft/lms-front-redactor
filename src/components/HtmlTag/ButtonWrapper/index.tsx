@@ -13,6 +13,7 @@ import { useOpenSettingsRequest } from '../../../hooks/useOpenSettingsRequest'
 import { ColorResult, SketchPicker } from 'react-color'
 import { Button } from '@procraft/ui/dist/Button'
 import { LmsFrontRedactorContext } from '../../../Context'
+import { PickSiteFileButton } from '../../../ui/PickSiteFileButton'
 
 export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
   const { children, object, updateObject, active, closeHandler, element } =
@@ -194,6 +195,13 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
             onChange={onChangeLink}
             placeholder="/about или https://…"
           />
+          <PickSiteFileButton
+            className="btn-pick-file"
+            accept="any"
+            current={object.components[0].props.href}
+            onPick={setLink}
+            title="Файл из файлов сайта"
+          />
           {pages.length ? (
             <label className="btn-page-select">
               Страница сайта
@@ -306,6 +314,7 @@ export const ButtonWrapper: React.FC<ButtonProps> = (props) => {
     )
   }, [
     opened,
+    setLink,
     object,
     closeModal,
     onChangeValue,

@@ -1,4 +1,10 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { LinkFormProps } from './interfaces'
 import {
   // Button,
@@ -14,12 +20,33 @@ import {
 import { Button } from '@procraft/ui/dist/Button'
 import { useUploader } from '../../../../../../../../hooks/useUploader'
 import { applyLinkTarget } from '../../../../../../../../helpers/linkTarget'
+import { PickSiteFileButton } from '../../../../../../../../ui/PickSiteFileButton'
 
 /**
  * Форма создания/редактирования ссылки
  */
 export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
   const context = useContext(LmsFrontRedactorContext)
+
+  /**
+   * Пока открыта медиатека, клики в её окне не закрывают форму ссылки
+   */
+  const pickingFile = useRef(false)
+
+  const onPickOpenChange = useCallback((open: boolean) => {
+    if (open) {
+      pickingFile.current = true
+      return
+    }
+
+    /**
+     * Окно закрывается кликом по файлу, и этот же клик ещё дойдёт до документа:
+     * снимаем флаг после него
+     */
+    setTimeout(() => {
+      pickingFile.current = false
+    }, 0)
+  }, [])
 
   // TODO Надо проработать обрыв события.
   // Сейчас если кликать внутри редактора, то не закрывается окошко
@@ -31,10 +58,16 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
     /**
      * Если всплывашка открыта, то навешиваем на документ ивент закрытия по клику в любом месте
      */
-    document.addEventListener('click', closePopover)
+    const onDocumentClick = () => {
+      if (!pickingFile.current) {
+        closePopover()
+      }
+    }
+
+    document.addEventListener('click', onDocumentClick)
 
     return () => {
-      document.removeEventListener('click', closePopover)
+      document.removeEventListener('click', onDocumentClick)
     }
   }, [closePopover, opened])
 
@@ -204,6 +237,13 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
                 }}
               />{' '}
               {uploader}
+              <PickSiteFileButton
+                accept="any"
+                current={link}
+                onPick={linkSetter}
+                onOpenChange={onPickOpenChange}
+                title="Из файлов"
+              />
             </LinkFormLinkWrapperStyled>
 
             <LinkFormLinksListStyled ref={listElementRef}>

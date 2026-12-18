@@ -5,6 +5,7 @@ import { useUploader } from '../../../hooks/useUploader'
 import { ImgWrapperModalStyled } from './styles'
 import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
 import { useOpenSettingsRequest } from '../../../hooks/useOpenSettingsRequest'
+import { PickSiteFileButton } from '../../../ui/PickSiteFileButton'
 
 export const ImgWrapper: React.FC<ImgProps> = (props) => {
   const {
@@ -139,6 +140,14 @@ export const ImgWrapper: React.FC<ImgProps> = (props) => {
       >
         {image}
         {active ? uploader : null}
+        {active ? (
+          <PickSiteFileButton
+            className="pick-site-file"
+            accept="image"
+            current={object.props.src}
+            onPick={onUpload}
+          />
+        ) : null}
 
         <div className="controls">
           <div className="image-inputs">
@@ -194,6 +203,7 @@ export const ImgWrapper: React.FC<ImgProps> = (props) => {
     )
   }, [
     opened,
+    onUpload,
     closeModal,
     image,
     active,

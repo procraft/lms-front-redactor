@@ -27,6 +27,20 @@ export type RedactorLinkData = {
   name?: string | null
 }
 
+/**
+ * Выбор файла из файлов сайта. Возвращает адрес файла или null, если окно закрыли.
+ */
+export type RedactorPickFile = (options?: {
+  /**
+   * image — только картинки (для картинки), any — любой файл (для ссылки и кнопки)
+   */
+  accept?: 'image' | 'any'
+  /**
+   * Адрес, который элемент использует сейчас: файл подсвечивается в списке
+   */
+  current?: string | null
+}) => Promise<string | null>
+
 export type LmsFrontRedactorContextValue = {
   inEditMode: boolean
 
@@ -40,6 +54,12 @@ export type LmsFrontRedactorContextValue = {
    * Показывать скрытые теги (скрипты, стили, мета и т.п.)
    */
   showHiddenTags: boolean
+
+  /**
+   * Медиатека приложения. Если не передана, в картинке, ссылке и кнопке нет
+   * кнопки «Из файлов сайта», остаётся только загрузка с компьютера.
+   */
+  pickFile?: RedactorPickFile
 }
 
 export const LmsFrontRedactorContext =

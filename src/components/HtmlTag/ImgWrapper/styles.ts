@@ -5,6 +5,12 @@ export const ImgWrapperModalStyled = styled(Modal2)`
   max-width: 320px;
   width: 100%;
 
+  .pick-site-file {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
   .image-block {
     margin-bottom: 8px;
     img {

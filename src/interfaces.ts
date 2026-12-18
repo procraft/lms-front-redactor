@@ -21,4 +21,9 @@ export type LmsFrontRedactorProps = {
   showHiddenTags: boolean
 
   tagsDisabled?: Set<string>
+
+  /**
+   * Выбор файла из файлов сайта для картинки, ссылки и кнопки
+   */
+  pickFile?: LmsFrontRedactorContextValue['pickFile']
 }

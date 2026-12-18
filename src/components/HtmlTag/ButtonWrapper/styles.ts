@@ -50,6 +50,10 @@ export const ButtonWrapperModalStyled = styled(Modal2)`
     }
   }
 
+  & .btn-pick-file {
+    margin: -8px 0 16px;
+  }
+
   & .btn-page-select {
     display: flex;
     flex-direction: column;

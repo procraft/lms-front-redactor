@@ -28,6 +28,7 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
   linksList,
   showHiddenTags,
   tagsDisabled,
+  pickFile,
 }) => {
   const context = useMemo<LmsFrontRedactorContextValue>(() => {
     return {
@@ -36,12 +37,14 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
       objectTemplates,
       linksList,
       showHiddenTags,
+      pickFile,
     }
   }, [
     getRedactorObjectComponent,
     inEditMode,
     linksList,
     objectTemplates,
+    pickFile,
     showHiddenTags,
   ])
 
