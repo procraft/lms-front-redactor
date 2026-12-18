@@ -38,12 +38,31 @@ export type AddWidgetCatalogProps = {
    * панели 292 px; modal — только элементы списком, разметка окна v1
    */
   layout?: 'panel' | 'modal'
+
+  /**
+   * Открытая вкладка, управляемо. Задан — каталог показывает её и сообщает о
+   * нажатии через onTabChange, свою вкладку не хранит. Так приложение открывает
+   * «Раскладки» у уже открытой панели (линия «+ Добавить секцию»).
+   */
+  tab?: CatalogTabName
+
+  /**
+   * Вкладка при монтировании, если tab не задан
+   */
+  initialTab?: CatalogTabName
+
+  /**
+   * Нажата вкладка (и в управляемом, и в неуправляемом режиме)
+   */
+  onTabChange?: (tab: CatalogTabName) => void
 }
 
-enum CatalogTab {
-  elements = 'elements',
-  layouts = 'layouts',
-}
+export type CatalogTabName = 'elements' | 'layouts'
+
+const CatalogTab = {
+  elements: 'elements',
+  layouts: 'layouts',
+} as const
 
 const noop = () => undefined
 
@@ -63,6 +82,9 @@ export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
   object = EMPTY_OBJECT,
   closeHandler = noop,
   layout = 'panel',
+  tab: controlledTab,
+  initialTab = CatalogTab.elements,
+  onTabChange,
 }) => {
   const context = useContext(AddWidgetModalContext)
 
@@ -99,12 +121,18 @@ export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
     )
   }, [addComponent, closeHandler, context?.buttons, object])
 
-  const [tab, tabSetter] = useState<CatalogTab>(CatalogTab.elements)
+  const [ownTab, ownTabSetter] = useState<CatalogTabName>(initialTab)
+
+  const tab = controlledTab ?? ownTab
 
   const onTabClick = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) =>
-      tabSetter(event.currentTarget.value as CatalogTab),
-    []
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      const value = event.currentTarget.value as CatalogTabName
+
+      ownTabSetter(value)
+      onTabChange?.(value)
+    },
+    [onTabChange]
   )
 
   const onLayoutClick = useCallback(

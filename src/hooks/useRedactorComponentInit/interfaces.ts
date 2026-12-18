@@ -64,6 +64,11 @@ export type ComponentWrapperProps = {
 
   showHiddenTags: LmsFrontRedactorContextValue['showHiddenTags']
 
+  /**
+   * Индекс среди детей родителя, только в режиме правки (REDACTOR_INDEX_ATTRIBUTE)
+   */
+  'data-redactor--index'?: string
+
   // "data-redactor--redactor-component": "true" | undefined
 } & Omit<
   Record<

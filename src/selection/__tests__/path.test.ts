@@ -115,3 +115,17 @@ describe('getParentSelectionTarget (Esc)', () => {
     expect(getParentSelectionTarget(block, ops(body))).toBeNull()
   })
 })
+
+describe('getSelectionPath with a section name', () => {
+  it('shows the owner-given section name', () => {
+    const { heading, section, wrapperOps } = buildPage()
+
+    section.name = 'Отзывы'
+
+    expect(
+      getSelectionPath({ object: heading, parentOps: wrapperOps }).map(
+        (item) => item.label
+      )
+    ).toEqual(['Страница', 'Отзывы', 'Колонка', 'Заголовок'])
+  })
+})

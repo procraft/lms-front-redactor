@@ -65,6 +65,33 @@ const ROLE_LABELS: Record<string, string> = {
 export const PAGE_ROOT_LABEL = 'Страница'
 
 /**
+ * Имена, которые редактор пишет сам: это не название от владельца сайта
+ */
+const TECHNICAL_SECTION_NAMES = new Set(['Section', 'Inline section'])
+
+/**
+ * Название секции, которое владелец задал в панели (пишется в object.name).
+ * У общего блока (object.id) name — имя шаблона, а не этой секции: не берём.
+ */
+export function getSectionName(object: TreeObject): string | null {
+  if (object.component !== 'Section' || object.id) {
+    return null
+  }
+
+  const name = typeof object.name === 'string' ? object.name.trim() : ''
+
+  if (
+    !name ||
+    TECHNICAL_SECTION_NAMES.has(name) ||
+    name === object.component
+  ) {
+    return null
+  }
+
+  return name
+}
+
+/**
  * Название компонента для владельца сайта: без имён компонентов и тегов
  */
 export function getComponentLabel(
@@ -79,6 +106,12 @@ export function getComponentLabel(
      */
     if (!parent) {
       return PAGE_ROOT_LABEL
+    }
+
+    const name = getSectionName(object)
+
+    if (name) {
+      return name
     }
 
     if (parent.component !== 'Section' || options?.parentIsRoot) {

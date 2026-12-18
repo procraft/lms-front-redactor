@@ -166,6 +166,15 @@ const useRedactorRenderComponents = ({
     }
 
     const nodes = object.components.reduce<React.ReactNode[]>((curr, next, index) => {
+      /**
+       * Скрытый узел (props.hidden) посетитель не получает совсем: атрибут
+       * hidden перебивается display из style (секция-сетка). В правке узел
+       * выводится: v2 показывает его полупрозрачным (EditModeStyle).
+       */
+      if (!inEditMode && next.props?.hidden) {
+        return curr
+      }
+
       const Component = context?.getRedactorObjectComponent({
         object: next,
       })
@@ -208,10 +217,13 @@ const useRedactorRenderComponents = ({
     }, [])
 
     /**
-     * Вне режима редактирования вывод не меняем
+     * Вне режима редактирования вывод не меняем. Все дети скрыты — null, а не
+     * пустой массив (см. выше)
      */
     if (!inEditMode) {
-      return nodes
+      return nodes.length || object.components.every((n) => !n.props?.hidden)
+        ? nodes
+        : null
     }
 
     return (

@@ -142,4 +142,76 @@ describe('render path', () => {
       )
     })
   })
+
+  it('does not render a hidden node to visitors, edit mode keeps it', () => {
+    jest.isolateModules(() => {
+      /* eslint-disable @typescript-eslint/no-var-requires */
+      const { default: LmsFrontRedactor } = require('..')
+      const {
+        default: getRedactorObjectComponent,
+      } = require('../hooks/RedactorObjectRender')
+      /* eslint-enable @typescript-eslint/no-var-requires */
+
+      const text = (value: string) => ({
+        name: 'HtmlTag',
+        component: 'HtmlTag',
+        props: { text: value },
+        components: [],
+      })
+
+      const object = {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [
+          {
+            name: 'Section',
+            component: 'Section',
+            props: { hidden: true, style: { display: 'grid' } },
+            components: [text('Скрытая')],
+          },
+          {
+            name: 'Section',
+            component: 'Section',
+            props: {},
+            components: [text('Видимая')],
+          },
+        ],
+      }
+
+      const renderWith = (inEditMode: boolean) =>
+        render(
+          <LmsFrontRedactor
+            object={object}
+            inEditMode={inEditMode}
+            updateObject={jest.fn()}
+            getRedactorObjectComponent={getRedactorObjectComponent}
+            objectTemplates={[]}
+            linksList={undefined}
+            showHiddenTags={false}
+          />
+        ).container
+
+      const visitor = renderWith(false)
+
+      expect(visitor.textContent).toBe('Видимая')
+      expect(visitor.querySelector('[hidden]')).toBeNull()
+
+      const editor = renderWith(true)
+
+      expect(editor.textContent).toContain('Скрытая')
+      expect(editor.querySelector('[hidden]')).not.toBeNull()
+
+      /**
+       * Индекс в родителе — только в правке (линия «+ Добавить секцию»)
+       */
+      expect(visitor.querySelector('[data-redactor--index]')).toBeNull()
+      expect(
+        Array.from(
+          editor.querySelectorAll('[data-redactor--index]'),
+          (n) => n.getAttribute('data-redactor--index')
+        )
+      ).toEqual(['0', '1'])
+    })
+  })
 })

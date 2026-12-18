@@ -70,6 +70,12 @@
   same list the v1 «Добавить секцию» window uses). `layout="modal"` renders only the elements with
   the v1 markup; `AddWidgetModal` (v1) renders it that way. App buttons still come from
   `AddWidgetModalContext`, so the panel must sit inside its provider.
+- Catalog tabs: `tab` is controlled when given (the catalog only reports clicks through
+  `onTabChange`), otherwise it keeps its own tab starting from `initialTab`. The app passes `tab` to
+  switch an open panel to «Раскладки».
+- In edit mode every component spreads `data-redactor--index` (its index in `parent.components`,
+  saved blocks by `id`) from `useRedactorComponentInit`; visitors get no such attribute. DOM parsing
+  skips all `data-redactor--` attributes, so it never reaches the tree.
 - Insertion from the panel goes through `dist/catalog/insertPlace`: `resolveCatalogInsertPlace`
   (built on `resolveInsertPlace`; no selection → end of the page root; a layout goes after the
   top-level section, like «Добавить секцию ниже») and `insertFromCatalog` (inserts a clone and calls
@@ -84,7 +90,14 @@
   and the site background clear the selection). Inputs, textareas and modals keep their Esc.
 - `startInlineEdit(element)` (`dist/selection/inlineEdit`) is the same as a second click in v1; it
   works only for the selected node whose text can be edited.
-- Hidden nodes (`props.hidden` → native `hidden` attribute) are styled for editing by
-  `editorChrome.EditModeStyle`, which `LmsFrontRedactor` renders only with `inEditMode` and
-  `shell === 'v2'`. An inline `style.display` on the node overrides the browser's `display: none`,
-  so such a node stays visible to visitors.
+- Hidden nodes (`props.hidden`): without edit mode `useRedactorRenderComponents` does not render
+  them at all (the native `hidden` attribute alone loses to an inline `style.display`, e.g. a grid
+  section). In edit mode the node is rendered with the attribute: v2 shows it at 0.45 opacity with
+  «Скрыто» (`editorChrome.EditModeStyle`, rendered by `LmsFrontRedactor` only with `inEditMode` and
+  `shell === 'v2'`); v1 shows it as the browser does (hidden unless its style sets `display`). A
+  hidden root object passed to `LmsFrontRedactor` itself is not filtered.
+- Section labels: `getComponentLabel` uses the owner-given `object.name` of a non-root `Section`
+  (`getSectionName`) unless it is empty, `Section`, `Inline section`, or the component name. A
+  saved block (`object.id`) keeps the generic label: its `name` is the template's name, shared by
+  every copy. Other components ignore `name`: templates give HtmlTag technical names (`Row`,
+  `Flex Row`, `CSS Inline`).

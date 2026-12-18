@@ -26,3 +26,10 @@ export const redactor2ComponentAttributes = {
  * при разборе DOM обратно в дерево он пропускается
  */
 export const EDITOR_ONLY_ATTRIBUTE = 'data-redactor--editor-only'
+
+/**
+ * Индекс компонента среди детей его родителя. Только в режиме правки: по нему
+ * приложение сопоставляет DOM-узлы секций с object.components (линия
+ * «+ Добавить секцию»). При разборе DOM в дерево пропускается, как все data-redactor--.
+ */
+export const REDACTOR_INDEX_ATTRIBUTE = 'data-redactor--index'

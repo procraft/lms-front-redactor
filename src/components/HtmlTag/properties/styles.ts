@@ -3,6 +3,7 @@ import styled from 'styled-components'
 import {
   FormControlElementStyled,
   FormControlLabelStyled,
+  FormControlStyled,
 } from '@procraft/ui/dist/form/FormControl/styles'
 
 /**
@@ -157,6 +158,14 @@ export const PropertiesPanelStyled = styled.div`
 
   && ${FormControlElementStyled} {
     margin-top: 4px;
+  }
+
+  /**
+   * TextField с классом группы (.btn-width) — сам FormControl: gap группы
+   * (16px между полями) внутри поля разносил подпись и поле
+   */
+  && ${FormControlStyled} {
+    gap: 0;
   }
 
   && .btn-page-select {

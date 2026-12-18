@@ -144,3 +144,48 @@ describe('getComponentKind', () => {
     expect(getComponentKind(node('HtmlTag', { tag: 'ul' }))).toBe('block')
   })
 })
+
+describe('section name', () => {
+  const page = node('Section')
+  const named = (name: string, extra: Partial<RedactorComponentObject> = {}) => ({
+    ...node('Section'),
+    name,
+    ...extra,
+  })
+
+  it('labels a section and a column with the owner-given name', () => {
+    expect(getComponentLabel(named('Отзывы'), page, { parentIsRoot: true })).toBe(
+      'Отзывы'
+    )
+    expect(getComponentLabel(named('  Цены '), named('Отзывы'))).toBe('Цены')
+  })
+
+  it('ignores technical, empty and saved block names', () => {
+    for (const name of ['Section', 'Inline section', '', '  ']) {
+      expect(getComponentLabel(named(name), page, { parentIsRoot: true })).toBe(
+        'Секция'
+      )
+    }
+
+    expect(
+      getComponentLabel(named('Шаблон шапки', { id: 'tpl-1' }), page, {
+        parentIsRoot: true,
+      })
+    ).toBe('Секция')
+  })
+
+  it('keeps the page root label and other components', () => {
+    expect(getComponentLabel(named('Главная'))).toBe('Страница')
+    expect(getComponentLabel({ ...node('HtmlTag', { tag: 'p' }), name: 'Row' })).toBe(
+      'Текст'
+    )
+  })
+
+  it('shows the name in the path', () => {
+    const heading = node('HtmlTag', { tag: 'h1' })
+
+    expect(getComponentPath([heading, named('Отзывы'), page])).toBe(
+      'Страница › Отзывы › Заголовок'
+    )
+  })
+})

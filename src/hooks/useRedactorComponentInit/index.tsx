@@ -19,6 +19,7 @@ import {
   // RedactorComponentClickEventDetail,
 } from '../../FrontEditor/Context'
 import {
+  REDACTOR_INDEX_ATTRIBUTE,
   redactor2ComponentAttributes,
   // redactor2ComponentClasses,
 } from '../../styles'
@@ -611,6 +612,24 @@ const useRedactorComponentInit = ({
     context?.editorChrome,
   ])
 
+  /**
+   * Индекс в родителе — только в правке: разметка посетителя не меняется.
+   * Сохранённый блок приходит другим объектом, его ищем по id.
+   */
+  const indexInParent = useMemo(() => {
+    if (!context?.inEditMode || !parent) {
+      return undefined
+    }
+
+    let index = parent.components.indexOf(object)
+
+    if (index === -1 && object.id) {
+      index = parent.components.findIndex((n) => n.id === object.id)
+    }
+
+    return index === -1 ? undefined : String(index)
+  }, [context?.inEditMode, object, parent])
+
   return useMemo(() => {
     // const className = []
 
@@ -641,6 +660,8 @@ const useRedactorComponentInit = ({
       hovered,
 
       showHiddenTags: context?.showHiddenTags ?? false,
+
+      [REDACTOR_INDEX_ATTRIBUTE]: indexInParent,
     }
 
     // if (context?.inEditMode) {
@@ -654,6 +675,7 @@ const useRedactorComponentInit = ({
     context?.showHiddenTags,
     active,
     hovered,
+    indexInParent,
   ])
 }
 
