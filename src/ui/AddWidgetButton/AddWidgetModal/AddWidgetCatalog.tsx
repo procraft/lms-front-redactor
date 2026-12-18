@@ -183,7 +183,7 @@ export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
   }
 
   return (
-    <AddWidgetCatalogStyled>
+    <AddWidgetCatalogStyled lang="ru">
       <div role="tablist" className="tabs">
         {[
           { value: CatalogTab.elements, label: 'Элементы' },

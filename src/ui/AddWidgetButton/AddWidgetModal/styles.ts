@@ -121,7 +121,10 @@ export const AddWidgetCatalogStyled = styled.div`
       border-radius: 8px;
       text-align: center;
       line-height: 1.2;
-      overflow-wrap: anywhere;
+      /* Перенос по словам; слово длиннее плитки — по слогам (lang="ru") */
+      overflow-wrap: normal;
+      word-break: normal;
+      hyphens: auto;
 
       & svg {
         margin-right: 0;
