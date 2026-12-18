@@ -168,8 +168,14 @@ describe('render path', () => {
           {
             name: 'Section',
             component: 'Section',
-            props: { hidden: true, style: { display: 'grid' } },
+            props: { 'data-lms-hidden': true, style: { display: 'grid' } },
             components: [text('Скрытая')],
+          },
+          {
+            name: 'Section',
+            component: 'Section',
+            props: { hidden: true },
+            components: [text('Атрибут')],
           },
           {
             name: 'Section',
@@ -195,13 +201,18 @@ describe('render path', () => {
 
       const visitor = renderWith(false)
 
-      expect(visitor.textContent).toBe('Видимая')
-      expect(visitor.querySelector('[hidden]')).toBeNull()
+      /**
+       * Обычный атрибут hidden выводится как есть: скрипты сайта показывают
+       * такие узлы через el.hidden = false
+       */
+      expect(visitor.textContent).toBe('АтрибутВидимая')
+      expect(visitor.querySelector('[data-lms-hidden]')).toBeNull()
+      expect(visitor.querySelector('[hidden]')?.textContent).toBe('Атрибут')
 
       const editor = renderWith(true)
 
       expect(editor.textContent).toContain('Скрытая')
-      expect(editor.querySelector('[hidden]')).not.toBeNull()
+      expect(editor.querySelector('[data-lms-hidden]')).not.toBeNull()
 
       /**
        * Индекс в родителе — только в правке (линия «+ Добавить секцию»)
@@ -212,7 +223,60 @@ describe('render path', () => {
           editor.querySelectorAll('[data-redactor--index]'),
           (n) => n.getAttribute('data-redactor--index')
         )
-      ).toEqual(['0', '1'])
+      ).toEqual(['0', '1', '2'])
+    })
+  })
+
+  it('keeps rendered nodes mounted when edit mode toggles', () => {
+    jest.isolateModules(() => {
+      /* eslint-disable @typescript-eslint/no-var-requires */
+      const { default: LmsFrontRedactor } = require('..')
+      const {
+        default: getRedactorObjectComponent,
+      } = require('../hooks/RedactorObjectRender')
+      /* eslint-enable @typescript-eslint/no-var-requires */
+
+      const object = {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [
+          {
+            name: 'HtmlTag',
+            component: 'HtmlTag',
+            props: { tag: 'p' },
+            components: [
+              {
+                name: 'HtmlTag',
+                component: 'HtmlTag',
+                props: { text: 'Текст' },
+                components: [],
+              },
+            ],
+          },
+        ],
+      }
+
+      const element = (inEditMode: boolean) => (
+        <LmsFrontRedactor
+          object={object}
+          inEditMode={inEditMode}
+          updateObject={jest.fn()}
+          getRedactorObjectComponent={getRedactorObjectComponent}
+          objectTemplates={[]}
+          linksList={undefined}
+          showHiddenTags={false}
+        />
+      )
+
+      const { container, rerender } = render(element(false))
+      const paragraph = container.querySelector('p')
+
+      rerender(element(true))
+      expect(container.querySelector('p')).toBe(paragraph)
+
+      rerender(element(false))
+      expect(container.querySelector('p')).toBe(paragraph)
     })
   })
   it('renders a node saved without components on the server', () => {

@@ -10,6 +10,8 @@ the chrome boundary, selection or tree operations.
 
 - A render component must not import editor chrome statically: visitors would download it
   (see «Editor chrome injection»).
+- «Скрыть» is `props['data-lms-hidden']`, not `props.hidden`: plain `hidden` from parsed HTML is
+  shown by site scripts and must reach visitors (see «Shell v2: catalog, selection, keys, touch»).
 - Render code must tolerate a node without `components`: such a node is in saved data and a throw
   during `renderToString` is a 500 for the whole page (see «Render stability»).
 - Never splice `components` by hand or select by index: use the tree helpers and
@@ -56,6 +58,13 @@ the chrome boundary, selection or tree operations.
 - `SavedBlock` carries the ids of its saved-block ancestors in context. A block that is already an
   ancestor, or deeper than `SAVED_BLOCK_MAX_DEPTH` (5, same as the landing's `LINKED_TEMPLATES_MAX_DEPTH`), renders
   nothing (edit mode: «Блок вложен сам в себя»), and its query is not run.
+- When `template(where: { id })` answers without a block (not found, not available) and the page
+  node carries an embedded copy (`components`), `SavedBlock` renders that copy. While the query is
+  loading it renders nothing; the landing prefetch writes null results to the cache too, so SSR and
+  hydration agree.
+- `useRedactorRenderComponents` always renders `RedactorParentContext.Provider` (value `null`
+  outside edit mode): toggling edit mode or preview must not change the tree shape, or every
+  descendant remounts and `RawHtml` scripts run again.
 - `RawHtmlIsland` marks its server markup with `data-raw-html-ssr`; React 17 hydration does not
   remove attributes, so scripts the browser already ran while parsing SSR HTML are not run again.
   Scripts run only for mounts created in the browser or after the HTML changed.
@@ -71,7 +80,7 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
 
 - **Parent access goes through `RedactorParentContext`** (`useParentOperations`), not the
   `parent`/`updateParent` props captured at render: a deferred action (undo of a delete, insert from
-  a modal) must see the current parent. The provider exists only in edit mode.
+  a modal) must see the current parent. Outside edit mode its value is `null`.
 - **A text block is two nodes**: `HtmlTag div role=text-block-widget` with one child. Delete, move,
   duplicate and "insert after" are lifted to the wrapper by `resolveOperationTarget`; selection goes
   back down through `getSelectionTarget`.
@@ -124,8 +133,9 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   (`grid-column`/`grid-row`) is reset only inside such a section: in one column an explicit column
   number would add implicit columns. Two columns stay side by side.
 - **Accordion widget** ships its own vanilla script and is opened by the `active` class in CSS. It
-  must not depend on jQuery: the site does not load it. Older saved blocks keep
-  a jQuery script in their content and stay closed for visitors until re-inserted.
+  must not depend on jQuery: the site does not load it. Its classes are `lms-accordion*`: older
+  saved blocks use `.accordion`/`.spoiler-*` with their own jQuery script, and the new CSS and
+  `document` click handler must not touch them.
 
 ## Selection store
 
@@ -194,12 +204,13 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   and the site background clear the selection). Inputs, textareas and modals keep their Esc.
 - `startInlineEdit(element)` (`dist/selection/inlineEdit`) is the same as a second click in v1; it
   works only for the selected node whose text can be edited.
-- Hidden nodes (`props.hidden`): without edit mode `useRedactorRenderComponents` does not render
-  them at all (the native `hidden` attribute alone loses to an inline `style.display`, e.g. a grid
-  section). In edit mode the node is rendered with the attribute: v2 shows it at 0.45 opacity with
-  «Скрыто» (`editorChrome.EditModeStyle`, rendered by `LmsFrontRedactor` only with `inEditMode` and
-  `shell === 'v2'`); v1 shows it as the browser does (hidden unless its style sets `display`). A
-  hidden root object passed to `LmsFrontRedactor` itself is not filtered.
+- Hidden nodes: «Скрыть» writes the editor marker `props['data-lms-hidden']` (`HIDDEN_NODE_PROP`,
+  `dist/helpers/hiddenNode`), never the HTML `hidden` attribute. Parsed HTML puts a plain `hidden`
+  into `props.hidden`, and live sites reveal such nodes with `el.hidden = false`, so they are rendered
+  as before. Without edit mode `useRedactorRenderComponents` skips marked nodes entirely (an attribute
+  alone loses to an inline `style.display`). In edit mode v2 shows them at 0.45 opacity with «Скрыто»
+  (`editorChrome.EditModeStyle`, only with `inEditMode` and `shell === 'v2'`). A marked root object
+  passed to `LmsFrontRedactor` itself is not filtered.
 - Section labels: `getComponentLabel` uses the owner-given `object.name` of a non-root `Section`
   (`getSectionName`) unless it is empty, `Section`, `Inline section`, or the component name. A
   saved block (`object.id`) keeps the generic label: its `name` is the template's name, shared by

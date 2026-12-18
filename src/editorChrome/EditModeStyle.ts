@@ -1,21 +1,17 @@
 import { createGlobalStyle } from 'styled-components'
 import { redactor2ComponentAttributes } from '../styles'
+import { HIDDEN_NODE_PROP } from '../helpers/hiddenNode'
 
 /**
  * Стили правки в оболочке v2. LmsFrontRedactor выводит их только при
  * inEditMode и shell === 'v2'; посетитель их не получает.
  *
- * Скрытый узел (атрибут hidden): у посетителя его нет (display: none
- * браузера), в правке он виден полупрозрачным с меткой «Скрыто».
- * :where — нулевая специфичность: display из стилей самого узла и из style
- * важнее, правило только отменяет display: none браузера.
+ * Скрытый в редакторе узел (HIDDEN_NODE_PROP): посетитель его не получает,
+ * в правке он виден полупрозрачным с меткой «Скрыто». Обычный атрибут
+ * hidden не трогаем: в правке узел скрыт так же, как у посетителя.
  */
 export const EditModeStyle = createGlobalStyle`
-  :where([${redactor2ComponentAttributes.component}][hidden]) {
-    display: block;
-  }
-
-  [${redactor2ComponentAttributes.component}][hidden] {
+  [${redactor2ComponentAttributes.component}][${HIDDEN_NODE_PROP}] {
     position: relative;
     opacity: 0.45;
 

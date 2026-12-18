@@ -16,13 +16,18 @@ export const EditorBlockAccordionButton = (
     []
   )
 
+  /**
+   * Классы с префиксом lms-accordion: старые блоки «Спойлеры» в сохранённых
+   * данных используют .accordion/.spoiler-* со своим jQuery-скриптом, и CSS
+   * или обработчик нового блока не должны их задевать
+   */
   const component: RedactorComponentObject = {
     name: 'HtmlTag',
     component: 'HtmlTag',
     props: {
       tag: 'div',
       role: 'accordion',
-      class: 'accordion',
+      class: 'lms-accordion',
     },
     components: [
       {
@@ -31,27 +36,27 @@ export const EditorBlockAccordionButton = (
         props: {
           tag: 'style',
           text: `
-          .accordion {
+          .lms-accordion {
             font-family: Inter;
             padding: 10px;
           }
-          .accordion * {
+          .lms-accordion * {
             margin: 0;
           }
-          .spoiler:not(:last-child) {
+          .lms-accordion__item:not(:last-child) {
             margin-bottom: 20px;
           }
-          .spoiler-title {
+          .lms-accordion__title {
             position: relative;
             font-size: 20px;
             border-bottom: 1px solid #000;
             cursor: pointer;
             padding: 10px 50px 10px 10px;
           }
-          .spoiler-title.active::after {
+          .lms-accordion__title.active::after {
             transform: translateY(-50%) rotate(90deg);
           }
-          .spoiler-title::after {
+          .lms-accordion__title::after {
             content: "";
             position: absolute;
             width: 24px;
@@ -62,16 +67,16 @@ export const EditorBlockAccordionButton = (
             background-image: url("data:image/svg+xml,%3Csvg width='28px' height='28px' viewBox='0 0 28 28' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9.71069 18.2929C10.1012 18.6834 10.7344 18.6834 11.1249 18.2929L16.0123 13.4006C16.7927 12.6195 16.7924 11.3537 16.0117 10.5729L11.1213 5.68254C10.7308 5.29202 10.0976 5.29202 9.70708 5.68254C9.31655 6.07307 9.31655 6.70623 9.70708 7.09676L13.8927 11.2824C14.2833 11.6729 14.2833 12.3061 13.8927 12.6966L9.71069 16.8787C9.32016 17.2692 9.32016 17.9023 9.71069 18.2929Z' fill='%230F0F0F'/%3E%3C/svg%3E");
             transition: all 0.3s ease 0s;
           }
-          div[data-redactor--component="true"] .spoiler-content {
+          div[data-redactor--component="true"] .lms-accordion__content {
             display: inline-block;
           }
-          .spoiler-content {
+          .lms-accordion__content {
             display: none;
             font-size: 18px;
             padding: 10px;
             margin-top: 5px;
           }
-          .spoiler-title.active + .spoiler-content {
+          .lms-accordion__title.active + .lms-accordion__content {
             display: block;
           }
           `,
@@ -84,14 +89,14 @@ export const EditorBlockAccordionButton = (
         props: {
           tag: 'script',
           text: `
-          if (!window.__spoilerClickBound) {
-            window.__spoilerClickBound = true
+          if (!window.__lmsAccordionClickBound) {
+            window.__lmsAccordionClickBound = true
             document.addEventListener("click", function (event) {
               var target = event.target
-              var title = target && target.closest ? target.closest(".spoiler-title") : null
+              var title = target && target.closest ? target.closest(".lms-accordion__title") : null
               if (!title) return
-              var accordion = title.closest(".accordion")
-              var opened = accordion ? accordion.querySelectorAll(".spoiler-title.active") : []
+              var accordion = title.closest(".lms-accordion")
+              var opened = accordion ? accordion.querySelectorAll(".lms-accordion__title.active") : []
               for (var i = 0; i < opened.length; i++) {
                 if (opened[i] !== title) opened[i].classList.remove("active")
               }
@@ -108,7 +113,7 @@ export const EditorBlockAccordionButton = (
         props: {
           tag: 'div',
           role: 'spoiler',
-          class: 'spoiler',
+          class: 'lms-accordion__item',
         },
         components: [
           {
@@ -117,7 +122,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-title',
-              class: 'spoiler-title',
+              class: 'lms-accordion__title',
             },
             components: [
               {
@@ -136,7 +141,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-content',
-              class: 'spoiler-content',
+              class: 'lms-accordion__content',
             },
             components: [
               {
@@ -157,7 +162,7 @@ export const EditorBlockAccordionButton = (
         props: {
           tag: 'div',
           role: 'spoiler',
-          class: 'spoiler',
+          class: 'lms-accordion__item',
         },
         components: [
           {
@@ -166,7 +171,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-title',
-              class: 'spoiler-title',
+              class: 'lms-accordion__title',
             },
             components: [
               {
@@ -185,7 +190,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-content',
-              class: 'spoiler-content',
+              class: 'lms-accordion__content',
             },
             components: [
               {
@@ -206,7 +211,7 @@ export const EditorBlockAccordionButton = (
         props: {
           tag: 'div',
           role: 'spoiler',
-          class: 'spoiler',
+          class: 'lms-accordion__item',
         },
         components: [
           {
@@ -215,7 +220,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-title',
-              class: 'spoiler-title',
+              class: 'lms-accordion__title',
             },
             components: [
               {
@@ -234,7 +239,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-content',
-              class: 'spoiler-content',
+              class: 'lms-accordion__content',
             },
             components: [
               {
@@ -255,7 +260,7 @@ export const EditorBlockAccordionButton = (
         props: {
           tag: 'div',
           role: 'spoiler',
-          class: 'spoiler',
+          class: 'lms-accordion__item',
         },
         components: [
           {
@@ -264,7 +269,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-title',
-              class: 'spoiler-title',
+              class: 'lms-accordion__title',
             },
             components: [
               {
@@ -283,7 +288,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-content',
-              class: 'spoiler-content',
+              class: 'lms-accordion__content',
             },
             components: [
               {
@@ -304,7 +309,7 @@ export const EditorBlockAccordionButton = (
         props: {
           tag: 'div',
           role: 'spoiler',
-          class: 'spoiler',
+          class: 'lms-accordion__item',
         },
         components: [
           {
@@ -313,7 +318,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-title',
-              class: 'spoiler-title',
+              class: 'lms-accordion__title',
             },
             components: [
               {
@@ -332,7 +337,7 @@ export const EditorBlockAccordionButton = (
             props: {
               tag: 'p',
               role: 'spoiler-content',
-              class: 'spoiler-content',
+              class: 'lms-accordion__content',
             },
             components: [
               {

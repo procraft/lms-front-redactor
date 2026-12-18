@@ -16,6 +16,7 @@ import {
   RedactorParentContextValue,
 } from './ParentContext'
 import { hideUndoToastOf } from '../../ui/UndoToast'
+import { isHiddenNode } from '../../helpers/hiddenNode'
 
 /**
  * В цикле выводим дочерние компоненты
@@ -173,11 +174,12 @@ const useRedactorRenderComponents = ({
 
     const nodes = children.reduce<React.ReactNode[]>((curr, next, index) => {
       /**
-       * Скрытый узел (props.hidden) посетитель не получает совсем: атрибут
-       * hidden перебивается display из style (секция-сетка). В правке узел
-       * выводится: v2 показывает его полупрозрачным (EditModeStyle).
+       * Узел, скрытый в редакторе (HIDDEN_NODE_PROP), посетитель не получает
+       * совсем: атрибут hidden перебивается display из style (секция-сетка).
+       * В правке узел выводится: v2 показывает его полупрозрачным
+       * (EditModeStyle). Обычный атрибут hidden выводится как есть.
        */
-      if (!inEditMode && next.props?.hidden) {
+      if (!inEditMode && isHiddenNode(next)) {
         return curr
       }
 
@@ -223,18 +225,16 @@ const useRedactorRenderComponents = ({
     }, [])
 
     /**
-     * Вне режима редактирования вывод не меняем. Все дети скрыты — null, а не
-     * пустой массив (см. выше)
+     * Provider есть в обоих режимах: смена режима (вход в правку, предпросмотр)
+     * не меняет структуру дерева, и потомки не перемонтируются — иначе
+     * скрипты RawHtml выполнились бы повторно. Вне правки значение null.
+     * Все дети скрыты — null внутри, а не пустой массив (см. выше).
      */
-    if (!inEditMode) {
-      return nodes.length || children.every((n) => !n.props?.hidden)
-        ? nodes
-        : null
-    }
-
     return (
-      <RedactorParentContext.Provider value={parentContextRef.current}>
-        {nodes}
+      <RedactorParentContext.Provider
+        value={inEditMode ? parentContextRef.current : null}
+      >
+        {nodes.length ? nodes : null}
       </RedactorParentContext.Provider>
     )
   }, [

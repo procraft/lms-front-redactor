@@ -216,12 +216,21 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
     }
   }, [updateTemplate])
 
+  /**
+   * Запрос ответил, а блока нет (не найден или недоступен) — выводим копию,
+   * встроенную в узел страницы, если она есть. Пока запрос идёт, ничего:
+   * на сервере кэш уже заполнен (prefetchLinkedTemplates лендинга, в том
+   * числе null), так что SSR и гидратация совпадают.
+   */
+  const showEmbedded =
+    !response.data?.template &&
+    !response.loading &&
+    !!object.components?.length
+
   return useMemo(() => {
-    if (!response.data?.template) {
+    if (!response.data?.template && !showEmbedded) {
       return null
     }
-
-    // const { components, props, ...otherObject } = object
 
     return (
       <Component
@@ -237,6 +246,7 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
     other,
     response.data?.template,
     savedBlock,
+    showEmbedded,
     updateObject,
     updateTemplate,
   ])
