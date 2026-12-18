@@ -71,6 +71,9 @@ export const EditorBlockAccordionButton = (
             padding: 10px;
             margin-top: 5px;
           }
+          .spoiler-title.active + .spoiler-content {
+            display: block;
+          }
           `,
         },
         components: [],
@@ -81,16 +84,20 @@ export const EditorBlockAccordionButton = (
         props: {
           tag: 'script',
           text: `
-          $(document).on("click", ".spoiler-title", function () {
-            let $el = $(this)
-            if (!$(".spoiler-title.active").is($el)) {
-              $(".spoiler-title")
-                .removeClass("active")
-                .next(".spoiler-content")
-                .slideUp(600)
-            }
-            $el.toggleClass("active").next(".spoiler-content").slideToggle(600)
-          })
+          if (!window.__spoilerClickBound) {
+            window.__spoilerClickBound = true
+            document.addEventListener("click", function (event) {
+              var target = event.target
+              var title = target && target.closest ? target.closest(".spoiler-title") : null
+              if (!title) return
+              var accordion = title.closest(".accordion")
+              var opened = accordion ? accordion.querySelectorAll(".spoiler-title.active") : []
+              for (var i = 0; i < opened.length; i++) {
+                if (opened[i] !== title) opened[i].classList.remove("active")
+              }
+              title.classList.toggle("active")
+            })
+          }
           `,
         },
         components: [],
