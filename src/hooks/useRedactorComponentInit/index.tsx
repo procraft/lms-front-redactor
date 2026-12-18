@@ -3,6 +3,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import { LmsFrontRedactorContext } from '../../Context'
@@ -11,6 +12,8 @@ import {
   RedactorComponentActiveEventDetail,
   RedactorComponentHoveredEvent,
   RedactorComponentHoveredEventDetail,
+  RedactorComponentSelectObjectEvent,
+  REDACTOR_SELECT_OBJECT_EVENT,
   // RedactorComponentClickEvent,
   // RedactorComponentClickEventDetail,
 } from '../../FrontEditor/Context'
@@ -147,6 +150,43 @@ const useRedactorComponentInit = ({
       }
     }
   }, [active, activeSetter, context?.inEditMode, element])
+
+  const objectRef = useRef(object)
+
+  objectRef.current = object
+
+  /**
+   * Выделение по объекту: после перестановки, дублирования и вставки
+   */
+  useEffect(() => {
+    if (!element || !context?.inEditMode) {
+      return
+    }
+
+    const onSelectObject = (event: Event) => {
+      const { object } = (event as RedactorComponentSelectObjectEvent).detail
+
+      if (object !== objectRef.current) {
+        return
+      }
+
+      activeSetter(true)
+
+      element.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+    }
+
+    global.document.addEventListener(
+      REDACTOR_SELECT_OBJECT_EVENT,
+      onSelectObject
+    )
+
+    return () => {
+      global.document.removeEventListener(
+        REDACTOR_SELECT_OBJECT_EVENT,
+        onSelectObject
+      )
+    }
+  }, [activeSetter, context?.inEditMode, element])
 
   /**
    * По клику делаем компонент активным

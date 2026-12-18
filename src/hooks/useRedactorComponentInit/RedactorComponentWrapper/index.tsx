@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import ReactDOM from 'react-dom'
-import { RedactorComponentObject } from '../../../RedactorComponent/interfaces'
 import AddBlockModal from './AddBlockModal'
 import AddBlockModal2 from './AddBlockModal2'
 import { createSvgElement } from './helpers/createSvgElement'
@@ -10,8 +9,22 @@ import { RedactorComponentWrapperProps } from './interfaces'
 import LmsFrontRedactorStateEditor from './StateEditor'
 import { RedactorComponentWrapperGlobalStyled } from './styles'
 import { RedactorComponentWrapperHTMLEditor } from './HtmlEditor'
-import { findComponentInParent } from '../../../helpers/findComponentInParent'
 import { RedactorComponentWrapperToolbar } from './ui/Toolbar'
+import { getComponentLabel } from '../../../helpers/componentLabel'
+import {
+  canMoveComponent,
+  duplicateComponent,
+  getSelectionTarget,
+  isStructuralComponent,
+  moveComponent,
+  restoreComponent,
+} from '../../../helpers/componentsTree'
+import {
+  resolveOperationTarget,
+  useParentOperations,
+} from '../../useRedactorRenderComponents/ParentContext'
+import { showUndoToast } from '../../../ui/UndoToast'
+import { requestSelectObject } from '../../../FrontEditor/Context'
 
 /**
  * Враппер для компонентов редактора.
@@ -35,6 +48,8 @@ export const RedactorComponentWrapper: React.FC<
   updateTemplate,
   allowChildComponents,
 }) => {
+  const title = wrapperTitle || getComponentLabel(object, parent)
+
   const wrapper = useMemo(() => {
     const wrapper = document.createElement('div')
 
@@ -66,24 +81,20 @@ export const RedactorComponentWrapper: React.FC<
       })
     )
 
+    /**
+     * Ярлык — название по смыслу, без имён компонентов и тегов
+     */
     const titleNode = document.createElement('span')
-    titleNode.innerHTML = `
-      <span style="font-family:'Inter';font-size:12px;color:white">${
-        wrapperTitle
-          ? wrapperTitle
-          : `${object.name} ${
-              object.name !== object.component ? ` (${object.component})` : ''
-            }`
-      }</span>
-      <span style="font-family:'Inter';font-size:12px;color:white">${object.props.tag || ''}</span>
-    `
+
+    titleNode.setAttribute('data-redactor--wrapper-title', 'true')
+    titleNode.textContent = title
 
     const titleStyle: Partial<CSSStyleDeclaration> = {
       position: 'absolute',
       backgroundColor: '#252424',
       color: 'white',
       padding: '2px 5px',
-      fontFamily: 'Inter sans-serif',
+      fontFamily: "'Inter', sans-serif",
       fontSize: '12px',
       top: '-25px',
       // bottom: '0px',
@@ -96,7 +107,7 @@ export const RedactorComponentWrapper: React.FC<
     // }
 
     return wrapper
-  }, [object.component, object.name, object.props.tag, wrapperTitle])
+  }, [title])
 
   const [addBlockButtonDirection, addBlockButtonDirectionSetter] =
     useState<useAddBlockButtonProps['direction']>()
@@ -262,54 +273,145 @@ export const RedactorComponentWrapper: React.FC<
     setShowAddBlockModal(false)
   }, [])
 
+  const parentOperations = useParentOperations(parent, updateParent)
+
+  /**
+   * Каркас сайта (шапку, подвал, точки вывода страницы) из тулбара
+   * нельзя ни удалить, ни переставить, ни продублировать
+   */
+  const structural = isStructuralComponent(object)
+
   /**
    * Удаление компонента
    */
-  const removeComponent = useCallback(
-    (component: RedactorComponentObject) => {
-      if (!parent || !updateParent) {
-        return
-      }
-
-      /**
-       * Находим объект в массиве компонентов
-       */
-
-      const components = [...parent.components]
-      const componentIndex = findComponentInParent(components, component)
-
-      if (componentIndex === undefined) {
-        console.error('Не был найден текущий компонент в массиве компонентов')
-        return
-      }
-
-      /**
-       * Обновляем данные объекта в массиве данных
-       */
-      components.splice(componentIndex, 1)
-
-      /**
-       * Обновлять мы будем именно текущий объект.
-       * Для этого в нем найдем нужный нам компонент и наверх вернем обновленный массив компонентов.
-       */
-
-      updateParent(parent, {
-        components,
-      })
-
-      return
-    },
-    [parent, updateParent]
-  )
-
   const removeObjectHandler = useCallback(
     (event: MouseEvent) => {
       event.stopPropagation()
 
-      removeComponent(object)
+      const target = resolveOperationTarget(object, parentOperations)
+
+      if (!target) {
+        console.error('Не был найден текущий компонент в массиве компонентов')
+        return
+      }
+
+      const { operations, index } = target
+      const components = [...operations.getObject().components]
+
+      /**
+       * Запоминаем сам объект и его место, чтобы удаление можно было отменить
+       */
+      const [removed] = components.splice(index, 1)
+
+      operations.setComponents(components)
+
+      showUndoToast({
+        message: 'Удалено',
+        actionLabel: 'Вернуть',
+        onAction: () => {
+          /**
+           * operations читает актуальный объект родителя: к моменту отмены
+           * дерево могло измениться
+           */
+          operations.setComponents(
+            restoreComponent(operations.getObject().components, index, removed)
+          )
+          requestSelectObject(getSelectionTarget(removed))
+        },
+      })
     },
-    [object, removeComponent]
+    [object, parentOperations]
   )
+
+  /**
+   * Перестановка в пределах родителя
+   */
+  const moveObject = useCallback(
+    (event: MouseEvent, delta: -1 | 1) => {
+      event.preventDefault()
+      event.stopPropagation()
+
+      const target = resolveOperationTarget(object, parentOperations)
+
+      if (!target) {
+        return
+      }
+
+      const components = moveComponent(
+        target.operations.getObject().components,
+        target.index,
+        delta
+      )
+
+      if (!components) {
+        return
+      }
+
+      target.operations.setComponents(components)
+      requestSelectObject(object)
+    },
+    [object, parentOperations]
+  )
+
+  const moveUpHandler = useCallback(
+    (event: MouseEvent) => moveObject(event, -1),
+    [moveObject]
+  )
+
+  const moveDownHandler = useCallback(
+    (event: MouseEvent) => moveObject(event, 1),
+    [moveObject]
+  )
+
+  /**
+   * Копия встаёт сразу после оригинала и выделяется
+   */
+  const duplicateHandler = useCallback(
+    (event: MouseEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
+
+      const target = resolveOperationTarget(object, parentOperations)
+
+      if (!target) {
+        return
+      }
+
+      const components = duplicateComponent(
+        target.operations.getObject().components,
+        target.index
+      )
+
+      if (!components) {
+        return
+      }
+
+      const copy = components[target.index + 1]
+
+      target.operations.setComponents(components)
+
+      requestSelectObject(getSelectionTarget(copy))
+    },
+    [object, parentOperations]
+  )
+
+  /**
+   * Считаем на каждый рендер: соседи меняются без смены object и parent
+   */
+  const operationTarget = structural
+    ? null
+    : resolveOperationTarget(object, parentOperations)
+
+  const siblingsCount =
+    operationTarget?.operations.getObject().components.length ?? 0
+
+  const canMoveUp =
+    !!operationTarget &&
+    canMoveComponent(siblingsCount, operationTarget.index, -1)
+
+  const canMoveDown =
+    !!operationTarget &&
+    canMoveComponent(siblingsCount, operationTarget.index, 1)
 
   const [stateEditorOpened, setStateEditorOpened] = useState(false)
 
@@ -374,6 +476,12 @@ export const RedactorComponentWrapper: React.FC<
                 updateTemplate={updateTemplate}
                 removeObjectHandler={removeObjectHandler}
                 closeEditor={closeEditor}
+                structural={structural}
+                canMoveUp={canMoveUp}
+                canMoveDown={canMoveDown}
+                moveUpHandler={moveUpHandler}
+                moveDownHandler={moveDownHandler}
+                duplicateHandler={duplicateHandler}
               />,
               wrapper
             )
@@ -427,5 +535,11 @@ export const RedactorComponentWrapper: React.FC<
     isDirty,
     updateTemplate,
     allowChildComponents,
+    structural,
+    canMoveUp,
+    canMoveDown,
+    moveUpHandler,
+    moveDownHandler,
+    duplicateHandler,
   ])
 }

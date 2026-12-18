@@ -1,6 +1,17 @@
 import React, { useCallback, useContext, useMemo, useState } from 'react'
 import ReactDOM from 'react-dom'
 import { RedactorComponentObject } from '../../..'
+import { InsertPlace } from '../../../hooks/useAddComponent/interfaces'
+import {
+  insertComponent,
+  getSelectionTarget,
+  resolveInsertPlace,
+} from '../../../helpers/componentsTree'
+import {
+  resolveOperationTarget,
+  useParentOperations,
+} from '../../../hooks/useRedactorRenderComponents/ParentContext'
+import { requestSelectObject } from '../../../FrontEditor/Context'
 // import { AddHeadWidgetButton } from './buttons/AddHead'
 import { AddButtonWidgetButton } from './buttons/AddButton'
 import { AddWidgetButtonCourse } from './buttons/AddWidgetButtonCourse'
@@ -29,23 +40,59 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
   object,
   updateObject,
   closeHandler,
+  parent,
+  updateParent,
+  allowChildComponents = true,
 }) => {
   const context = useContext(AddWidgetModalContext)
 
   /**
    * Добавляем дочерний компонент
    */
+  const parentOperations = useParentOperations(parent, updateParent)
+
   const addComponent = useCallback(
     (component: RedactorComponentObject) => {
-      const components = [...object.components]
-
-      components.push(component)
-
-      return updateObject(object, {
-        components,
+      const place = resolveInsertPlace(object, {
+        allowChildComponents,
+        hasParent: !!parentOperations,
       })
+
+      if (place === null) {
+        return
+      }
+
+      /**
+       * Новый элемент сразу выделяем и прокручиваем к нему
+       */
+      requestSelectObject(getSelectionTarget(component))
+
+      if (place === InsertPlace.Child) {
+        return updateObject(object, {
+          components: insertComponent(object.components, -1, place, component),
+        })
+      }
+
+      /**
+       * В заголовок, текст, кнопку, картинку вкладывать блоки нельзя:
+       * новый элемент встаёт сразу после них на том же уровне
+       */
+      const target = resolveOperationTarget(object, parentOperations)
+
+      if (!target) {
+        return
+      }
+
+      return target.operations.setComponents(
+        insertComponent(
+          target.operations.getObject().components,
+          target.index,
+          place,
+          component
+        )
+      )
     },
-    [object, updateObject]
+    [allowChildComponents, object, parentOperations, updateObject]
   )
 
   const buttons = useMemo(() => {

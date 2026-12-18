@@ -1,10 +1,20 @@
-import React, { useCallback, useContext, useMemo, useRef } from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react'
 import { useRedactorRenderComponentsProps } from './interfaces'
 import { RedactorComponentProps } from '../../RedactorComponent/interfaces'
 import { LmsFrontRedactorContext } from '../../Context'
 import { SavedBlock } from './SavedBlock'
 import { findComponentInParent } from '../../helpers/findComponentInParent'
 import { RedactorNodeErrorBoundary } from './RedactorNodeErrorBoundary'
+import {
+  RedactorParentContext,
+  RedactorParentContextValue,
+} from './ParentContext'
 
 /**
  * В цикле выводим дочерние компоненты
@@ -27,6 +37,38 @@ const useRedactorRenderComponents = ({
    * Но в идеале должны ререндериться только текущие объекты, без дочерних.
    */
   updateObjectRef.current = updateObject
+
+  const objectRef = useRef(object)
+
+  objectRef.current = object
+
+  const upperParentContext = useContext(RedactorParentContext)
+  const listenersRef = useRef(new Set<() => void>())
+
+  /**
+   * Значение стабильно, а методы читают актуальный объект: ими пользуются
+   * отложенные действия (отмена удаления), когда пропсы потомка уже устарели.
+   */
+  const parentContextRef = useRef<RedactorParentContextValue>({
+    getObject: () => objectRef.current,
+    setComponents: (components) => {
+      updateObjectRef.current(objectRef.current, { components })
+    },
+    parent: upperParentContext,
+    subscribe: (listener) => {
+      listenersRef.current.add(listener)
+
+      return () => {
+        listenersRef.current.delete(listener)
+      }
+    },
+  })
+
+  parentContextRef.current.parent = upperParentContext
+
+  useEffect(() => {
+    listenersRef.current.forEach((listener) => listener())
+  }, [object])
 
   // TODO: Надо учитывать, что у нас выполняется цикл для вывода отдельных компонентов.
   // При этом изменение любого из этих компонентов должно отправляться в родительский объект.
@@ -106,7 +148,7 @@ const useRedactorRenderComponents = ({
       return null
     }
 
-    return object.components.reduce<React.ReactNode[]>((curr, next, index) => {
+    const nodes = object.components.reduce<React.ReactNode[]>((curr, next, index) => {
       const Component = context?.getRedactorObjectComponent({
         object: next,
       })
@@ -147,6 +189,19 @@ const useRedactorRenderComponents = ({
 
       return curr
     }, [])
+
+    /**
+     * Вне режима редактирования вывод не меняем
+     */
+    if (!inEditMode) {
+      return nodes
+    }
+
+    return (
+      <RedactorParentContext.Provider value={parentContextRef.current}>
+        {nodes}
+      </RedactorParentContext.Provider>
+    )
   }, [
     object,
     context,

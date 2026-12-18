@@ -1,0 +1,112 @@
+type UndoToastOptions = {
+  message: string
+  /**
+   * Подпись и обработчик действия. Без них выводится только сообщение.
+   */
+  actionLabel?: string
+  onAction?: () => void
+  /**
+   * Сколько миллисекунд показывать
+   */
+  duration?: number
+}
+
+type ActiveToast = {
+  element: HTMLElement
+  timer: ReturnType<typeof setTimeout>
+}
+
+let activeToast: ActiveToast | null = null
+
+export const UNDO_TOAST_DURATION = 8000
+
+export function hideUndoToast() {
+  if (!activeToast) {
+    return
+  }
+
+  clearTimeout(activeToast.timer)
+  activeToast.element.remove()
+  activeToast = null
+}
+
+/**
+ * Сообщение внизу экрана с одним действием («Удалено · Вернуть»).
+ * Живёт вне дерева React: компонент, который его вызвал, к этому моменту
+ * обычно уже размонтирован. Одновременно показывается одно сообщение.
+ */
+export function showUndoToast({
+  message,
+  actionLabel,
+  onAction,
+  duration = UNDO_TOAST_DURATION,
+}: UndoToastOptions) {
+  if (typeof document === 'undefined') {
+    return
+  }
+
+  hideUndoToast()
+
+  const element = document.createElement('div')
+
+  element.setAttribute('role', 'status')
+  element.setAttribute('aria-live', 'polite')
+  element.setAttribute('data-redactor--undo-toast', 'true')
+
+  Object.assign(element.style, {
+    position: 'fixed',
+    left: '50%',
+    bottom: '24px',
+    transform: 'translateX(-50%)',
+    zIndex: '2000',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '16px',
+    padding: '10px 16px',
+    borderRadius: '6px',
+    background: '#252424',
+    color: '#ffffff',
+    font: "500 14px/1.4 'Inter', sans-serif",
+    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.24)',
+    maxWidth: 'calc(100vw - 32px)',
+  } as Partial<CSSStyleDeclaration>)
+
+  const text = document.createElement('span')
+  text.textContent = message
+  element.appendChild(text)
+
+  if (actionLabel && onAction) {
+    const button = document.createElement('button')
+
+    button.type = 'button'
+    button.textContent = actionLabel
+
+    Object.assign(button.style, {
+      border: 'none',
+      background: 'none',
+      padding: '0',
+      color: '#93c5fd',
+      font: 'inherit',
+      cursor: 'pointer',
+      textDecoration: 'underline',
+      textUnderlineOffset: '3px',
+    } as Partial<CSSStyleDeclaration>)
+
+    button.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+
+      hideUndoToast()
+      onAction()
+    })
+
+    element.appendChild(button)
+  }
+
+  document.body.appendChild(element)
+
+  activeToast = {
+    element,
+    timer: setTimeout(hideUndoToast, duration),
+  }
+}

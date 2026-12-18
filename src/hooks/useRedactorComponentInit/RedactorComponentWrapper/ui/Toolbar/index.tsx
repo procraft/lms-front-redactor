@@ -28,7 +28,26 @@ type RedactorComponentWrapperToolbarProps = {
   closeEditor: RedactorComponentWrapperProps['closeEditor']
   openHtmlEditor: (event: MouseEvent) => void
   removeObjectHandler: (event: MouseEvent) => void
+
+  /**
+   * Каркас сайта: без удаления, перестановки и дублирования
+   */
+  structural: boolean
+  canMoveUp: boolean
+  canMoveDown: boolean
+  moveUpHandler: (event: MouseEvent) => void
+  moveDownHandler: (event: MouseEvent) => void
+  duplicateHandler: (event: MouseEvent) => void
 }
+
+/**
+ * Подпись кнопки: видна сразу по наведению и фокусу (data-tooltip, см. styles)
+ * и читается скринридером. Нативный title появляется с задержкой, его не ставим.
+ */
+const label = (text: string) => ({
+  'aria-label': text,
+  'data-tooltip': text,
+})
 
 /**
  * Кнопки во враппере
@@ -44,22 +63,21 @@ export const RedactorComponentWrapperToolbar: React.FC<
   updateObject,
   openHtmlEditor,
   parent,
-  // updateParent,
-  // isDirty,
-  // updateTemplate,
+  updateParent,
   removeObjectHandler,
   closeEditor,
+  structural,
+  canMoveUp,
+  canMoveDown,
+  moveUpHandler,
+  moveDownHandler,
+  duplicateHandler,
 }) => {
+  const canChangeOrder = !!parent && !structural
+
   return (
     <RedactorComponentWrapperStyled role="redactor-wrapper">
       <RedactorComponentWrapperButtonsStyled role="redactor-wrapper-buttons">
-        {/* <span>
-    {object.name}{' '}
-    {object.name !== object.component
-      ? ` (${object.component})`
-      : ''}
-  </span>
-  <span>{object.props.tag}</span> */}
         {debug ? (
           <button onClick={addObjectHandler} role="addBlock">
             Add block
@@ -71,12 +89,59 @@ export const RedactorComponentWrapperToolbar: React.FC<
           </button>
         ) : null}
 
-        {/* Вставка виджета */}
-        {allowChildComponents ? (
-          <RedactorComponentWrapperAddComponentButton
-            object={object}
-            updateObject={updateObject}
-          />
+        {/* Вставка элемента: внутрь контейнера или сразу после текущего */}
+        <RedactorComponentWrapperAddComponentButton
+          object={object}
+          updateObject={updateObject}
+          parent={parent}
+          updateParent={updateParent}
+          allowChildComponents={allowChildComponents}
+        />
+
+        {canChangeOrder ? (
+          <>
+            <Button
+              className="vidget"
+              onClick={moveUpHandler}
+              role="moveUp"
+              disabled={!canMoveUp}
+              {...label('Переместить выше')}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M8 3.2L12.6 7.8L11.7 8.7L8.65 5.65V12.8H7.35V5.65L4.3 8.7L3.4 7.8L8 3.2Z"
+                  fill="white"
+                />
+              </svg>
+            </Button>
+            <Button
+              className="vidget"
+              onClick={moveDownHandler}
+              role="moveDown"
+              disabled={!canMoveDown}
+              {...label('Переместить ниже')}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M8 12.8L3.4 8.2L4.3 7.3L7.35 10.35V3.2H8.65V10.35L11.7 7.3L12.6 8.2L8 12.8Z"
+                  fill="white"
+                />
+              </svg>
+            </Button>
+            <Button
+              className="vidget"
+              onClick={duplicateHandler}
+              role="duplicateComponent"
+              {...label('Дублировать')}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M5.5 5.5V3.25C5.5 2.84 5.84 2.5 6.25 2.5H12.75C13.16 2.5 13.5 2.84 13.5 3.25V9.75C13.5 10.16 13.16 10.5 12.75 10.5H10.5V12.75C10.5 13.16 10.16 13.5 9.75 13.5H3.25C2.84 13.5 2.5 13.16 2.5 12.75V6.25C2.5 5.84 2.84 5.5 3.25 5.5H5.5ZM3.75 6.75V12.25H9.25V6.75H3.75ZM6.75 5.5H9.75C10.16 5.5 10.5 5.84 10.5 6.25V9.25H12.25V3.75H6.75V5.5Z"
+                  fill="white"
+                />
+              </svg>
+            </Button>
+          </>
         ) : null}
 
         {canEditHTML ? (
@@ -84,28 +149,17 @@ export const RedactorComponentWrapperToolbar: React.FC<
             className="vidget"
             onClick={openHtmlEditor}
             role="openHtmlEditor"
-            title="Редактировать HTML"
+            {...label('Изменить HTML (для разработчика)')}
           >
             <SvgIconCode />
           </Button>
         ) : null}
-        {parent
-          ? // <RedactorComponentWrapperSaveButton
-            //   object={object}
-            //   updateObject={updateObject}
-            //   parent={parent}
-            //   updateParent={updateParent}
-            //   isDirty={isDirty}
-            //   updateTemplate={updateTemplate}
-            // />
-            null
-          : null}
-        {parent ? (
+        {parent && !structural ? (
           <Button
             className="vidget"
             onClick={removeObjectHandler}
             role="removeComponent"
-            title="Удалить элемент"
+            {...label('Удалить')}
           >
             <svg
               width="16"
@@ -125,7 +179,7 @@ export const RedactorComponentWrapperToolbar: React.FC<
           className="vidget"
           onClick={closeEditor}
           role="close"
-          title="Завершить редактирование"
+          {...label('Снять выделение')}
         >
           <svg
             width="16"

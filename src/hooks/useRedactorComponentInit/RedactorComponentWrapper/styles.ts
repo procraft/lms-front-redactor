@@ -32,6 +32,35 @@ export const RedactorComponentWrapperButtonsStyled = styled.div`
         fill: red;
       }
     }
+
+    &:disabled {
+      background: #a9bef0;
+      cursor: default;
+    }
+  }
+
+  /* Подсказка появляется сразу по наведению и фокусу, без задержки title */
+  [data-tooltip] {
+    position: relative;
+    overflow: visible;
+
+    &:hover::after,
+    &:focus-visible::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 1;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: #252424;
+      color: #ffffff;
+      font: 500 12px/1.3 'Inter', sans-serif;
+      text-transform: none;
+      letter-spacing: normal;
+      white-space: nowrap;
+      pointer-events: none;
+    }
   }
 `
 

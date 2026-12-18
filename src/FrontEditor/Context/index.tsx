@@ -34,6 +34,37 @@ export type RedactorComponentActiveEvent =
   CustomEvent<RedactorComponentActiveEventDetail>
 
 /**
+ * Просьба выделить компонент по его объекту: после перестановки, дублирования
+ * и вставки выделение должно оказаться на том же объекте, а экземпляры
+ * компонентов привязаны к индексу в родителе.
+ */
+export type RedactorComponentSelectObjectEventDetail = {
+  object: RedactorComponentProps['object']
+}
+export type RedactorComponentSelectObjectEvent =
+  CustomEvent<RedactorComponentSelectObjectEventDetail>
+
+export const REDACTOR_SELECT_OBJECT_EVENT = 'redactorComponentSelectObject'
+
+/**
+ * Выделить компонент, когда React выведет обновлённое дерево
+ */
+export function requestSelectObject(object: RedactorComponentProps['object']) {
+  if (typeof document === 'undefined') {
+    return
+  }
+
+  setTimeout(() => {
+    document.dispatchEvent(
+      new CustomEvent<RedactorComponentSelectObjectEventDetail>(
+        REDACTOR_SELECT_OBJECT_EVENT,
+        { detail: { object } }
+      )
+    )
+  }, 50)
+}
+
+/**
  * Сохранить все элементы.
  * Сейчас выполняется только в @procraft/lms-redactor
  */

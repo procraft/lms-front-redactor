@@ -1,4 +1,6 @@
 import { useCallback } from 'react'
+import { findComponentInParent } from '../../helpers/findComponentInParent'
+import { insertComponent } from '../../helpers/componentsTree'
 import { InsertPlace, useAddComponentProps } from './interfaces'
 
 /**
@@ -19,51 +21,38 @@ export const useAddComponent = () => {
       }
 
       if (place === InsertPlace.Child) {
-        const components = [...object.components]
-
-        components.push(componentData.template)
-
         /**
-         * Добавляем новый компонент в родительский
+         * Добавляем новый компонент в текущий
          */
         updateObject(object, {
-          components,
+          components: insertComponent(
+            object.components,
+            -1,
+            place,
+            componentData.template
+          ),
         })
-      } else {
+      } else if (parent && updateParent) {
         /**
-         * Иначе в До или После
+         * Иначе До или После текущего, в родительский компонент
          */
-        if (parent && updateParent) {
-          const components = [...parent.components]
+        const currentComponentIndex = findComponentInParent(
+          [...parent.components],
+          object
+        )
 
-          const currentComponentIndex = components.indexOf(object)
-
-          // TODO add snackbar
-          if (currentComponentIndex === -1) {
-            throw new Error('Can not find current object')
-          }
-
-          if (place === InsertPlace.Before) {
-            components.splice(
-              currentComponentIndex > 0 ? currentComponentIndex - 1 : 0,
-              0,
-              componentData.template
-            )
-          } else if (place === InsertPlace.After) {
-            components.splice(
-              currentComponentIndex + 1,
-              0,
-              componentData.template
-            )
-          }
-
-          /**
-           * Добавляем новый компонент в родительский
-           */
-          updateParent(parent, {
-            components,
-          })
+        if (currentComponentIndex === undefined) {
+          throw new Error('Can not find current object')
         }
+
+        updateParent(parent, {
+          components: insertComponent(
+            parent.components,
+            currentComponentIndex,
+            place,
+            componentData.template
+          ),
+        })
       }
     },
     []
