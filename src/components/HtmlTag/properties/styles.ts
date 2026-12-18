@@ -1,0 +1,152 @@
+import React from 'react'
+import styled from 'styled-components'
+
+/**
+ * Форма в панели: поля в одну колонку на всю ширину, подписи над полями,
+ * длинные значения не распирают форму
+ */
+export const PropertiesPanelStyled = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .image-block img {
+    display: block;
+    max-width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .pick-site-file {
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .pick-site-file,
+  .btn-pick-file {
+    max-width: 100%;
+  }
+
+  .image-inputs,
+  .video-inputs,
+  .btn-width {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .img-input,
+  .video-input,
+  .btn-input,
+  .btn-width {
+    width: 100%;
+
+    & label {
+      position: static;
+      transform: none;
+      display: block;
+      margin-bottom: 6px;
+      color: #1e293b;
+      font-size: 12px;
+    }
+
+    & input {
+      width: 100%;
+      max-width: 100%;
+      text-overflow: ellipsis;
+      color: #1e293b;
+      border-width: 1px;
+      padding: 8px;
+
+      &::placeholder {
+        color: #94a3b8;
+      }
+    }
+  }
+
+  .btn-page-select {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #1e293b;
+    font-size: 12px;
+
+    & select {
+      width: 100%;
+      max-width: 100%;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #fff;
+      color: #1e293b;
+      font: inherit;
+      font-size: 14px;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .btn-colors {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+
+    & .color-input {
+      width: calc(50% - 4px);
+
+      & label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+      }
+
+      & .color-block {
+        height: 32px;
+        width: 100%;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+    }
+
+    /* В панели палитра раскрывается в потоке, а не поверх соседей */
+    & .color-picker-popover {
+      position: static !important;
+      width: 100%;
+    }
+  }
+`
+
+type PropertiesLayoutProps = {
+  layout: 'panel' | 'modal'
+  className: string
+}
+
+/**
+ * В окне v1 разметка та же, что была внутри окна: стили задаёт окно
+ */
+export const PropertiesLayout: React.FC<PropertiesLayoutProps> = ({
+  layout,
+  className,
+  children,
+}) =>
+  layout === 'modal'
+    ? React.createElement(React.Fragment, null, children)
+    : React.createElement(PropertiesPanelStyled, { className }, children)

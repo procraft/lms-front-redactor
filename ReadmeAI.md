@@ -31,6 +31,21 @@
   `REDACTOR_SELECT_OBJECT_EVENT`, fired after 50 ms so React renders the new tree first) and
   `requestClearSelection()` (same as a click on the site background).
 
+## Property forms (Ш8a)
+
+- `src/components/HtmlTag/properties/{Img,Button,Video}Properties.tsx` hold the form fields only
+  (no window, title or close button); props are `HtmlTagPropertiesProps`
+  (`object`, `updateObject`, `pickFile?`, `onSourcePicked?`, `layout?`). Site pages and the
+  default `pickFile` still come from `LmsFrontRedactorContext`.
+- `layout="panel"` (default) is a single full-width column that fits the 316 px side panel and the
+  390 px phone sheet; `layout="modal"` renders a bare fragment so the v1 window styles
+  (`ImgWrapperModalStyled` etc.) apply to the same markup as before.
+- v1 wrappers render the forms inside their `Modal2`. With `shell === 'v2'` they never open the
+  window: neither on click nor on `REDACTOR_OPEN_SETTINGS_EVENT`. The toolbar still calls
+  `requestOpenSettings(element)`; the app listens via `subscribeOpenSettings` from
+  `dist/selection/actions` and opens its panel for the current selection.
+- The app gets the forms from `editorChrome.properties` (same lazy chunk as the rest of the chrome).
+
 ## MUI
 
 - The package uses MUI v5 (`@mui/material`, `@mui/icons-material`) as peer dependencies; the old

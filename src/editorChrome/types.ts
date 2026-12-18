@@ -9,6 +9,7 @@ import type { RelStylesheetProps } from '../components/HtmlTag/RelStylesheet/int
 import type { HtmlTagContentEditableProps } from '../components/HtmlTag/ContentEditable/interfaces'
 import type { EditableContentProxyProps } from '../components/ContentEditor/ContentProxy/interfaces'
 import type { AddWidgetModalProps } from '../ui/AddWidgetButton/AddWidgetModal/interfaces'
+import type { HtmlTagPropertiesProps } from '../components/HtmlTag/properties/interfaces'
 
 /**
  * Редакторские компоненты, которые компоненты рендера выводят только в режиме
@@ -48,6 +49,16 @@ export type EditorChrome = {
    * Каталог «Добавить элемент» пустой секции
    */
   SectionAddWidget: React.FC<AddWidgetModalProps>
+
+  /**
+   * Формы свойств без окна: для правой панели оболочки v2
+   * (окна v1 выводят те же формы)
+   */
+  properties: {
+    Img: React.FC<HtmlTagPropertiesProps>
+    Button: React.FC<HtmlTagPropertiesProps>
+    Video: React.FC<HtmlTagPropertiesProps>
+  }
 }
 
 /**

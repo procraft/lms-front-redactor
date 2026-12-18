@@ -16,6 +16,10 @@ type PickSiteFileButtonProps = {
    * пока владелец выбирает файл
    */
   onOpenChange?: (open: boolean) => void
+  /**
+   * Медиатека; без неё берётся из контекста редактора
+   */
+  pickFile?: RedactorPickFile
 }
 
 const PickSiteFileButtonStyled = styled.button`
@@ -62,8 +66,10 @@ export const PickSiteFileButton: React.FC<PickSiteFileButtonProps> = ({
   title = 'Из файлов сайта',
   className,
   onOpenChange,
+  pickFile: pickFileProp,
 }) => {
-  const pickFile = useContext(LmsFrontRedactorContext)?.pickFile
+  const contextPickFile = useContext(LmsFrontRedactorContext)?.pickFile
+  const pickFile = pickFileProp ?? contextPickFile
   const [waiting, waitingSetter] = useState(false)
 
   const onClick = useCallback(

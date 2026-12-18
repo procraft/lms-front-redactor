@@ -1,22 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { TextField } from '@procraft/ui/dist/form/TextField'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { VideoWrapperProps } from './interfaces'
-import { useUploader } from '../../../hooks/useUploader'
 import { VideoWrapperModalStyled } from './styles'
-import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
 import { useOpenSettingsRequest } from '../../../hooks/useOpenSettingsRequest'
+import { LmsFrontRedactorContext } from '../../../Context'
+import { VideoProperties } from '../properties/VideoProperties'
 
 export const VideoWrapper: React.FC<VideoWrapperProps> = (props) => {
-  const {
-    // src,
-    children,
-    object,
-    // forwardedRef,
-    updateObject,
-    active,
-    closeHandler,
-    element,
-  } = props
+  const { children, object, updateObject, active, closeHandler, element } =
+    props
+
+  /**
+   * В оболочке v2 свойства открывает правая панель приложения, своё окно не нужно
+   */
+  const isV2 = useContext(LmsFrontRedactorContext)?.shell === 'v2'
 
   const [opened, openedSetter] = useState(false)
 
@@ -27,7 +23,7 @@ export const VideoWrapper: React.FC<VideoWrapperProps> = (props) => {
   /**
    * Кнопка «Настройки» в тулбаре компонента
    */
-  useOpenSettingsRequest(element, openModal)
+  useOpenSettingsRequest(isV2 ? null : element, openModal)
 
   const closeModal = useCallback(() => {
     openedSetter(false)
@@ -47,7 +43,7 @@ export const VideoWrapper: React.FC<VideoWrapperProps> = (props) => {
   }, [element, object.props])
 
   useEffect(() => {
-    if (!element || !active) {
+    if (!element || !active || isV2) {
       return
     }
 
@@ -63,109 +59,27 @@ export const VideoWrapper: React.FC<VideoWrapperProps> = (props) => {
     return () => {
       element.removeEventListener('click', onClick)
     }
-  }, [element, active])
-
-  const onUpload = useCallback(
-    (url: string) => {
-      updateObject(object, {
-        components: [
-          {
-            name: 'HtmlTag',
-            component: 'HtmlTag',
-            props: {
-              tag: 'source',
-              src: url,
-            },
-            components: [],
-          },
-        ],
-        // props: {
-        //   ...object.props,
-        //   src: url,
-        // },
-      })
-      closeModal()
-    },
-    [object, updateObject, closeModal]
-  )
-
-  const { uploader } = useUploader({
-    onUpload,
-    title: 'Выбрать видео с компьютера',
-    inputProps: {
-      accept: 'video/*',
-    },
-  })
-
-  const { onChangeStyles } = useOnChangeStyles({
-    object,
-    updateObject,
-  })
-
-  const uploaderModal = useMemo(() => {
-    if (!opened) {
-      return null
-    }
-
-    return (
-      <VideoWrapperModalStyled
-        title="Видео"
-        modal={true}
-        preventClickEvent={true}
-        closeHandler={closeModal}
-        moveable
-      >
-        {/* {image} */}
-        {active ? uploader : null}
-
-        <div className="controls">
-          <div className="video-inputs">
-            <TextField
-              className="video-input"
-              value={object.props.style?.width || ''}
-              title="Ширина"
-              name="width"
-              onChange={onChangeStyles}
-              placeholder="(50px, 10%)"
-            />
-
-            <TextField
-              className="video-input"
-              value={object.props.style?.maxWidth || ''}
-              title="Макс. ширина"
-              name="maxWidth"
-              onChange={onChangeStyles}
-              placeholder="(50px, 10%)"
-            />
-          </div>
-          <div className="video-inputs">
-            <TextField
-              className="video-input"
-              value={object.props.style?.height || ''}
-              title="Высота"
-              name="height"
-              onChange={onChangeStyles}
-              placeholder="(50px, 10%)"
-            />
-
-            <TextField
-              className="video-input"
-              value={object.props.style?.maxHeight || ''}
-              title="Макс. высота"
-              name="maxHeight"
-              onChange={onChangeStyles}
-              placeholder="(50px, 10%)"
-            />
-          </div>
-        </div>
-      </VideoWrapperModalStyled>
-    )
-  }, [opened, closeModal, active, uploader, object, onChangeStyles])
+  }, [element, active, isV2])
 
   return (
     <>
       {children}
-      {uploaderModal}
+      {opened && !isV2 ? (
+        <VideoWrapperModalStyled
+          title="Видео"
+          modal={true}
+          preventClickEvent={true}
+          closeHandler={closeModal}
+          moveable
+        >
+          <VideoProperties
+            object={object}
+            updateObject={updateObject}
+            onSourcePicked={closeModal}
+            layout="modal"
+          />
+        </VideoWrapperModalStyled>
+      ) : null}
     </>
   )
 }

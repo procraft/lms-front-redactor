@@ -8,6 +8,9 @@ import { RelStylesheet } from '../components/HtmlTag/RelStylesheet'
 import { HtmlTagContentEditable } from '../components/HtmlTag/ContentEditable'
 import EditableContentProxy from '../components/ContentEditor/ContentProxy'
 import { AddWidgetModal } from '../ui/AddWidgetButton/AddWidgetModal'
+import { ImgProperties } from '../components/HtmlTag/properties/ImgProperties'
+import { ButtonProperties } from '../components/HtmlTag/properties/ButtonProperties'
+import { VideoProperties } from '../components/HtmlTag/properties/VideoProperties'
 import { EditorChrome } from './types'
 
 export type { EditorChrome, EditorShell } from './types'
@@ -30,4 +33,9 @@ export const editorChrome: EditorChrome = {
   HtmlTagContentEditable,
   ContentEditableProxy: EditableContentProxy,
   SectionAddWidget: AddWidgetModal,
+  properties: {
+    Img: ImgProperties,
+    Button: ButtonProperties,
+    Video: VideoProperties,
+  },
 }

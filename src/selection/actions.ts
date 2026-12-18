@@ -1,4 +1,8 @@
-import { RedactorComponentActiveEventDetail } from '../FrontEditor/Context'
+import {
+  RedactorComponentActiveEventDetail,
+  RedactorComponentOpenSettingsEventDetail,
+  REDACTOR_OPEN_SETTINGS_EVENT,
+} from '../FrontEditor/Context'
 
 /**
  * Выделить компонент по объекту (крошки, «на уровень выше»). Срабатывает,
@@ -20,4 +24,30 @@ export function requestClearSelection() {
       { detail: { element: document.body } }
     )
   )
+}
+
+/**
+ * Кнопка «Настройки» в тулбаре компонента (requestOpenSettings). В оболочке v2
+ * окна картинки, кнопки и видео не открываются: приложение подписывается здесь
+ * и открывает правую панель для выделенного элемента.
+ */
+export function subscribeOpenSettings(
+  listener: (element: HTMLElement) => void
+): () => void {
+  if (typeof document === 'undefined') {
+    return () => undefined
+  }
+
+  const onRequest = (event: Event) => {
+    listener(
+      (event as CustomEvent<RedactorComponentOpenSettingsEventDetail>).detail
+        .element
+    )
+  }
+
+  document.addEventListener(REDACTOR_OPEN_SETTINGS_EVENT, onRequest)
+
+  return () => {
+    document.removeEventListener(REDACTOR_OPEN_SETTINGS_EVENT, onRequest)
+  }
 }
