@@ -16,6 +16,19 @@ import { RedactorComponentProps } from '../../../RedactorComponent/interfaces'
 import { SavedBlockProps } from './interfaces'
 
 /**
+ * Событие результата сохранения шаблона. Имя совпадает с TEMPLATE_SAVE_RESULT_EVENT лендинга
+ * (src/components/Landing/RootTemplate/RedactorHelpers/editorMessages.ts): кнопка «Сохранить»
+ * ждёт результат от каждого сохраняемого шаблона.
+ */
+export const TEMPLATE_SAVE_RESULT_EVENT = 'redactorTemplateSaveResultEvent'
+
+function dispatchTemplateSaveResult(detail: { error?: unknown }) {
+  document.dispatchEvent(
+    new CustomEvent(TEMPLATE_SAVE_RESULT_EVENT, { detail })
+  )
+}
+
+/**
  * Предел вложенности сохранённых блоков, как LINKED_TEMPLATES_MAX_DEPTH в лендинге
  */
 export const SAVED_BLOCK_MAX_DEPTH = 5
@@ -144,7 +157,7 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
 
     const { component, components, name, props, description, uri } = dirty
 
-    return updateTemplateMutation({
+    const request = updateTemplateMutation({
       variables: {
         input: {
           id: object.id,
@@ -159,13 +172,31 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
         },
       },
     }).then(async (r) => {
-      if (r.data?.updateLandingTemplate) {
-        await client.resetStore().catch(console.error)
-        onSave()
+      if (r.errors?.length) {
+        throw r.errors[0]
       }
+
+      if (!r.data?.updateLandingTemplate) {
+        throw new Error('updateLandingTemplate returned no data')
+      }
+
+      await client.resetStore().catch(console.error)
+      onSave()
+      dispatchTemplateSaveResult({})
 
       return r
     })
+
+    /**
+     * Результат — для кнопки «Сохранить и опубликовать»: без него она ждёт вечно
+     */
+    request.catch((error) => {
+      // eslint-disable-next-line no-console
+      console.error('Saved block save failed', error)
+      dispatchTemplateSaveResult({ error })
+    })
+
+    return request
   }, [client, dirty, object.id, onSave, updateTemplateMutation])
 
   /**
@@ -174,7 +205,9 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
    * При клике по ней надо сохранить шаблон, если он изменный, так как кнопку самостоятельную не видно.
    */
   useEffect(() => {
-    const onCallSave = updateTemplate
+    const onCallSave = () => {
+      updateTemplate()?.catch(() => undefined)
+    }
 
     document.addEventListener('redactorComponentSaveAllEvent', onCallSave)
 

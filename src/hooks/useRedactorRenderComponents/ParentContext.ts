@@ -27,6 +27,12 @@ export type RedactorParentContextValue = {
    * Сообщает об изменении объекта родителя
    */
   subscribe: (listener: () => void) => () => void
+
+  /**
+   * Родитель ещё выведен. После размонтирования (смена страницы) его операции
+   * ничего не меняют: отмена удаления не должна писать в чужое дерево.
+   */
+  isMounted: () => boolean
 }
 
 export const RedactorParentContext =
@@ -61,6 +67,7 @@ export function useParentOperations(
       setComponents: (components) => updateParent(parent, { components }),
       parent: null,
       subscribe: noopSubscribe,
+      isMounted: () => true,
     }
   }, [context, parent, updateParent])
 

@@ -32,7 +32,7 @@ export const RedactorComponentWrapperSaveButton: React.FC<
       const { component, components, name, props } = object
 
       if (object.id) {
-        updateTemplate && updateTemplate()
+        updateTemplate?.()?.catch(() => undefined)
       } else {
         createTemplate({
           variables: {

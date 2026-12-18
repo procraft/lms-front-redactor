@@ -15,6 +15,7 @@ import {
   RedactorParentContext,
   RedactorParentContextValue,
 } from './ParentContext'
+import { hideUndoToastOf } from '../../ui/UndoToast'
 
 /**
  * В цикле выводим дочерние компоненты
@@ -44,6 +45,7 @@ const useRedactorRenderComponents = ({
 
   const upperParentContext = useContext(RedactorParentContext)
   const listenersRef = useRef(new Set<() => void>())
+  const mountedRef = useRef(false)
 
   /**
    * Значение стабильно, а методы читают актуальный объект: ими пользуются
@@ -62,9 +64,24 @@ const useRedactorRenderComponents = ({
         listenersRef.current.delete(listener)
       }
     },
+    isMounted: () => mountedRef.current,
   })
 
   parentContextRef.current.parent = upperParentContext
+
+  /**
+   * Сообщение «Удалено · Вернуть» о дочернем элементе не переживает родителя
+   */
+  useEffect(() => {
+    const parentContext = parentContextRef.current
+
+    mountedRef.current = true
+
+    return () => {
+      mountedRef.current = false
+      hideUndoToastOf(parentContext)
+    }
+  }, [])
 
   useEffect(() => {
     listenersRef.current.forEach((listener) => listener())

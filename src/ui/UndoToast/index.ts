@@ -9,12 +9,25 @@ type UndoToastOptions = {
    * Сколько миллисекунд показывать
    */
   duration?: number
+  /**
+   * Кому принадлежит сообщение: hideUndoToastOf(owner) скрывает его,
+   * когда владелец размонтирован
+   */
+  owner?: object
 }
 
 type ActiveToast = {
   element: HTMLElement
   timer: ReturnType<typeof setTimeout>
+  pageWatcher: ReturnType<typeof setInterval>
+  owner?: object
 }
+
+/**
+ * Страница без якоря: смена страницы в SPA (history.pushState) событий не даёт,
+ * поэтому пока сообщение видно, адрес проверяется по таймеру
+ */
+const currentPage = () => window.location.pathname + window.location.search
 
 let activeToast: ActiveToast | null = null
 
@@ -26,12 +39,23 @@ export function hideUndoToast() {
   }
 
   clearTimeout(activeToast.timer)
+  clearInterval(activeToast.pageWatcher)
   activeToast.element.remove()
   activeToast = null
 }
 
 /**
+ * Скрыть сообщение, если оно показано для owner
+ */
+export function hideUndoToastOf(owner: object) {
+  if (activeToast?.owner === owner) {
+    hideUndoToast()
+  }
+}
+
+/**
  * Сообщение внизу экрана с одним действием («Удалено · Вернуть»).
+ * Скрывается при смене страницы и при размонтировании владельца (owner).
  * Живёт вне дерева React: компонент, который его вызвал, к этому моменту
  * обычно уже размонтирован. Одновременно показывается одно сообщение.
  */
@@ -40,12 +64,15 @@ export function showUndoToast({
   actionLabel,
   onAction,
   duration = UNDO_TOAST_DURATION,
+  owner,
 }: UndoToastOptions) {
   if (typeof document === 'undefined') {
     return
   }
 
   hideUndoToast()
+
+  const page = currentPage()
 
   const element = document.createElement('div')
 
@@ -97,7 +124,13 @@ export function showUndoToast({
       event.stopPropagation()
 
       hideUndoToast()
-      onAction()
+
+      /**
+       * Отмена относится к странице, на которой удалили
+       */
+      if (currentPage() === page) {
+        onAction()
+      }
     })
 
     element.appendChild(button)
@@ -108,5 +141,11 @@ export function showUndoToast({
   activeToast = {
     element,
     timer: setTimeout(hideUndoToast, duration),
+    pageWatcher: setInterval(() => {
+      if (currentPage() !== page) {
+        hideUndoToast()
+      }
+    }, 300),
+    owner,
   }
 }

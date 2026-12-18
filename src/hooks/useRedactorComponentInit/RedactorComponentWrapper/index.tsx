@@ -323,7 +323,12 @@ export const RedactorComponentWrapper: React.FC<
       showUndoToast({
         message: 'Удалено',
         actionLabel: 'Вернуть',
+        owner: operations,
         onAction: () => {
+          if (!operations.isMounted()) {
+            return
+          }
+
           /**
            * operations читает актуальный объект родителя: к моменту отмены
            * дерево могло измениться
@@ -388,7 +393,7 @@ export const RedactorComponentWrapper: React.FC<
 
       const target = resolveOperationTarget(object, parentOperations)
 
-      if (!target) {
+      if (!target || target.object.id) {
         return
       }
 
@@ -427,6 +432,12 @@ export const RedactorComponentWrapper: React.FC<
   const canMoveDown =
     !!operationTarget &&
     canMoveComponent(siblingsCount, operationTarget.index, 1)
+
+  /**
+   * Копия общего блока получила бы тот же id: findComponentInParent ищет его
+   * по id, и удаление или перестановка копии затронули бы первый экземпляр
+   */
+  const canDuplicate = !!operationTarget && !operationTarget.object.id
 
   const [stateEditorOpened, setStateEditorOpened] = useState(false)
 
@@ -502,12 +513,15 @@ export const RedactorComponentWrapper: React.FC<
                 removeObjectHandler={removeObjectHandler}
                 closeEditor={closeEditor}
                 structural={structural}
-                openSettingsHandler={hasSettings ? openSettingsHandler : undefined}
+                openSettingsHandler={
+                  hasSettings ? openSettingsHandler : undefined
+                }
                 canMoveUp={canMoveUp}
                 canMoveDown={canMoveDown}
                 moveUpHandler={moveUpHandler}
                 moveDownHandler={moveDownHandler}
                 duplicateHandler={duplicateHandler}
+                canDuplicate={canDuplicate}
               />,
               wrapper
             )
@@ -569,5 +583,6 @@ export const RedactorComponentWrapper: React.FC<
     moveUpHandler,
     moveDownHandler,
     duplicateHandler,
+    canDuplicate,
   ])
 }

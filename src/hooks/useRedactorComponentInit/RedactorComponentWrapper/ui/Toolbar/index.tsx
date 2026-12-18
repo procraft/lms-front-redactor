@@ -42,6 +42,11 @@ type RedactorComponentWrapperToolbarProps = {
   moveUpHandler: (event: MouseEvent) => void
   moveDownHandler: (event: MouseEvent) => void
   duplicateHandler: (event: MouseEvent) => void
+  /**
+   * Общий (сохранённый) блок не дублируется: копии с тем же id не различить
+   * при удалении и перестановке
+   */
+  canDuplicate: boolean
 }
 
 /**
@@ -77,6 +82,7 @@ export const RedactorComponentWrapperToolbar: React.FC<
   moveUpHandler,
   moveDownHandler,
   duplicateHandler,
+  canDuplicate,
 }) => {
   const canChangeOrder = !!parent && !structural
 
@@ -153,7 +159,10 @@ export const RedactorComponentWrapperToolbar: React.FC<
               className="vidget"
               onClick={duplicateHandler}
               role="duplicateComponent"
-              {...label('Дублировать')}
+              disabled={!canDuplicate}
+              {...label(
+                canDuplicate ? 'Дублировать' : 'Общий блок нельзя дублировать'
+              )}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path
