@@ -2,12 +2,23 @@ import styled from 'styled-components'
 
 export const SectionStyled = styled.div`
   /**
-   * Раскладка колонок хранится в style секции. На телефоне три и четыре
-   * колонки не помещаются: ставим их друг под другом. Две колонки остаются.
+   * Раскладка колонок хранится в style секции (каталог «Добавить секцию» пишет
+   * gridTemplateColumns: 'repeat(3, 4fr)' или 'repeat(4, 3fr)'). На телефоне три и
+   * четыре равные колонки не помещаются: ставим их друг под другом. Две колонки остаются.
+   *
+   * Селектор проверяет именно grid-template-columns и запятую после числа колонок:
+   * repeat(3 в grid-template-rows или repeat(30, … не совпадают. SSR React пишет
+   * свойство без пробела после двоеточия, браузер при изменении style — с пробелом.
+   *
+   * Ручная раскладка детей (grid-row/grid-column «на две колонки») сбрасывается только
+   * внутри такой секции: в одной колонке номер второй-третьей колонки создал бы лишние
+   * неявные колонки, и блоки снова встали бы рядом.
    */
   @media (max-width: 600px) {
-    &[style*='repeat(3'],
-    &[style*='repeat(4'] {
+    &[style*='grid-template-columns:repeat(3,'],
+    &[style*='grid-template-columns: repeat(3,'],
+    &[style*='grid-template-columns:repeat(4,'],
+    &[style*='grid-template-columns: repeat(4,'] {
       grid-template-columns: 1fr !important;
       grid-template-rows: auto !important;
 
