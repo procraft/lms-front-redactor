@@ -68,7 +68,7 @@ export const Section: RedactorComponent = ({
    * выделения (useRedactorComponentInit) останавливает всплытие, и до onClick
    * React событие не доходит.
    */
-  const isEmpty = inEditMode && !object.components.length
+  const isEmpty = inEditMode && !object.components?.length
 
   const [catalogOpened, catalogOpenedSetter] = useState(false)
 

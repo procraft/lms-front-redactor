@@ -105,7 +105,7 @@ const useRedactorRenderComponents = ({
          * Находим объект в массиве компонентов
          */
 
-        const components = [...object.components]
+        const components = [...(object.components ?? [])]
 
         // const componentIndex = components.indexOf(current)
 
@@ -161,11 +161,17 @@ const useRedactorRenderComponents = ({
      * которым children не позволителен никак. Например img, br, hr и т.п.
      * Если им передать children={[]}, то реакт разваливается.
      */
-    if (!object.components.length) {
+    /**
+     * Узел без components (сохранён так данными) выводится как пустой,
+     * а не роняет SSR всей страницы
+     */
+    const children = object.components ?? []
+
+    if (!children.length) {
       return null
     }
 
-    const nodes = object.components.reduce<React.ReactNode[]>((curr, next, index) => {
+    const nodes = children.reduce<React.ReactNode[]>((curr, next, index) => {
       /**
        * Скрытый узел (props.hidden) посетитель не получает совсем: атрибут
        * hidden перебивается display из style (секция-сетка). В правке узел
@@ -221,7 +227,7 @@ const useRedactorRenderComponents = ({
      * пустой массив (см. выше)
      */
     if (!inEditMode) {
-      return nodes.length || object.components.every((n) => !n.props?.hidden)
+      return nodes.length || children.every((n) => !n.props?.hidden)
         ? nodes
         : null
     }

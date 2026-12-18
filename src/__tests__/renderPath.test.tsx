@@ -3,6 +3,7 @@
  */
 import React from 'react'
 import { render } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 
 /**
  * Компоненты рендера не тянут редакторский хром: он приходит через
@@ -212,6 +213,54 @@ describe('render path', () => {
           (n) => n.getAttribute('data-redactor--index')
         )
       ).toEqual(['0', '1'])
+    })
+  })
+  it('renders a node saved without components on the server', () => {
+    jest.isolateModules(() => {
+      /* eslint-disable @typescript-eslint/no-var-requires */
+      const { default: LmsFrontRedactor } = require('..')
+      const {
+        default: getRedactorObjectComponent,
+      } = require('../hooks/RedactorObjectRender')
+      /* eslint-enable @typescript-eslint/no-var-requires */
+
+      const object = {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [
+          { name: 'Section', component: 'Section', props: {} },
+          { name: 'HtmlTag', component: 'HtmlTag', props: { tag: 'p' } },
+          {
+            name: 'HtmlTag',
+            component: 'HtmlTag',
+            props: { tag: 'span' },
+            components: [
+              {
+                name: 'HtmlTag',
+                component: 'HtmlTag',
+                props: { text: 'Рядом' },
+                components: [],
+              },
+            ],
+          },
+        ],
+      }
+
+      const html = renderToString(
+        <LmsFrontRedactor
+          object={object}
+          inEditMode={false}
+          updateObject={jest.fn()}
+          getRedactorObjectComponent={getRedactorObjectComponent}
+          objectTemplates={[]}
+          linksList={undefined}
+          showHiddenTags={false}
+        />
+      )
+
+      expect(html).toContain('<p')
+      expect(html).toContain('Рядом')
     })
   })
 })

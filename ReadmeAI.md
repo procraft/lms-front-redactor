@@ -1,6 +1,25 @@
 # lms-front-redactor — technical context for agents
 
-## Editor chrome injection (site editor redesign, R1)
+Owns rendering of CMS template trees (`HtmlTag`, `Section`, saved blocks) for visitors and the
+editor chrome that edits them: wrapper, toolbar, selection store, property forms, catalog. The
+landing owns the editor shells, saving and the media library
+(`src/components/Redactor2/ReadmeAI.md` of `lms-landing`). Read before changing a render component,
+the chrome boundary, selection or tree operations.
+
+## Pitfalls
+
+- A render component must not import editor chrome statically: visitors would download it
+  (see «Editor chrome injection»).
+- Render code must tolerate a node without `components`: such a node is in saved data and a throw
+  during `renderToString` is a 500 for the whole page (see «Render stability»).
+- Never splice `components` by hand or select by index: use the tree helpers and
+  `requestSelectObject` (see «Tree operations»).
+- A new editor window without `data-redactor--modal` ends text editing on every click inside it
+  (see «Selection, moving and empty sections»).
+- With `shell === 'v2'` settings windows must not open; the app panel shows the form
+  (see «Property forms»).
+
+## Editor chrome injection
 
 - `src/editorChrome/index.ts` (`dist/editorChrome`) exports `editorChrome: EditorChrome`: every
   editor-only component that render components show in edit mode (component wrapper, HtmlTag
@@ -9,7 +28,7 @@
 - The app loads it with one `import('@procraft/lms-front-redactor/dist/editorChrome')` in edit
   mode and passes it to `LmsFrontRedactor` as `editorChrome`; it reaches components through
   `LmsFrontRedactorContext`.
-- Since R2 (Ш4) there is no static fallback: without `editorChrome` in the context, render
+- There is no static fallback: without `editorChrome` in the context, render
   components output content only (no wrapper, toolbar, settings windows, inline editing, Head code
   window). A render component must not import editor chrome statically;
   `src/__tests__/renderPath.test.tsx` loads `index`, `HtmlTag`, `Section`, `ContentEditor` and
@@ -21,7 +40,92 @@
 - `@prisma-cms/front-editor` (pulls material-ui 1-beta) is referenced from the render path only by
   `import type`; the runtime `CSSTransform` import sits in the chrome path
   (`nodeToEditorComponentObject`) and has no dependencies.
-- `shell?: 'v1' | 'v2'` (default `'v1'`) is only carried in the context for the app's shell.
+- `shell?: 'v1' | 'v2'` (default `'v1'`) selects editor behaviour inside the package: v2 opens no
+  settings windows, positions `Modal2` inside the app canvas, uses the v2 toolbar, click and Esc
+  rules and the hidden-node style. v1 keeps the floating windows for the old shell; both paths stay
+  until the landing drops v1.
+
+## Render stability
+
+- Every child node rendered by `useRedactorRenderComponents` is wrapped in
+  `RedactorNodeErrorBoundary`: a broken node disappears in view mode and shows its error text in
+  edit mode. React 17 `renderToString` ignores error boundaries, so a server-side throw still
+  makes a 500; known server-side crash causes are guarded in the component itself (`HtmlTag`
+  renders only the children for an invalid tag name and converts a string `style` into an object,
+  see `src/components/HtmlTag/helpers.ts`).
+- `SavedBlock` carries the ids of its saved-block ancestors in context. A block that is already an
+  ancestor, or deeper than `SAVED_BLOCK_MAX_DEPTH` (5, same as the landing's `LINKED_TEMPLATES_MAX_DEPTH`), renders
+  nothing (edit mode: «Блок вложен сам в себя»), and its query is not run.
+- `RawHtmlIsland` marks its server markup with `data-raw-html-ssr`; React 17 hydration does not
+  remove attributes, so scripts the browser already ran while parsing SSR HTML are not run again.
+  Scripts run only for mounts created in the browser or after the HTML changed.
+- A node without `components` is in saved data. `useRedactorRenderComponents`, `Section` and
+  `HtmlTag` read it as an empty list; `src/__tests__/renderPath.test.tsx` renders such nodes with
+  `renderToString`. Editor-only tree helpers still expect the array.
+
+## Tree operations
+
+Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
+`componentLabel.ts`, `linkTarget.ts` next to it); UI code calls them and does not splice
+`components` by hand.
+
+- **Parent access goes through `RedactorParentContext`** (`useParentOperations`), not the
+  `parent`/`updateParent` props captured at render: a deferred action (undo of a delete, insert from
+  a modal) must see the current parent. The provider exists only in edit mode.
+- **A text block is two nodes**: `HtmlTag div role=text-block-widget` with one child. Delete, move,
+  duplicate and "insert after" are lifted to the wrapper by `resolveOperationTarget`; selection goes
+  back down through `getSelectionTarget`.
+- **Where a new element goes** is decided by `resolveInsertPlace`: inside only for a real container,
+  otherwise after the current node. Never insert a block into `h1`/`p`/`img`/`button`.
+- **Structural nodes** (`isStructuralComponent`: layout root/header/body/footer, router, landing
+  layout) have no delete button. The app decides which catalog buttons it adds
+  (`AddWidgetModalContext`).
+- **Select by object, not by index**: render keys are indexes, so after a move or insert call
+  `requestSelectObject(object)`.
+- **Settings windows** belong to the component. A component with one passes `hasSettings` to
+  `useRedactorComponentInit` and opens it in `useOpenSettingsRequest(element, open)`; the toolbar
+  only dispatches the request. Do not open a `Modal2 modal` on the first click: its backdrop covers
+  the toolbar and closing it clears the selection.
+- **Links do not navigate in edit mode**: the package cancels clicks on `a[href]` inside redactor
+  components (capture phase). Editor chrome links are outside components and keep working.
+- **Link target** is derived from the address (`applyLinkTarget`): same-site, anchor, `tel:`,
+  `mailto:` stay in the tab; other origins get `target="_blank" rel="noopener"`. Saved links keep
+  their stored `target`.
+- **Saved (shared) blocks cannot be duplicated**: a copy keeps the same `id`, and
+  `findComponentInParent` falls back to `id`, so delete/move of the copy would hit the first instance.
+- **Undo toast** hides when the address (path + query) changes — the page component is reused on
+  client navigation, so unmount alone does not catch it — and when the parent operations unmount;
+  «Вернуть» does nothing on another page or once the parent's `isMounted()` is false.
+
+## Selection, moving and empty sections
+
+- **A click selects the innermost block** under the cursor (`useRedactorComponentInit`). Structural
+  containers from `isBackgroundComponent` (`LayoutRoot/Body/Header/Footer`, `LandingLayout`,
+  `LandingRouter`) are selected only by a direct click, `LandingRouter` only with Alt. The parent is
+  chosen with the toolbar button «Выделить родительский блок», not by clicking again.
+- **Move target**: `resolveMoveTarget` walks up to the nearest ancestor that has a sibling and
+  returns it with a label for the tooltip; no target means a visibly disabled arrow. The arrow is a
+  `disabled` button, so its tooltip is CSS-only (disabled buttons get no mouse events).
+  `resolveTopLevelTarget` finds the top-level section for «Добавить секцию ниже».
+- **Empty section**: `Section` renders the «+ Добавить элемент» button only in edit mode and marks
+  it with `EDITOR_ONLY_ATTRIBUTE`; `nodeToEditorComponentObject` skips such nodes, so the button
+  never reaches saved content. Visitors get an empty `div`.
+- **Text is committed on mousedown outside** the edited element (`useContentEditable2`), except
+  editor chrome matched by `EDITING_CHROME_SELECTOR` (toolbar wrapper, `data-redactor--modal`,
+  MUI popovers). The hook writes through `object`/`updateObject` props, never through the React
+  fiber: a stale fiber erases a block inserted right after typing. New editor windows must
+  carry `data-redactor--modal` (`Modal2` does), or a click in them ends text editing.
+- **Toolbar** switches to the narrow layout by measured width (label path + buttons), not by a
+  fixed threshold, and is shifted by `--redactor-toolbar-shift` to stay inside the window.
+- **Columns on phones**: the layout is an inline `style` grid of the section, so `SectionStyled`
+  stacks a section below 600px with `!important` only when its `grid-template-columns` is
+  `repeat(3,`/`repeat(4,` (both `prop:value` as SSR writes it and `prop: value` as the browser
+  does); `grid-template-rows: repeat(3, …)` and `repeat(30, …)` do not match. Children placement
+  (`grid-column`/`grid-row`) is reset only inside such a section: in one column an explicit column
+  number would add implicit columns. Two columns stay side by side.
+- **Accordion widget** ships its own vanilla script and is opened by the `active` class in CSS. It
+  must not depend on jQuery: the site does not load it. Older saved blocks keep
+  a jQuery script in their content and stay closed for visitors until re-inserted.
 
 ## Selection store
 
@@ -40,7 +144,7 @@
   `REDACTOR_SELECT_OBJECT_EVENT`, fired after 50 ms so React renders the new tree first) and
   `requestClearSelection()` (same as a click on the site background).
 
-## Property forms (Ш8a)
+## Property forms
 
 - `src/components/HtmlTag/properties/{Img,Button,Video}Properties.tsx` hold the form fields only
   (no window, title or close button); props are `HtmlTagPropertiesProps`
@@ -63,7 +167,7 @@
 - Package tests render styled components inside `ThemeProvider` with `src/theme`: several styles
   read `theme.frontRedactor`.
 
-## Shell v2: catalog, selection, keys, touch (R3)
+## Shell v2: catalog, selection, keys, touch
 
 - `AddWidgetCatalog` (`editorChrome.AddWidgetCatalog`) is the catalog body without a window: tabs
   «Элементы» (2-column grid for the 292 px panel) and «Раскладки» (`AddBlockModal2/layouts.ts`, the
