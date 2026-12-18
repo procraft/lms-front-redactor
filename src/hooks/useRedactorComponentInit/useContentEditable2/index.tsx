@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ContentEditorTextToolbar } from '../../../components/ContentEditor/ContentProxy/ContentEditorTextToolbar'
 import { nodeChildsToEditorComponentObjectComponents } from '../../../components/ContentEditor/ContentProxy/hooks/useContentEditable/helpers/nodeToEditorComponentObject'
 import { getReactFiber } from '../../../helpers/ReactFiber'
+import { isPlaceholderText } from '../../../helpers/componentLabel'
 import { useContentEditable2Props } from './interfaces'
 
 /**
@@ -33,6 +34,13 @@ function nodeDeepClone(node: ChildNode) {
 }
 
 /**
+ * Где нажатие не заканчивает правку текста: тулбар блока, окна редактора и
+ * всплывающие окна MUI
+ */
+const EDITING_CHROME_SELECTOR =
+  '[data-redactor--wrapper], [data-redactor--modal], .MuiPopover-root, .MuiModal-root'
+
+/**
  * Редактирование компонентов в режиме инлайн
  */
 export const useContentEditable2 = ({
@@ -40,7 +48,21 @@ export const useContentEditable2 = ({
   active,
   canContentEditable,
   activeSetter,
+  object,
+  updateObject,
 }: useContentEditable2Props) => {
+  /**
+   * Актуальные пропсы компонента к моменту сохранения текста
+   */
+  const propsRef = useRef({ object, updateObject })
+
+  propsRef.current = { object, updateObject }
+
+  /**
+   * Запись набранного текста в модель; есть, пока текст правится и изменён
+   */
+  const commitRef = useRef<(() => void) | null>(null)
+
   const [contentEditable, contentEditableSetter] = useState<boolean>(false)
 
   /**
@@ -177,10 +199,86 @@ export const useContentEditable2 = ({
 
     element.setAttribute('contentEditable', 'true')
 
+    /**
+     * Текст-заготовку из каталога выделяем целиком, чтобы его не стирать руками.
+     * После текущего клика: браузер ставит курсор по клику позже этого эффекта.
+     */
+    const timer = isPlaceholderText(element.textContent)
+      ? setTimeout(() => {
+          const selection = window.getSelection()
+
+          if (!selection || !isPlaceholderText(element.textContent)) {
+            return
+          }
+
+          const range = document.createRange()
+
+          range.selectNodeContents(element)
+          selection.removeAllRanges()
+          selection.addRange(range)
+        }, 0)
+      : undefined
+
     return () => {
+      clearTimeout(timer)
       element.removeAttribute('contentEditable')
     }
   }, [contentEditable, element])
+
+  /**
+   * Нажатие мимо текста на странице или в панели редактора («Сохранить»,
+   * «Страницы») заканчивает правку: иначе набранный текст остаётся только в DOM
+   * и в сохранение не попадает. Тулбар блока и окна редактора (форматирование,
+   * каталог, ссылка) правку не прерывают.
+   */
+  useEffect(() => {
+    if (!element || !contentEditable) {
+      return
+    }
+
+    const onMouseDown = (event: MouseEvent) => {
+      const target = event.target
+
+      if (!(target instanceof Element) || element.contains(target)) {
+        return
+      }
+
+      if (target.closest(EDITING_CHROME_SELECTOR)) {
+        return
+      }
+
+      /**
+       * Сразу, а не в отложенной очистке эффекта: обработчик «Сохранить»
+       * сработает на этом же нажатии и должен увидеть уже дописанный текст.
+       */
+      commitRef.current?.()
+      activeSetter(false)
+    }
+
+    document.addEventListener('mousedown', onMouseDown, true)
+
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown, true)
+    }
+  }, [activeSetter, contentEditable, element])
+
+  /**
+   * С первой правкой текста помечаем страницу изменённой, не дожидаясь конца
+   * правки: кнопка «Сохранить» включается сразу, а нажатие на неё (обработчик
+   * выше) дописывает набранный текст в модель.
+   */
+  useEffect(() => {
+    if (!contentEdited) {
+      return
+    }
+
+    const { object: currentObject, updateObject: currentUpdateObject } =
+      propsRef.current
+
+    if (currentObject && currentUpdateObject) {
+      currentUpdateObject(currentObject, {})
+    }
+  }, [contentEdited])
 
   /**
    * Сохранение измененного контента
@@ -190,14 +288,19 @@ export const useContentEditable2 = ({
       return
     }
 
-    return () => {
+    const commit = () => {
+      commitRef.current = null
+
       const reactFiber = getReactFiber(element)
 
-      if (reactFiber) {
-        if (
-          reactFiber.return?.pendingProps?.object &&
-          reactFiber.return?.pendingProps.updateObject
-        ) {
+      const currentObject =
+        propsRef.current.object ?? reactFiber?.return?.pendingProps?.object
+      const currentUpdateObject =
+        propsRef.current.updateObject ??
+        reactFiber?.return?.pendingProps?.updateObject
+
+      {
+        if (currentObject && currentUpdateObject) {
           /**
            * Формируем конечную JSON-модель дочерних элементов
            */
@@ -232,17 +335,22 @@ export const useContentEditable2 = ({
           /**
            * Обновляем контент объекта
            */
-          reactFiber.return?.pendingProps.updateObject(
-            reactFiber.return?.pendingProps.object,
-            {
-              components,
-            }
-          )
+          currentUpdateObject(currentObject, {
+            components,
+          })
         }
       }
 
       elementCloneSetter(undefined)
       contentEditedSetter(false)
+    }
+
+    commitRef.current = commit
+
+    return () => {
+      if (commitRef.current === commit) {
+        commit()
+      }
     }
   }, [contentEdited, element, active, elementClone])
 

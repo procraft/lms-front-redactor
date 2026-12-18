@@ -26,6 +26,13 @@ import {
   useRedactorComponentInitProps,
 } from './interfaces'
 import { RedactorComponentWrapper } from './RedactorComponentWrapper'
+import { isBackgroundComponent } from '../../helpers/componentsTree'
+
+/**
+ * Выделенный сейчас элемент. Нужен обработчикам клика предков: клик внутри
+ * выделенного элемента не должен переводить выделение на его родителя.
+ */
+let currentActiveElement: HTMLElement | null = null
 
 /**
  * Инициализируем редактор-компонент
@@ -49,6 +56,8 @@ const useRedactorComponentInit = ({
   hasSettings,
 }: useRedactorComponentInitProps): ComponentWrapperProps => {
   const context = useContext(LmsFrontRedactorContext)
+
+  const background = isBackgroundComponent(object)
 
   /**
    * Наведена мышка
@@ -126,6 +135,8 @@ const useRedactorComponentInit = ({
      * Если стал активным, выкидваем событие
      */
     if (active) {
+      currentActiveElement = element
+
       // create and dispatch the event
       const activeEvent = new CustomEvent<RedactorComponentActiveEventDetail>(
         'redactorComponentActive',
@@ -140,7 +151,9 @@ const useRedactorComponentInit = ({
     }
 
     return () => {
-      // console.log('Component will unmount');
+      if (active && currentActiveElement === element) {
+        currentActiveElement = null
+      }
 
       /**
        * active устанавливается только по клику на элемент и пока никак не сбрасывается,
@@ -190,52 +203,51 @@ const useRedactorComponentInit = ({
   }, [activeSetter, context?.inEditMode, element])
 
   /**
-   * По клику делаем компонент активным
+   * По клику делаем компонент активным.
+   * Слушаем клик всегда, а не только пока компонент под курсором: событие
+   * mouseover приходит не всегда (элемент пересоздан под неподвижным курсором
+   * после правки текста), и тогда клик уходил к предку, который остался
+   * «наведённым», — выделялась вся общая часть сайта. Клик всплывает от самого
+   * внутреннего компонента, он его и забирает.
    */
   useEffect(() => {
-    if (!element || !context?.inEditMode || active || !hovered) {
+    if (!element || !context?.inEditMode || active) {
       return
     }
 
     const onClick = (event: MouseEvent) => {
-      // console.log('editor onClick event.target', event.target);
-      // console.log('editor onClick event.currentTarget', event.currentTarget);
-
-      // TODO Здесь, если прерывать ивент, не кликаются внутренние элементы.
-      // Возможно надо сбрасывать ивент, если уже активный элемент.
-
       /**
-       * Упростил логику. Теперь, только если элемент в режиме наведенной мышки,
-       * только в этом случае клик перехватываем и выставляем активность
+       * Клик внутри уже выделенного потомка (правка текста, кнопки внутри него)
+       * не трогаем: выделение остаётся на потомке
        */
-      // if (
-      //   event.target === event.currentTarget &&
-      //   event.currentTarget instanceof HTMLElement
-      // ) {
+      if (
+        currentActiveElement &&
+        currentActiveElement !== element &&
+        event.target instanceof Node &&
+        element.contains(currentActiveElement) &&
+        currentActiveElement.contains(event.target)
+      ) {
+        return
+      }
+
       event.stopPropagation()
       event.preventDefault()
-      // const el: HTMLDivElement = event.currentTarget as El;
-      // el.classList.toggle("active")
-      // event.target
-      // event.currentTarget
-      // create and dispatch the event
-      // const event2 = new CustomEvent<RedactorComponentClickEventDetail>(
-      //   'redactorComponentActive',
-      //   {
-      //     // detail: {
-      //     //   hazcheeseburger: true,
-      //     // },
-      //     // target: element,
-      //     // currentTarget: element,
-      //     detail: {
-      //       element,
-      //     },
-      //   }
-      // )
-      // event2.preventDefault()
-      // global.document.dispatchEvent(event2)
+
+      /**
+       * Клик по фону сайта (промежуток между блоками) снимает выделение
+       */
+      if (background && !event.altKey) {
+        global.document.dispatchEvent(
+          new CustomEvent<RedactorComponentActiveEventDetail>(
+            'redactorComponentActive',
+            { detail: { element: global.document.body } }
+          )
+        )
+        return
+      }
+
+      hoveredSetter(true)
       activeSetter(true)
-      // }
     }
 
     element.addEventListener('click', onClick)
@@ -243,7 +255,7 @@ const useRedactorComponentInit = ({
     return () => {
       element.removeEventListener('click', onClick)
     }
-  }, [active, activeSetter, context?.inEditMode, element, hovered])
+  }, [active, activeSetter, background, context?.inEditMode, element])
 
   /**
    * Глобальные обработчики, когда компонент активный
@@ -343,6 +355,21 @@ const useRedactorComponentInit = ({
        * и затем кликнул в любой внутренний элемент, а так как элемент
        * не hoverable, то событие уходит дальше и активность уходит в родительский элемент.
        */
+      if (background && !event.altKey && !active) {
+        /**
+         * Фон сайта без Alt не подсвечиваем, но наведение с прежнего блока снимаем
+         */
+        event.stopPropagation()
+        hoveredSetter(false)
+        global.document.dispatchEvent(
+          new CustomEvent<RedactorComponentHoveredEventDetail>(
+            'redactorComponentHovered',
+            { detail: { element: global.document.body, hovered: true } }
+          )
+        )
+        return
+      }
+
       if (hoverable || event.altKey || active) {
         event.stopPropagation()
         hoveredSetter(true)
@@ -380,7 +407,7 @@ const useRedactorComponentInit = ({
       element.removeEventListener('mouseover', onMouseOver)
       // element.removeEventListener('mouseleave', onMouseLeave)
     }
-  }, [context?.inEditMode, element, hoverable, active])
+  }, [context?.inEditMode, element, hoverable, active, background])
 
   /**
    * Обновление текущуего объекта компонента.

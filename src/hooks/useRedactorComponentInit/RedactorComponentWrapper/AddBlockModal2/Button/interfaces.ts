@@ -24,4 +24,10 @@ export type AddBlockModal2ButtonProps = {
   closeHandler: () => void
 
   title: string | undefined
+
+  /**
+   * Вставлять рядом с секцией верхнего уровня, в которой лежит object
+   * (кнопка «Добавить секцию ниже» в тулбаре), а не рядом с самим object
+   */
+  topLevel?: boolean
 }

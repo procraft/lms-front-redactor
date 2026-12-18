@@ -5,4 +5,6 @@ export type HtmlTagContentEditableProps = {
   canContentEditable: useContentEditable2Props['canContentEditable']
   active: useContentEditable2Props['active']
   activeSetter: useContentEditable2Props['activeSetter']
+  object?: useContentEditable2Props['object']
+  updateObject?: useContentEditable2Props['updateObject']
 }

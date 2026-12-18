@@ -4,12 +4,14 @@ import { AddBlockModal2ButtonStyled } from './styles'
 import { AddBlockModal2ButtonProps } from './interfaces'
 import {
   resolveOperationTarget,
+  resolveTopLevelTarget,
   useParentOperations,
 } from '../../../../useRedactorRenderComponents/ParentContext'
 import {
   cloneComponent,
   insertComponent,
 } from '../../../../../helpers/componentsTree'
+import { requestSelectObject } from '../../../../../FrontEditor/Context'
 import { InsertPlace } from '../../../../useAddComponent/interfaces'
 
 /**
@@ -23,6 +25,7 @@ export const AddBlockModal2Button: React.FC<AddBlockModal2ButtonProps> = ({
   direction,
   closeHandler,
   title,
+  topLevel,
   ...other
 }) => {
   const elementState = useState<HTMLDivElement | null>()
@@ -46,21 +49,31 @@ export const AddBlockModal2Button: React.FC<AddBlockModal2ButtonProps> = ({
        * У единственного элемента обёртки текстового блока секция встаёт
        * рядом с обёрткой, а не внутрь неё
        */
-      const target = resolveOperationTarget(object, operations)
+      const target = topLevel
+        ? resolveTopLevelTarget(object, operations)
+        : resolveOperationTarget(object, operations)
 
       if (!target) {
         console.error('Can not get object index')
         return
       }
 
+      const section = cloneComponent(newObject)
+
       target.operations.setComponents(
         insertComponent(
           target.operations.getObject().components,
           target.index,
           direction === 'Top' ? InsertPlace.Before : InsertPlace.After,
-          cloneComponent(newObject)
+          section
         )
       )
+
+      /**
+       * Новая секция сразу выделена и видна: в каждой её пустой колонке —
+       * кнопка «Добавить элемент»
+       */
+      requestSelectObject(section)
 
       /**
        * Закрываем блок.
@@ -81,6 +94,7 @@ export const AddBlockModal2Button: React.FC<AddBlockModal2ButtonProps> = ({
     object,
     newObject,
     operations,
+    topLevel,
   ])
 
   return useMemo(() => {

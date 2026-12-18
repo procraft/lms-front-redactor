@@ -7,8 +7,8 @@ const COMPONENT_LABELS: Record<string, string> = {
   LayoutRoot: 'Каркас сайта',
   LayoutHeader: 'Шапка — видна на всех страницах',
   LayoutFooter: 'Подвал — виден на всех страницах',
-  LayoutBody: 'Содержимое сайта',
-  LandingRouter: 'Содержимое страницы',
+  LayoutBody: 'Общая часть сайта (на всех страницах)',
+  LandingRouter: 'Содержимое этой страницы',
   CourseOrder: 'Запись на курс',
   CourseProlongation: 'Продление курса',
   Courses: 'Список курсов',
@@ -62,15 +62,30 @@ const ROLE_LABELS: Record<string, string> = {
   accordion: 'Раскрывающийся блок',
 }
 
+export const PAGE_ROOT_LABEL = 'Страница'
+
 /**
  * Название компонента для владельца сайта: без имён компонентов и тегов
  */
 export function getComponentLabel(
   object: TreeObject,
-  parent?: TreeObject
+  parent?: TreeObject,
+  options?: { parentIsRoot?: boolean }
 ): string {
   if (object.component === 'Section') {
-    return parent?.component === 'Section' ? 'Колонка' : 'Секция'
+    /**
+     * Секция без родителя — корень страницы. Её прямые потомки — секции
+     * страницы, а не колонки.
+     */
+    if (!parent) {
+      return PAGE_ROOT_LABEL
+    }
+
+    if (parent.component !== 'Section' || options?.parentIsRoot) {
+      return 'Секция'
+    }
+
+    return 'Колонка'
   }
 
   if (object.component !== 'HtmlTag') {
@@ -88,4 +103,80 @@ export function getComponentLabel(
   }
 
   return TAG_LABELS[tag.toLowerCase()] ?? 'Блок'
+}
+
+/**
+ * В пути не показываем каркас и обёртку, которую редактор создаёт сам
+ */
+const PATH_HIDDEN_COMPONENTS = new Set(['LandingLayout', 'LayoutRoot'])
+
+const PATH_MAX_SEGMENTS = 4
+
+function isAutoWrapper(object: TreeObject): boolean {
+  return (
+    object.component === 'HtmlTag' &&
+    object.props?.role === 'text-block-widget' &&
+    object.components.length === 1
+  )
+}
+
+/**
+ * Путь к выделенному элементу: «Страница › Секция › Текст».
+ * chain — сам элемент, затем его предки от ближнего к дальнему.
+ */
+export function getComponentPath(chain: readonly TreeObject[]): string {
+  const labels: string[] = []
+
+  chain.forEach((object, index) => {
+    if (
+      index > 0 &&
+      (PATH_HIDDEN_COMPONENTS.has(object.component) || isAutoWrapper(object))
+    ) {
+      return
+    }
+
+    const parent = chain[index + 1]
+
+    labels.unshift(
+      getComponentLabel(object, parent, {
+        parentIsRoot: !!parent && chain.length === index + 2,
+      })
+    )
+  })
+
+  if (labels.length > PATH_MAX_SEGMENTS) {
+    return ['…', ...labels.slice(-PATH_MAX_SEGMENTS + 1)].join(' › ')
+  }
+
+  return labels.join(' › ')
+}
+
+const ACCUSATIVE_LABELS: Record<string, string> = {
+  Секция: 'секцию',
+  Колонка: 'колонку',
+}
+
+/**
+ * «Переместить секцию выше»: название в винительном падеже
+ */
+export function getComponentLabelAccusative(label: string): string {
+  return ACCUSATIVE_LABELS[label] ?? 'блок'
+}
+
+/**
+ * Тексты, с которыми элементы приходят из каталога. Пока текст такой, при входе
+ * в правку он выделяется целиком: набранное сразу заменяет заготовку.
+ */
+const PLACEHOLDER_TEXTS = new Set([
+  'Заголовок',
+  'Подзаголовок',
+  'Напишите здесь текст…',
+])
+
+const PLACEHOLDER_PATTERN = /^(Вопрос|Ответ на вопрос) \d+$/
+
+export function isPlaceholderText(text: string | null | undefined): boolean {
+  const value = (text ?? '').trim()
+
+  return PLACEHOLDER_TEXTS.has(value) || PLACEHOLDER_PATTERN.test(value)
 }

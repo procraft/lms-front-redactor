@@ -56,6 +56,22 @@ const STRUCTURAL_COMPONENTS = new Set([
   'LandingRouter',
 ])
 
+/**
+ * Фон сайта: рамка такого компонента охватывает всю страницу. Обычный клик
+ * по промежутку между блоками его не выделяет (выделялся «весь сайт» с двумя
+ * кнопками), а снимает выделение; выделить можно с зажатым Alt.
+ */
+const BACKGROUND_COMPONENTS = new Set([
+  'LandingLayout',
+  'LayoutRoot',
+  'LayoutBody',
+  'LandingRouter',
+])
+
+export function isBackgroundComponent(object: TreeObject): boolean {
+  return BACKGROUND_COMPONENTS.has(object.component)
+}
+
 function getTagName(object: TreeObject): string | undefined {
   const tag = object.props?.tag
 

@@ -471,6 +471,8 @@ export const HtmlTag: RedactorComponent = ({
             element={element}
             canContentEditable={canContentEditable}
             activeSetter={activeSetter}
+            object={object}
+            updateObject={updateObject}
           />
         ) : null}
       </>

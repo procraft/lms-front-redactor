@@ -10,6 +10,8 @@ export const HtmlTagContentEditable: React.FC<HtmlTagContentEditableProps> = ({
   canContentEditable,
   element,
   activeSetter,
+  object,
+  updateObject,
 }) => {
   /**
    * Редактирование инлайн
@@ -19,6 +21,8 @@ export const HtmlTagContentEditable: React.FC<HtmlTagContentEditableProps> = ({
     active,
     canContentEditable,
     activeSetter,
+    object,
+    updateObject,
   })
 
   return toolbar

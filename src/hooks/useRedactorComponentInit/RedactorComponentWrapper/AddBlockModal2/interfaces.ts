@@ -15,4 +15,6 @@ export type AddBlockModal2Props = {
   updateParent: AddBlockModal2ButtonProps['updateParent']
 
   direction: AddBlockModal2ButtonProps['direction']
+
+  topLevel?: AddBlockModal2ButtonProps['topLevel']
 }

@@ -20,3 +20,9 @@ export const redactor2ComponentAttributes = {
 } as const
 
 // export const LmsFrontRedactorStyled = styled.div``
+
+/**
+ * Узел, который редактор выводит только для себя (кнопка в пустой секции):
+ * при разборе DOM обратно в дерево он пропускается
+ */
+export const EDITOR_ONLY_ATTRIBUTE = 'data-redactor--editor-only'

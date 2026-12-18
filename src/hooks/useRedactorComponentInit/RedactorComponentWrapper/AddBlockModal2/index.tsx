@@ -14,6 +14,7 @@ const AddBlockModal2: React.FC<AddBlockModal2Props> = ({
   object,
   parent,
   updateParent,
+  topLevel,
 }) => {
   const blocks = useMemo<JSX.Element[]>(() => {
     const blocks: JSX.Element[] = []
@@ -548,13 +549,14 @@ const AddBlockModal2: React.FC<AddBlockModal2Props> = ({
           parent={parent}
           updateParent={updateParent}
           closeHandler={closeHandler}
+          topLevel={topLevel}
           title={blocksTitles[index] ?? 'Секция'}
         />
       )
     })
 
     return blocks
-  }, [closeHandler, direction, object, parent, updateParent])
+  }, [closeHandler, direction, object, parent, updateParent, topLevel])
 
   return useMemo(() => {
     return ReactDOM.createPortal(

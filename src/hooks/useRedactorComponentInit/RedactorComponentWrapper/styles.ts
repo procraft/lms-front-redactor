@@ -33,9 +33,16 @@ export const RedactorComponentWrapperButtonsStyled = styled.div`
       }
     }
 
+    /* Неактивная кнопка заметно отличается: серая, с перечёркнутым курсором */
     &:disabled {
-      background: #a9bef0;
-      cursor: default;
+      background: #e5e7eb;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+      opacity: 1;
+
+      svg path {
+        fill: #9ca3af;
+      }
     }
   }
 
@@ -65,6 +72,10 @@ export const RedactorComponentWrapperButtonsStyled = styled.div`
 `
 
 export const NARROW_WRAPPER_ATTRIBUTE = 'data-redactor--wrapper-narrow'
+export const WRAPPER_ATTRIBUTE = 'data-redactor--wrapper'
+export const WRAPPER_STATE_ATTRIBUTE = 'data-redactor--wrapper-state'
+export const WRAPPER_TITLE_INSIDE_ATTRIBUTE =
+  'data-redactor--wrapper-title-inside'
 
 export const RedactorComponentWrapperStyled = styled.div`
   height: 100%;
@@ -79,13 +90,24 @@ export const RedactorComponentWrapperStyled = styled.div`
 
   [${NARROW_WRAPPER_ATTRIBUTE}] & ${RedactorComponentWrapperButtonsStyled} {
     right: auto;
-    left: -2px;
+    left: calc(-2px + var(--redactor-toolbar-shift, 0px));
     bottom: calc(100% + 26px);
 
     [data-tooltip]::after {
       right: auto;
       left: 0;
     }
+  }
+
+  [${WRAPPER_TITLE_INSIDE_ATTRIBUTE}] & ${RedactorComponentWrapperButtonsStyled} {
+    bottom: auto;
+    top: 4px;
+  }
+
+  [${WRAPPER_TITLE_INSIDE_ATTRIBUTE}][${NARROW_WRAPPER_ATTRIBUTE}]
+    &
+    ${RedactorComponentWrapperButtonsStyled} {
+    top: 100%;
   }
 
   button {
@@ -126,6 +148,79 @@ export const GlobalStyled = createGlobalStyle`
 `
 
 export const RedactorComponentWrapperGlobalStyled = createGlobalStyle`
+  /*
+   * Рамка компонента. Наведение — тонкая рамка с лёгкой заливкой, выделение —
+   * толстая рамка без заливки. Белый контур снаружи и внутри оставляет рамку
+   * видимой на тёмном фоне. Рамка рисуется внутрь границ элемента (inset),
+   * поэтому не налезает на соседей.
+   */
+  [${WRAPPER_ATTRIBUTE}] {
+    box-sizing: border-box;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-sizing: border-box;
+      pointer-events: none;
+    }
+
+    > [data-redactor--wrapper-title] {
+      position: absolute;
+      left: 0;
+      bottom: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 2px 6px;
+      font: 500 12px/1.4 'Inter', sans-serif;
+      color: #ffffff;
+      border-radius: 3px 3px 0 0;
+      display: none;
+    }
+
+    /* У узкого элемента (кнопка) ярлык не обрезаем по его ширине */
+    &[${NARROW_WRAPPER_ATTRIBUTE}] > [data-redactor--wrapper-title] {
+      max-width: none;
+    }
+
+    &[${WRAPPER_TITLE_INSIDE_ATTRIBUTE}] > [data-redactor--wrapper-title] {
+      bottom: auto;
+      top: 0;
+      border-radius: 0 0 3px 0;
+    }
+
+    &[${WRAPPER_STATE_ATTRIBUTE}='hovered'] {
+      z-index: 999 !important;
+
+      &::before {
+        border: 1px solid #3b82f6;
+        background: rgba(59, 130, 246, 0.08);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      }
+
+      > [data-redactor--wrapper-title] {
+        display: block;
+        background: #3b82f6;
+      }
+    }
+
+    &[${WRAPPER_STATE_ATTRIBUTE}='active'] {
+      &::before {
+        border: 2px solid #f97316;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      }
+
+      > [data-redactor--wrapper-title] {
+        display: block;
+        background: #c2410c;
+      }
+    }
+  }
+
   button.RedactorComponentWrapper--addBlock-button {
     display: block;
     width: ${buttonHeight}px;

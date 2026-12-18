@@ -4,7 +4,11 @@ import {
   RedactorComponentProps,
 } from '../../RedactorComponent/interfaces'
 import { findComponentInParent } from '../../helpers/findComponentInParent'
-import { isSoleChildWrapper } from '../../helpers/componentsTree'
+import {
+  canMoveComponent,
+  isSoleChildWrapper,
+  isStructuralComponent,
+} from '../../helpers/componentsTree'
 
 type TreeObject = RedactorComponentProps['object']
 
@@ -129,4 +133,92 @@ export function resolveOperationTarget(
   )
 
   return index === undefined ? null : { ...target, index }
+}
+
+/**
+ * Сам компонент и его предки от ближнего к дальнему
+ */
+export function getAncestorsChain(
+  object: TreeObject,
+  operations: RedactorParentContextValue | null
+): TreeObject[] {
+  const chain = [object]
+
+  for (let current = operations; current; current = current.parent) {
+    chain.push(current.getObject())
+  }
+
+  return chain
+}
+
+export type RedactorMoveTarget = RedactorOperationTarget & {
+  /**
+   * Двигается не сам выделенный компонент, а его предок: у выделенного
+   * в эту сторону нет соседа
+   */
+  lifted: boolean
+
+  /**
+   * Родитель того, что двигается, — корень (у него самого нет родителя)
+   */
+  parentIsRoot: boolean
+}
+
+/**
+ * Что сдвинется по кнопке «Выше» / «Ниже». Если у компонента нет соседа с этой
+ * стороны, двигается ближайший предок, у которого сосед есть: владелец сайта
+ * ждёт, что сдвинется видимый блок, а не «ничего не произойдёт».
+ * Каркас сайта не двигается и останавливает подъём. null — двигать некуда.
+ */
+export function resolveMoveTarget(
+  object: TreeObject,
+  operations: RedactorParentContextValue | null,
+  delta: -1 | 1
+): RedactorMoveTarget | null {
+  let target = resolveOperationTarget(object, operations)
+  let lifted = false
+
+  while (target && !isStructuralComponent(target.object)) {
+    const { components } = target.operations.getObject()
+
+    if (canMoveComponent(components.length, target.index, delta)) {
+      return { ...target, lifted, parentIsRoot: !target.operations.parent }
+    }
+
+    const upper = target.operations
+
+    target = resolveOperationTarget(upper.getObject(), upper.parent)
+    lifted = true
+  }
+
+  return null
+}
+
+/**
+ * Секция верхнего уровня, в которой лежит компонент: прямой потомок корня
+ * страницы или каркаса сайта. Рядом с ней встаёт новая секция страницы.
+ */
+export function resolveTopLevelTarget(
+  object: TreeObject,
+  operations: RedactorParentContextValue | null
+): RedactorOperationTarget | null {
+  let target = resolveOperationTarget(object, operations)
+
+  while (target) {
+    const upper = target.operations
+
+    if (!upper.parent || isStructuralComponent(upper.getObject())) {
+      return target
+    }
+
+    const next = resolveOperationTarget(upper.getObject(), upper.parent)
+
+    if (!next) {
+      return target
+    }
+
+    target = next
+  }
+
+  return target
 }

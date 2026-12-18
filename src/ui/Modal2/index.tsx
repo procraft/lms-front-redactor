@@ -162,7 +162,13 @@ export const Modal2: React.FC<Modal2Props> = ({
     }
 
     const modalWindow = (
-      <Modal2Styled role={role} ref={ref} style={style} {...other}>
+      <Modal2Styled
+        role={role}
+        ref={ref}
+        style={style}
+        data-redactor--modal
+        {...other}
+      >
         {toolbar.length ? (
           <Modal2TitleStyled style={collapseController.openContentStyle}>
             {toolbar}
@@ -190,7 +196,7 @@ export const Modal2: React.FC<Modal2Props> = ({
     )
 
     const content = modal ? (
-      <Modal2ModalWrapperStyled ref={wrapperState[1]}>
+      <Modal2ModalWrapperStyled ref={wrapperState[1]} data-redactor--modal>
         {anchor}
         {modalWindow}
       </Modal2ModalWrapperStyled>

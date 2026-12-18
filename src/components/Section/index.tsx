@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import useRedactorComponentInit from '../../hooks/useRedactorComponentInit'
 import { useRedactorComponentRef } from '../../hooks/useRedactorComponentRef'
 import useRedactorRenderComponents from '../../hooks/useRedactorRenderComponents'
 import { RedactorComponent } from '../../RedactorComponent/interfaces'
 // import { AddWidgetButton } from '../../ui/AddWidgetButton'
-import { SectionStyled } from './styles'
+import { AddWidgetModal } from '../../ui/AddWidgetButton/AddWidgetModal'
+import { EDITOR_ONLY_ATTRIBUTE } from '../../styles'
+import { SectionEmptyPlaceholderStyled, SectionStyled } from './styles'
 
 /**
  * @deprecated
@@ -52,6 +54,38 @@ export const Section: RedactorComponent = ({
     tagsDisabled,
   })
 
+  /**
+   * Пустая секция или колонка в редакторе показывает кнопку «Добавить элемент»
+   * во всю свою площадь. Клик слушаем на самом элементе секции: обработчик
+   * выделения (useRedactorComponentInit) останавливает всплытие, и до onClick
+   * React событие не доходит.
+   */
+  const isEmpty = inEditMode && !object.components.length
+
+  const [catalogOpened, catalogOpenedSetter] = useState(false)
+
+  const closeCatalog = useCallback(() => catalogOpenedSetter(false), [])
+
+  useEffect(() => {
+    if (!element || !isEmpty) {
+      return
+    }
+
+    const onClick = () => catalogOpenedSetter(true)
+
+    element.addEventListener('click', onClick)
+
+    return () => {
+      element.removeEventListener('click', onClick)
+    }
+  }, [element, isEmpty])
+
+  useEffect(() => {
+    if (!isEmpty) {
+      catalogOpenedSetter(false)
+    }
+  }, [isEmpty])
+
   const content = useMemo(() => {
     return (
       <SectionStyled
@@ -63,10 +97,27 @@ export const Section: RedactorComponent = ({
         suppressContentEditableWarning
         {...object.props}
       >
-        {childrenContent}
+        {isEmpty ? (
+          <SectionEmptyPlaceholderStyled
+            type="button"
+            {...{ [EDITOR_ONLY_ATTRIBUTE]: 'true' }}
+          >
+            <span aria-hidden="true">+</span> Добавить элемент
+          </SectionEmptyPlaceholderStyled>
+        ) : (
+          childrenContent
+        )}
       </SectionStyled>
     )
-  }, [childrenContent, inEditMode, object.props, other, otherInitProps, ref])
+  }, [
+    childrenContent,
+    inEditMode,
+    isEmpty,
+    object.props,
+    other,
+    otherInitProps,
+    ref,
+  ])
 
   return useMemo(() => {
     // if (!inEditMode) {
@@ -84,6 +135,16 @@ export const Section: RedactorComponent = ({
         {inEditMode ? (
           <>
             {wrapperContent}
+            {catalogOpened && isEmpty ? (
+              <AddWidgetModal
+                object={object}
+                updateObject={updateObject}
+                closeHandler={closeCatalog}
+                parent={parent}
+                updateParent={updateParent}
+                allowChildComponents
+              />
+            ) : null}
             {/* Если дочерних элементов нет, то даем возможность вставлять дочерние виджеты */}
             {/* {!content.props.children && hovered === true && element ? (
               <AddWidgetButton
@@ -98,5 +159,16 @@ export const Section: RedactorComponent = ({
         ) : null}
       </>
     )
-  }, [inEditMode, content, wrapperContent])
+  }, [
+    inEditMode,
+    content,
+    wrapperContent,
+    catalogOpened,
+    isEmpty,
+    object,
+    updateObject,
+    closeCatalog,
+    parent,
+    updateParent,
+  ])
 }

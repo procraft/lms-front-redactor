@@ -4,6 +4,7 @@ import {
   canContainBlockChildren,
   duplicateComponent,
   insertComponent,
+  isBackgroundComponent,
   isSoleChildWrapper,
   isStructuralComponent,
   moveComponent,
@@ -194,5 +195,14 @@ describe('isSoleChildWrapper', () => {
     expect(isSoleChildWrapper(wrapper(1))).toBe(true)
     expect(isSoleChildWrapper(wrapper(2))).toBe(false)
     expect(isSoleChildWrapper(node('HtmlTag', { tag: 'div' }))).toBe(false)
+  })
+})
+
+describe('isBackgroundComponent', () => {
+  it('marks only the containers that span the whole page', () => {
+    expect(isBackgroundComponent(node('LayoutBody'))).toBe(true)
+    expect(isBackgroundComponent(node('LayoutRoot'))).toBe(true)
+    expect(isBackgroundComponent(node('LayoutHeader'))).toBe(false)
+    expect(isBackgroundComponent(node('Section'))).toBe(false)
   })
 })

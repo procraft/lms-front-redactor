@@ -5,6 +5,7 @@ import {
 } from './react-utils/DOMProperty'
 import { RedactorComponentObject } from '../../../../../../RedactorComponent/interfaces'
 import { getRedactorComponentObjectFromHtmlNode } from '../../../../../../helpers/ReactFiber'
+import { EDITOR_ONLY_ATTRIBUTE } from '../../../../../../styles'
 import { ReactComponentTagName } from '../../../../HTMLEditor/interfaces'
 
 /**
@@ -65,6 +66,13 @@ export const nodeToEditorComponentObject = (
 
     if (redactorObject) {
       return redactorObject
+    }
+
+    /**
+     * Узлы самого редактора в содержимое не попадают
+     */
+    if (node.hasAttribute(EDITOR_ONLY_ATTRIBUTE)) {
+      return
     }
 
     // TODO Временный хак, чтобы пропускать технические ноды

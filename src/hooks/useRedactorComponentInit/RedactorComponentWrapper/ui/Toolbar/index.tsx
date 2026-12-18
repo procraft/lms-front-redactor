@@ -37,8 +37,18 @@ type RedactorComponentWrapperToolbarProps = {
    * Задан, если у компонента есть окно настроек
    */
   openSettingsHandler: ((event: MouseEvent) => void) | undefined
-  canMoveUp: boolean
-  canMoveDown: boolean
+  /**
+   * Что сдвинется по кнопке: «Переместить выше», «Переместить секцию выше».
+   * null — двигать некуда, кнопка неактивна
+   */
+  moveUpLabel: string | null
+  moveDownLabel: string | null
+  /**
+   * «Выделить родительский блок: Секция». null — выделять нечего
+   */
+  selectParentLabel: string | null
+  selectParentHandler: (event: MouseEvent) => void
+  addSectionHandler: (event: MouseEvent) => void
   moveUpHandler: (event: MouseEvent) => void
   moveDownHandler: (event: MouseEvent) => void
   duplicateHandler: (event: MouseEvent) => void
@@ -77,12 +87,15 @@ export const RedactorComponentWrapperToolbar: React.FC<
   closeEditor,
   structural,
   openSettingsHandler,
-  canMoveUp,
-  canMoveDown,
+  moveUpLabel,
+  moveDownLabel,
+  selectParentLabel,
+  selectParentHandler,
   moveUpHandler,
   moveDownHandler,
   duplicateHandler,
   canDuplicate,
+  addSectionHandler,
 }) => {
   const canChangeOrder = !!parent && !structural
 
@@ -126,13 +139,47 @@ export const RedactorComponentWrapperToolbar: React.FC<
         />
 
         {canChangeOrder ? (
+          <Button
+            className="vidget"
+            onClick={addSectionHandler}
+            role="addSection"
+            {...label('Добавить секцию ниже')}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M2.5 2.5H13.5V7H2.5V2.5ZM3.8 3.8V5.7H12.2V3.8H3.8ZM7.35 8.6H8.65V10.6H10.65V11.9H8.65V13.9H7.35V11.9H5.35V10.6H7.35V8.6Z"
+                fill="white"
+                fillRule="evenodd"
+              />
+            </svg>
+          </Button>
+        ) : null}
+
+        {selectParentLabel ? (
+          <Button
+            className="vidget"
+            onClick={selectParentHandler}
+            role="selectParent"
+            {...label(selectParentLabel)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M2.5 2.5H13.5V13.5H2.5V2.5ZM3.8 3.8V12.2H12.2V3.8H3.8ZM5.5 5.5H10.5V10.5H5.5V5.5Z"
+                fill="white"
+                fillRule="evenodd"
+              />
+            </svg>
+          </Button>
+        ) : null}
+
+        {canChangeOrder ? (
           <>
             <Button
               className="vidget"
               onClick={moveUpHandler}
               role="moveUp"
-              disabled={!canMoveUp}
-              {...label('Переместить выше')}
+              disabled={!moveUpLabel}
+              {...label(moveUpLabel ?? 'Выше двигать некуда')}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path
@@ -145,8 +192,8 @@ export const RedactorComponentWrapperToolbar: React.FC<
               className="vidget"
               onClick={moveDownHandler}
               role="moveDown"
-              disabled={!canMoveDown}
-              {...label('Переместить ниже')}
+              disabled={!moveDownLabel}
+              {...label(moveDownLabel ?? 'Ниже двигать некуда')}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path
