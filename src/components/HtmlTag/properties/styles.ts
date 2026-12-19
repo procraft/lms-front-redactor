@@ -86,6 +86,19 @@ export const PropertiesPanelStyled = styled.div`
     }
   }
 
+  .btn-new-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #1e293b;
+    font-size: 13px;
+    cursor: pointer;
+
+    & input {
+      margin: 0;
+    }
+  }
+
   .btn-page-select {
     display: flex;
     flex-direction: column;

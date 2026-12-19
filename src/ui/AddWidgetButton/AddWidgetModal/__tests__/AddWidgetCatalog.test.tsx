@@ -36,7 +36,9 @@ describe('AddWidgetCatalog tabs', () => {
     renderCatalog({ initialTab: 'layouts', onTabChange })
 
     expect(selectedTab()).toBe('layouts')
-    expect(screen.getAllByRole('addLayout').length).toBeGreaterThan(0)
+    expect(
+      screen.getByRole('menu', { name: 'Раскладки' }).querySelectorAll('[role="menuitem"]').length
+    ).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('tab', { name: 'Элементы' }))
 
@@ -59,5 +61,38 @@ describe('AddWidgetCatalog tabs', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Элементы' }))
     expect(onTabChange).toHaveBeenCalledWith('elements')
     expect(selectedTab()).toBe('layouts')
+  })
+})
+
+describe('AddWidgetCatalog accessibility', () => {
+  it('lists elements as named menu items', () => {
+    renderCatalog({ tab: 'elements' })
+
+    const menu = screen.getByRole('menu', { name: 'Элементы' })
+    const items = Array.from(menu.querySelectorAll('[role="menuitem"]'))
+
+    expect(items.length).toBeGreaterThan(5)
+    items.forEach((item) => expect(item.textContent?.trim()).not.toBe(''))
+    expect(screen.getByRole('menuitem', { name: /Текст/ })).toBeTruthy()
+  })
+
+  it('moves focus with arrow keys', () => {
+    renderCatalog({ tab: 'elements' })
+
+    const items = screen.getAllByRole('menuitem')
+
+    items[0].focus()
+    fireEvent.keyDown(items[0], { key: 'ArrowDown' })
+
+    expect(document.activeElement).toBe(items[1])
+  })
+
+  it('draws layout schemes with every column, without editor context', () => {
+    renderCatalog({ tab: 'layouts' })
+
+    const menu = screen.getByRole('menu', { name: 'Раскладки' })
+    const [, second] = Array.from(menu.querySelectorAll('[role="menuitem"]'))
+
+    expect(second.querySelectorAll('.cell').length).toBeGreaterThan(1)
   })
 })

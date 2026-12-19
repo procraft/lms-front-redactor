@@ -4,6 +4,7 @@ import {
   // redactor2ComponentClasses,
 } from '.'
 import { SectionStyled } from '../components/Section/styles'
+import { PLACEHOLDER_NODE_PROP } from '../helpers/placeholderNode'
 
 /**
  * Эти стили выводятся и должны выводиться только в режиме редактирования
@@ -73,6 +74,23 @@ export const LmsFrontRedactorGlobalStyle = createGlobalStyle`
 
   img {
     max-width: 100%;
+  }
+
+  /*
+   * Подсказка пустого текста из каталога (PLACEHOLDER_NODE_PROP). Нулевая
+   * ширина: курсор встаёт в начало строки, а не после подсказки; строка
+   * при этом получает свою высоту. Стили только для правки: посетитель
+   * пустой узел-заготовку не получает вовсе.
+   */
+  [${PLACEHOLDER_NODE_PROP}]:empty::before {
+    content: attr(${PLACEHOLDER_NODE_PROP});
+    display: inline-block;
+    width: 0;
+    overflow: visible;
+    white-space: nowrap;
+    font: inherit;
+    color: #9ca3af;
+    pointer-events: none;
   }
 
   ${SectionStyled} {

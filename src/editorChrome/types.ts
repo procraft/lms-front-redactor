@@ -10,6 +10,7 @@ import type { HtmlTagContentEditableProps } from '../components/HtmlTag/ContentE
 import type { EditableContentProxyProps } from '../components/ContentEditor/ContentProxy/interfaces'
 import type { AddWidgetModalProps } from '../ui/AddWidgetButton/AddWidgetModal/interfaces'
 import type { HtmlTagPropertiesProps } from '../components/HtmlTag/properties/interfaces'
+import type { AccordionAddItemProps } from '../components/HtmlTag/AccordionAddItem'
 import type { HeadEditorProps } from '../components/Head/HeadEditor'
 import type { AddWidgetCatalogProps } from '../ui/AddWidgetButton/AddWidgetModal/AddWidgetCatalog'
 import type { LmsFrontRedactorStateEditorProps } from '../hooks/useRedactorComponentInit/RedactorComponentWrapper/StateEditor/interfaces'
@@ -52,6 +53,12 @@ export type EditorChrome = {
    * Каталог «Добавить элемент» пустой секции
    */
   SectionAddWidget: React.FC<AddWidgetModalProps>
+
+  /**
+   * «+ Добавить вопрос» в раскрывающемся блоке (isAccordionNode). Необязателен:
+   * без него блок выводится без кнопки
+   */
+  AccordionAddItem?: React.FC<AccordionAddItemProps>
 
   /**
    * Окно кода служебных тегов (Head)

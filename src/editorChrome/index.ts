@@ -11,6 +11,7 @@ import { AddWidgetModal } from '../ui/AddWidgetButton/AddWidgetModal'
 import { ImgProperties } from '../components/HtmlTag/properties/ImgProperties'
 import { ButtonProperties } from '../components/HtmlTag/properties/ButtonProperties'
 import { VideoProperties } from '../components/HtmlTag/properties/VideoProperties'
+import { AccordionAddItem } from '../components/HtmlTag/AccordionAddItem'
 import { HeadEditor } from '../components/Head/HeadEditor'
 import { AddWidgetCatalog } from '../ui/AddWidgetButton/AddWidgetModal/AddWidgetCatalog'
 import LmsFrontRedactorStateEditor from '../hooks/useRedactorComponentInit/RedactorComponentWrapper/StateEditor'
@@ -37,6 +38,7 @@ export const editorChrome: EditorChrome = {
   HtmlTagContentEditable,
   ContentEditableProxy: EditableContentProxy,
   SectionAddWidget: AddWidgetModal,
+  AccordionAddItem,
   HeadEditor,
   properties: {
     Img: ImgProperties,

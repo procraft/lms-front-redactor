@@ -13,7 +13,7 @@ import { AddWidgetModalContext } from './Context'
 import { AddWidgetButtonButtonProps } from './buttons/interfaces'
 import { SECTION_LAYOUTS } from '../../../hooks/useRedactorComponentInit/RedactorComponentWrapper/AddBlockModal2/layouts'
 import { AddBlockModal2ButtonStyled } from '../../../hooks/useRedactorComponentInit/RedactorComponentWrapper/AddBlockModal2/Button/styles'
-import { Section } from '../../../components/Section'
+import { LayoutPreview } from '../../../hooks/useRedactorComponentInit/RedactorComponentWrapper/AddBlockModal2/LayoutPreview'
 import { AddWidgetCatalogStyled } from './styles'
 
 export type AddWidgetCatalogProps = {
@@ -66,6 +66,33 @@ const CatalogTab = {
 
 const noop = () => undefined
 
+/**
+ * Стрелки переводят фокус между пунктами меню каталога (role="menu")
+ */
+function onMenuKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+  const step =
+    event.key === 'ArrowDown' || event.key === 'ArrowRight'
+      ? 1
+      : event.key === 'ArrowUp' || event.key === 'ArrowLeft'
+      ? -1
+      : 0
+
+  if (!step) {
+    return
+  }
+
+  const items = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')
+  )
+  const index = items.indexOf(document.activeElement as HTMLElement)
+  const next = items[(index + step + items.length) % items.length]
+
+  if (next) {
+    event.preventDefault()
+    next.focus()
+  }
+}
+
 const EMPTY_OBJECT: RedactorComponentObject = {
   name: 'Section',
   component: 'Section',
@@ -102,7 +129,12 @@ export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
     }
 
     return (
-      <div role="secondaryButtons" className="vidgets">
+      <div
+        role="menu"
+        aria-label="Элементы"
+        className="vidgets"
+        onKeyDown={onMenuKeyDown}
+      >
         <EditorBlockTitleH1 {...props} />
         <EditorBlockTitleH2 {...props} />
         <EditorBlockText {...props} />
@@ -152,26 +184,24 @@ export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
     }
 
     return (
-      <div className="layouts">
+      <div
+        className="layouts"
+        role="menu"
+        aria-label="Раскладки"
+        onKeyDown={onMenuKeyDown}
+      >
         {SECTION_LAYOUTS.map(({ title, component }, index) => (
           <AddBlockModal2ButtonStyled
             key={index}
             as="button"
             type="button"
             title={title}
-            role="addLayout"
+            role="menuitem"
             value={index}
             onClick={onLayoutClick}
           >
             <span className="caption">{title}</span>
-            <Section
-              inEditMode={false}
-              updateObject={noop}
-              wrapperContainer={undefined}
-              object={component}
-              isDirty={undefined}
-              updateTemplate={undefined}
-            />
+            <LayoutPreview component={component} />
           </AddBlockModal2ButtonStyled>
         ))}
       </div>

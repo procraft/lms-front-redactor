@@ -237,7 +237,11 @@ describe('ButtonProperties', () => {
           components: [],
         },
       ],
-      props: { tag: 'button', style: {}, 'data-href': LONG_URL },
+      props: {
+        tag: 'button',
+        style: {},
+        'data-href': LONG_URL,
+      },
     })
 
     fireEvent.change(screen.getByPlaceholderText('Например, 16px'), {
@@ -268,9 +272,70 @@ describe('ButtonProperties', () => {
     expect(updateObject).toHaveBeenLastCalledWith(
       object,
       expect.objectContaining({
-        props: { tag: 'button', style: {}, 'data-href': '/about' },
+        props: {
+          tag: 'button',
+          style: {},
+          'data-href': '/about',
+        },
       })
     )
+  })
+
+  it('offers «open in a new tab» only for a new link button', () => {
+    renderForm(<ButtonProperties object={button()} updateObject={jest.fn()} />)
+
+    expect(screen.queryByLabelText('Открывать в новой вкладке')).toBeNull()
+  })
+
+  it('turns «open in a new tab» on and off', () => {
+    const updateObject = jest.fn()
+    const plain = button()
+    const object = {
+      ...plain,
+      props: { ...plain.props, 'data-lms-link-button': 'true' },
+    }
+
+    const first = renderForm(
+      <ButtonProperties object={object} updateObject={updateObject} />
+    )
+
+    const checkbox = screen.getByLabelText(
+      'Открывать в новой вкладке'
+    ) as HTMLInputElement
+
+    expect(checkbox.checked).toBe(false)
+
+    fireEvent.click(checkbox)
+
+    expect(updateObject).toHaveBeenLastCalledWith(object, {
+      props: {
+        tag: 'button',
+        style: {},
+        'data-lms-link-button': 'true',
+        'data-lms-new-tab': 'true',
+      },
+    })
+
+    const withNewTab = {
+      ...object,
+      props: { ...object.props, 'data-lms-new-tab': 'true' },
+    }
+
+    first.unmount()
+    renderForm(
+      <ButtonProperties object={withNewTab} updateObject={updateObject} />
+    )
+
+    const checked = screen.getByLabelText(
+      'Открывать в новой вкладке'
+    ) as HTMLInputElement
+
+    expect(checked.checked).toBe(true)
+    fireEvent.click(checked)
+
+    expect(updateObject).toHaveBeenLastCalledWith(withNewTab, {
+      props: { tag: 'button', style: {}, 'data-lms-link-button': 'true' },
+    })
   })
 
   it('shows a long link as is', () => {

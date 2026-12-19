@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { AddWidgetModalButtonStyled } from '../../styles'
 import { AddWidgetButtonButtonProps } from '../interfaces'
+import { LINK_BUTTON_PROP } from '../../../../../helpers/buttonLink'
 
 export const AddButtonWidgetButton: React.FC<AddWidgetButtonButtonProps> = ({
   closeHandler,
@@ -25,6 +26,10 @@ export const AddButtonWidgetButton: React.FC<AddWidgetButtonButtonProps> = ({
         component: 'HtmlTag',
         props: {
           role: 'contentButton',
+          /**
+           * С адресом выводится ссылкой <a href> (helpers/buttonLink)
+           */
+          [LINK_BUTTON_PROP]: 'true',
           style: {
             fontFamily: 'Inter',
             fontStyle: 'normal',

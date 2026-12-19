@@ -17,8 +17,11 @@ import {
   RedactorComponentWrapperGlobalStyled,
   WRAPPER_ATTRIBUTE,
   WRAPPER_STATE_ATTRIBUTE,
+  WRAPPER_TITLE_BELOW_ATTRIBUTE,
   WRAPPER_TITLE_INSIDE_ATTRIBUTE,
 } from './styles'
+import { getChromePlacement } from './chromePlacement'
+import { readCanvasInsets } from '../../../ui/Modal2/shellPosition'
 import { RedactorComponentWrapperHTMLEditor } from './HtmlEditor'
 import { RedactorComponentWrapperToolbar } from './ui/Toolbar'
 import {
@@ -55,7 +58,6 @@ const NARROW_WIDTH = 340
  * Ширина тулбара блока, пока он ещё не отрисован
  */
 const TOOLBAR_WIDTH = 300
-const WRAPPER_TITLE_HEIGHT = 30
 
 /**
  * Враппер для компонентов редактора.
@@ -239,15 +241,6 @@ export const RedactorComponentWrapper: React.FC<
       Object.assign(wrapper.style, style)
 
       /**
-       * У верхнего края окна ярлыку и тулбару над рамкой нет места:
-       * переносим их внутрь рамки
-       */
-      wrapper.toggleAttribute(
-        WRAPPER_TITLE_INSIDE_ATTRIBUTE,
-        top < WRAPPER_TITLE_HEIGHT
-      )
-
-      /**
        * У узкого элемента (кнопка, картинка) тулбар шире самого элемента:
        * ставим его от левого края над ярлыком, иначе он уезжает влево за экран
        */
@@ -255,7 +248,7 @@ export const RedactorComponentWrapper: React.FC<
         '[data-redactor--wrapper-title]'
       )
       const buttons = wrapper.querySelector<HTMLElement>(
-        '.redactor-wrapper-buttons'
+        '[role=redactor-wrapper-buttons]'
       )
 
       /**
@@ -265,10 +258,38 @@ export const RedactorComponentWrapper: React.FC<
       const rowWidth =
         (title?.scrollWidth ?? 0) + (buttons?.offsetWidth || TOOLBAR_WIDTH) + 32
 
+      const narrow = width < Math.max(NARROW_WIDTH, rowWidth)
+
+      wrapper.toggleAttribute(NARROW_WRAPPER_ATTRIBUTE, narrow)
+
+      /**
+       * Ярлык и тулбар стоят снаружи рамки, чтобы не закрывать текст и метку
+       * «Скрыто»: над рамкой, без места сверху — под ней, у элемента выше
+       * экрана — внутри, у видимого верхнего края
+       */
+      const placement = getChromePlacement({
+        top,
+        bottom: top + height,
+        narrow,
+        viewportHeight: window.innerHeight,
+        insets: readCanvasInsets(),
+      })
+
       wrapper.toggleAttribute(
-        NARROW_WRAPPER_ATTRIBUTE,
-        width < Math.max(NARROW_WIDTH, rowWidth)
+        WRAPPER_TITLE_INSIDE_ATTRIBUTE,
+        placement.side === 'inside'
       )
+      wrapper.toggleAttribute(
+        WRAPPER_TITLE_BELOW_ATTRIBUTE,
+        placement.side === 'below'
+      )
+      wrapper.style.setProperty(
+        '--redactor-inside-offset',
+        `${placement.insideOffset}px`
+      )
+
+      const insets = readCanvasInsets()
+      const viewportWidth = document.documentElement.clientWidth
 
       /**
        * В узком режиме тулбар идёт от левого края элемента и у правого края
@@ -278,12 +299,39 @@ export const RedactorComponentWrapper: React.FC<
         left +
         (buttons?.offsetWidth || TOOLBAR_WIDTH) +
         8 -
-        document.documentElement.clientWidth
+        (viewportWidth - insets.right)
 
       wrapper.style.setProperty(
         '--redactor-toolbar-shift',
         `${overflow > 0 ? -overflow : 0}px`
       )
+
+      /**
+       * Широкий элемент правее видимой части холста (панель свойств v2):
+       * тулбар у правого края держим в пределах экрана
+       */
+      const rightOverflow = left + width - (viewportWidth - insets.right)
+
+      wrapper.style.setProperty(
+        '--redactor-toolbar-right',
+        `${Math.max(rightOverflow, 0) + 14}px`
+      )
+    }
+
+    /**
+     * Пересчёт не чаще кадра: наблюдатели срабатывают пачками
+     */
+    let frame = 0
+
+    const scheduleRect = () => {
+      if (frame) {
+        return
+      }
+
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        setRect()
+      })
     }
 
     /**
@@ -303,23 +351,50 @@ export const RedactorComponentWrapper: React.FC<
      * Слушаем все изменения на документе,
      * чтобы ресайзить враппер
      */
-    const mutationObserver = new MutationObserver((_changes, _observer) => {
-      setRect()
-    })
+    const mutationObserver = new MutationObserver(scheduleRect)
 
     // Start observing the target node for configured mutations
     mutationObserver.observe(container, config)
 
-    window.addEventListener('resize', setRect)
+    /**
+     * Плашка версии, публикация и панели оболочки сдвигают сайт отступами
+     * html и меняют размер холста, не трогая содержимое container
+     */
+    mutationObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['style', 'class'],
+    })
+
+    const resizeObserver =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(scheduleRect)
+
+    resizeObserver?.observe(element)
+    resizeObserver?.observe(document.documentElement)
+
+    if (container !== document.documentElement) {
+      resizeObserver?.observe(container)
+    }
+
+    window.addEventListener('resize', scheduleRect)
 
     // true - handle any scrolls, not event window
     window.addEventListener('scroll', setRect, true)
 
+    /**
+     * Сдвиг с анимацией: позиция окончательна только после неё
+     */
+    document.addEventListener('transitionend', scheduleRect, true)
+
     return () => {
+      window.cancelAnimationFrame(frame)
       container.removeChild(wrapper)
       mutationObserver.disconnect()
-      window.removeEventListener('resize', setRect)
-      window.removeEventListener('scroll', setRect)
+      resizeObserver?.disconnect()
+      window.removeEventListener('resize', scheduleRect)
+      window.removeEventListener('scroll', setRect, true)
+      document.removeEventListener('transitionend', scheduleRect, true)
     }
   }, [container, element, wrapper])
 

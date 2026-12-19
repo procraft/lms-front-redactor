@@ -20,6 +20,10 @@ the chrome boundary, selection or tree operations.
   (see «Selection, moving and empty sections»).
 - With `shell === 'v2'` settings windows must not open; the app panel shows the form
   (see «Property forms»).
+- HtmlTag elements do not carry `data-redactor--component` in the DOM: edit-mode CSS for them
+  must not rely on that attribute (see «Catalog fillers, link buttons, accordion»).
+- A render component must not add children to void tags (`img`, `br`): an editor-only extra
+  child turns into `[null, …]` and React throws (see «Catalog fillers, link buttons, accordion»).
 
 ## Editor chrome injection
 
@@ -216,3 +220,38 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   saved block (`object.id`) keeps the generic label: its `name` is the template's name, shared by
   every copy. Other components ignore `name`: templates give HtmlTag technical names (`Row`,
   `Flex Row`, `CSS Inline`).
+
+## Catalog fillers, link buttons, accordion
+
+- **Empty text from the catalog** («Текст», «Заголовок», «Подзаголовок») has no text node: the
+  element carries `PLACEHOLDER_NODE_PROP` (`data-lms-placeholder`, `helpers/placeholderNode`) and
+  `LmsFrontRedactorGlobalStyle` (edit mode only) draws it with `:empty::before` of zero width, so
+  the caret stays at the line start. `HtmlTag` drops the attribute outside edit mode and
+  `useRedactorRenderComponents` skips an empty marked node for visitors. Older filler texts
+  (buttons, accordion «Вопрос N») are still selected whole on edit start (`isPlaceholderText`).
+- **Link button**: a catalog button carries `LINK_BUTTON_PROP` (`helpers/buttonLink`). With
+  `data-href` it renders `<a href>` (`NEW_TAB_PROP` adds `target=_blank rel=noopener`), visitors
+  get no `data-lms-*`/`data-href`. In edit mode a marked button is always `<a>`: switching tag while
+  the owner types the address would remount the element and drop the selection. The model tag stays
+  `button` (form, labels, toolbar unchanged). Buttons without the marker (all older content) keep
+  `<button>` + click JS; the form never adds the marker and shows «Открывать в новой вкладке» only
+  for marked buttons.
+- **Accordion** (`helpers/accordion`): the catalog block has `ACCORDION_INITIAL_ITEMS` items.
+  `HtmlTag` renders `editorChrome.AccordionAddItem` («+ Добавить вопрос», `EDITOR_ONLY_ATTRIBUTE`)
+  inside an `isAccordionNode` block in edit mode only; it listens to the native click and stops it,
+  otherwise the block's own selection handler (on the DOM node, before React) takes the click.
+  `appendAccordionItem` copies the last item's look without `id`/«Скрыть».
+- **Toolbar and label** sit outside the frame (`chromePlacement.getChromePlacement`): above, below
+  when the shell top bar (`html` padding) leaves no room, inside at the visible top only for a frame
+  taller than the screen. Positions are recomputed on container mutations, `html` style/class
+  changes (version banner, shell panels), `ResizeObserver` on the element/container/`html`, scroll,
+  resize and `transitionend`.
+- **Hover label** clears on `mouseleave` (unless the pointer went to the element's own wrapper
+  buttons) and when another element becomes active.
+- **Layout schemes** in the catalog panel are `AddBlockModal2/LayoutPreview` (plain grid divs), not
+  `Section`: the v2 panel is outside the editor context, where `Section` renders no columns.
+- **Catalog items** are `role="menuitem"` in `role="menu"`: `AddWidgetModalButtonStyled` sets the
+  role through `attrs`, which overrides older test roles (`addButton`, `addImage`) and the app's
+  buttons; arrow keys move focus.
+- **«Для верстальщика»** (`StateEditor`) in v2 is placed inside the canvas above the shell panels
+  (`getV2CanvasFrame`); v1 keeps the full-screen window.

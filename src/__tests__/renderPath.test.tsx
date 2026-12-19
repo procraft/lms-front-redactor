@@ -327,4 +327,109 @@ describe('render path', () => {
       expect(html).toContain('Рядом')
     })
   })
+
+  it('visitor output: placeholders, link buttons, accordion', () => {
+    jest.isolateModules(() => {
+      /* eslint-disable @typescript-eslint/no-var-requires */
+      const { default: LmsFrontRedactor } = require('..')
+      const {
+        default: getRedactorObjectComponent,
+      } = require('../hooks/RedactorObjectRender')
+      /* eslint-enable @typescript-eslint/no-var-requires */
+
+      const text = (value: string) => ({
+        name: 'HtmlTag',
+        component: 'HtmlTag',
+        props: { text: value },
+        components: [],
+      })
+
+      const tag = (
+        props: Record<string, unknown>,
+        components: unknown[] = []
+      ) => ({ name: 'HtmlTag', component: 'HtmlTag', props, components })
+
+      const object = {
+        name: 'Section',
+        component: 'Section',
+        props: {},
+        components: [
+          tag({ tag: 'p', 'data-lms-placeholder': 'Напишите здесь текст…' }),
+          tag({ tag: 'h2', 'data-lms-placeholder': 'Подзаголовок' }, [
+            text('Написанный'),
+          ]),
+          tag({ tag: 'button', 'data-href': '/old' }, [text('Старая')]),
+          tag(
+            {
+              tag: 'button',
+              'data-href': '#zapis',
+              'data-lms-link-button': 'true',
+              'data-lms-new-tab': 'true',
+            },
+            [text('Новая')]
+          ),
+          tag({ tag: 'button', 'data-lms-link-button': 'true' }, [
+            text('Без адреса'),
+          ]),
+          tag({ tag: 'div', role: 'accordion', class: 'lms-accordion' }, [
+            tag({ tag: 'div', role: 'spoiler', class: 'lms-accordion__item' }),
+          ]),
+        ],
+      }
+
+      const html = renderToString(
+        <LmsFrontRedactor
+          object={object}
+          inEditMode={false}
+          updateObject={jest.fn()}
+          getRedactorObjectComponent={getRedactorObjectComponent}
+          objectTemplates={[]}
+          linksList={undefined}
+          showHiddenTags={false}
+        />
+      )
+
+      expect(html).not.toContain('Напишите здесь текст')
+      expect(html).not.toContain('<p')
+      expect(html).not.toContain('data-lms-placeholder')
+      expect(html).toContain('Написанный')
+      expect(html).toMatch(/<button[^>]*data-href="\/old"[^>]*>Старая<\/button>/)
+      expect(html).toMatch(
+        /<a[^>]*href="#zapis"[^>]*target="_blank"[^>]*rel="noopener"[^>]*>Новая<\/a>/
+      )
+      expect(html).not.toContain('data-lms-link-button="true" data-href="#zapis"')
+      expect(html).not.toMatch(/<a[^>]*data-lms-/)
+      expect(html).toMatch(/<button[^>]*>Без адреса<\/button>/)
+      expect(html).not.toContain('Добавить вопрос')
+
+      /**
+       * В правке новая кнопка — <a> и без адреса: элемент не пересоздаётся,
+       * пока вводят адрес; старая кнопка остаётся <button>
+       */
+      const { container } = render(
+        <LmsFrontRedactor
+          object={object}
+          inEditMode
+          updateObject={jest.fn()}
+          getRedactorObjectComponent={getRedactorObjectComponent}
+          objectTemplates={[]}
+          linksList={undefined}
+          showHiddenTags={false}
+        />
+      )
+
+      const byText = (value: string) =>
+        Array.from(container.querySelectorAll('a, button')).find(
+          (node) => node.textContent === value
+        )
+
+      expect(byText('Без адреса')?.tagName).toBe('A')
+      expect(byText('Старая')?.tagName).toBe('BUTTON')
+      expect(
+        container.querySelector('[data-lms-placeholder]')?.getAttribute(
+          'data-lms-placeholder'
+        )
+      ).toBe('Напишите здесь текст…')
+    })
+  })
 })

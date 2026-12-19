@@ -76,15 +76,21 @@ export const WRAPPER_ATTRIBUTE = 'data-redactor--wrapper'
 export const WRAPPER_STATE_ATTRIBUTE = 'data-redactor--wrapper-state'
 export const WRAPPER_TITLE_INSIDE_ATTRIBUTE =
   'data-redactor--wrapper-title-inside'
+export const WRAPPER_TITLE_BELOW_ATTRIBUTE = 'data-redactor--wrapper-title-below'
 
 export const RedactorComponentWrapperStyled = styled.div`
   height: 100%;
   white-space: nowrap;
 
+  /*
+   * Тулбар снаружи рамки с зазором 4 px: над ней (по умолчанию), под ней
+   * (сверху нет места) или внутри у видимого края (элемент во весь экран).
+   * Место выбирает getChromePlacement.
+   */
   ${RedactorComponentWrapperButtonsStyled} {
     position: absolute;
-    bottom: calc(100% - 5px);
-    right: 14px;
+    bottom: calc(100% + 4px);
+    right: var(--redactor-toolbar-right, 14px);
     display: flex;
   }
 
@@ -99,15 +105,26 @@ export const RedactorComponentWrapperStyled = styled.div`
     }
   }
 
+  [${WRAPPER_TITLE_BELOW_ATTRIBUTE}] & ${RedactorComponentWrapperButtonsStyled} {
+    bottom: auto;
+    top: calc(100% + 4px);
+  }
+
+  [${WRAPPER_TITLE_BELOW_ATTRIBUTE}][${NARROW_WRAPPER_ATTRIBUTE}]
+    &
+    ${RedactorComponentWrapperButtonsStyled} {
+    top: calc(100% + 26px);
+  }
+
   [${WRAPPER_TITLE_INSIDE_ATTRIBUTE}] & ${RedactorComponentWrapperButtonsStyled} {
     bottom: auto;
-    top: 4px;
+    top: calc(var(--redactor-inside-offset, 0px) + 4px);
   }
 
   [${WRAPPER_TITLE_INSIDE_ATTRIBUTE}][${NARROW_WRAPPER_ATTRIBUTE}]
     &
     ${RedactorComponentWrapperButtonsStyled} {
-    top: 100%;
+    top: calc(var(--redactor-inside-offset, 0px) + 26px);
   }
 
   button {
@@ -187,8 +204,14 @@ export const RedactorComponentWrapperGlobalStyled = createGlobalStyle`
 
     &[${WRAPPER_TITLE_INSIDE_ATTRIBUTE}] > [data-redactor--wrapper-title] {
       bottom: auto;
-      top: 0;
+      top: var(--redactor-inside-offset, 0px);
       border-radius: 0 0 3px 0;
+    }
+
+    &[${WRAPPER_TITLE_BELOW_ATTRIBUTE}] > [data-redactor--wrapper-title] {
+      bottom: auto;
+      top: 100%;
+      border-radius: 0 0 3px 3px;
     }
 
     &[${WRAPPER_STATE_ATTRIBUTE}='hovered'] {

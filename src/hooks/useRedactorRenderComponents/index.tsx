@@ -17,6 +17,7 @@ import {
 } from './ParentContext'
 import { hideUndoToastOf } from '../../ui/UndoToast'
 import { isHiddenNode } from '../../helpers/hiddenNode'
+import { isEmptyPlaceholderNode } from '../../helpers/placeholderNode'
 
 /**
  * В цикле выводим дочерние компоненты
@@ -180,6 +181,14 @@ const useRedactorRenderComponents = ({
        * (EditModeStyle). Обычный атрибут hidden выводится как есть.
        */
       if (!inEditMode && isHiddenNode(next)) {
+        return curr
+      }
+
+      /**
+       * Заготовка из каталога без текста: в правке видна подсказка, посетителю
+       * пустой абзац или заголовок не нужен
+       */
+      if (!inEditMode && isEmptyPlaceholderNode(next)) {
         return curr
       }
 

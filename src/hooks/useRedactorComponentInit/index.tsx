@@ -26,6 +26,7 @@ import {
 import {
   ComponentWrapperProps,
   useRedactorComponentInitProps,
+  RedactorHtmlElement,
 } from './interfaces'
 import {
   getSelectionTarget,
@@ -136,6 +137,46 @@ const useRedactorComponentInit = ({
       global.document.removeEventListener('redactorComponentHovered', onHovered)
     }
   }, [context?.inEditMode, element])
+
+  /**
+   * Подпись наведения не залипает: снимаем её, когда курсор ушёл с элемента
+   * (кроме перехода на его же кнопки в обёртке) и когда выделен другой элемент
+   */
+  useEffect(() => {
+    if (!element || !context?.inEditMode || !hovered) {
+      return
+    }
+
+    const wrapper = (element as RedactorHtmlElement).redactorComponentWrapper
+
+    const isOwnChrome = (target: EventTarget | null) =>
+      target instanceof Node &&
+      (element.contains(target) || !!wrapper?.contains(target))
+
+    const onLeave = (event: MouseEvent) => {
+      if (!isOwnChrome(event.relatedTarget)) {
+        hoveredSetter(false)
+      }
+    }
+
+    const onActive = (event: Event) => {
+      const { detail } = event as CustomEvent<RedactorComponentActiveEventDetail>
+
+      if (detail?.element !== element) {
+        hoveredSetter(false)
+      }
+    }
+
+    element.addEventListener('mouseleave', onLeave)
+    wrapper?.addEventListener('mouseout', onLeave)
+    global.document.addEventListener('redactorComponentActive', onActive)
+
+    return () => {
+      element.removeEventListener('mouseleave', onLeave)
+      wrapper?.removeEventListener('mouseout', onLeave)
+      global.document.removeEventListener('redactorComponentActive', onActive)
+    }
+  }, [context?.inEditMode, element, hovered])
 
   /**
    * Здесь сбрасываем все возможные артифакты,

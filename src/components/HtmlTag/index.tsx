@@ -8,6 +8,13 @@ import { redactor2ComponentAttributes } from '../../styles'
 import { RawHtmlTag } from './RawHtmlTag'
 import { isValidTagName, normalizeStyleProp } from './helpers'
 import { LmsFrontRedactorContext } from '../../Context'
+import { PLACEHOLDER_NODE_PROP } from '../../helpers/placeholderNode'
+import {
+  getLinkButtonAttributes,
+  isLinkButton,
+  omitLinkButtonProps,
+} from '../../helpers/buttonLink'
+import { isAccordionNode } from '../../helpers/accordion'
 
 export const HtmlTag: RedactorComponent = ({
   object,
@@ -43,8 +50,21 @@ export const HtmlTag: RedactorComponent = ({
     className: componentClassName,
     query: _query,
     first: _first,
-    ...rawTagProps
+    [PLACEHOLDER_NODE_PROP]: placeholder,
+    ...ownTagProps
   } = object.props
+
+  /**
+   * Подсказка пустого текста нужна только в правке (её показывает CSS)
+   */
+  const rawTagProps = useMemo(
+    () =>
+      inEditMode && placeholder
+        ? { ...ownTagProps, [PLACEHOLDER_NODE_PROP]: placeholder }
+        : ownTagProps,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [object.props, inEditMode]
+  )
 
   /**
    * Строковый style из HTML роняет React, поэтому переводим его в объект
@@ -283,6 +303,28 @@ export const HtmlTag: RedactorComponent = ({
      * Если у компонента есть props.children, то выводим props.children
      */
 
+    /**
+     * Новая кнопка с адресом — ссылка `<a href>` (см. helpers/buttonLink).
+     * В правке новая кнопка — `<a>` и без адреса, служебные признаки остаются.
+     */
+    const linkButton =
+      tagLower === 'button' ? getLinkButtonAttributes(object.props) : null
+
+    if (
+      linkButton ||
+      (inEditMode && tagLower === 'button' && isLinkButton(object.props))
+    ) {
+      return (
+        <a
+          ref={ref as React.LegacyRef<HTMLAnchorElement> | undefined}
+          {...(inEditMode ? tagPropsExt : omitLinkButtonProps(tagPropsExt))}
+          {...linkButton}
+        >
+          {object.props.children || childrenContent}
+        </a>
+      )
+    }
+
     // Добавила пустой обьект для хранения функции
     let clickProp = {}
     // Проверяем тег элемента
@@ -299,6 +341,13 @@ export const HtmlTag: RedactorComponent = ({
       }
     }
 
+    /**
+     * «+ Добавить вопрос» после последнего пункта раскрывающегося блока:
+     * только в правке, из хрома
+     */
+    const AccordionAddItem =
+      inEditMode && isAccordionNode(object) ? chrome?.AccordionAddItem : undefined
+
     return (
       <Tag
         // @ts-expect-error
@@ -307,7 +356,14 @@ export const HtmlTag: RedactorComponent = ({
         // Добавляем клик
         {...clickProp}
       >
-        {object.props.children || childrenContent}
+        {AccordionAddItem ? (
+          <>
+            {object.props.children || childrenContent}
+            <AccordionAddItem object={object} updateObject={updateObject} />
+          </>
+        ) : (
+          object.props.children || childrenContent
+        )}
       </Tag>
     )
   }, [
@@ -325,6 +381,7 @@ export const HtmlTag: RedactorComponent = ({
     element,
     tagsDisabled,
     editors,
+    chrome,
   ])
 
   // TODO: Было: Пока отключил этот перехватчик, но надо будет понаблюдать (за кнопками, селектами и т.п.)

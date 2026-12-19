@@ -1,3 +1,4 @@
+import type React from 'react'
 import styled from 'styled-components'
 import { Modal2 } from '../../Modal2'
 import { Modal2ContentStyled } from '../../Modal2/styles'
@@ -47,7 +48,15 @@ export const AddWidgetModalStyled = styled(Modal2)`
   }
 `
 
-export const AddWidgetModalButtonStyled = styled.button`
+/**
+ * Пункт каталога: role="menuitem" в контейнере role="menu". Перебивает
+ * прежние служебные role (addButton, addImage…) и у кнопок приложения.
+ * Доступное имя — текст пункта (иконки без текста).
+ */
+export const AddWidgetModalButtonStyled = styled.button.attrs(() => ({
+  role: 'menuitem' as React.AriaRole,
+  type: 'button' as 'button' | 'submit' | 'reset',
+}))`
   display: flex;
   align-items: center;
   cursor: pointer;

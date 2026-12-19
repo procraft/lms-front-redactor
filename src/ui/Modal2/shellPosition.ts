@@ -84,3 +84,23 @@ export function readCanvasInsets(): CanvasInsets {
     left: px(style.paddingLeft),
   }
 }
+
+/**
+ * Окно во весь холст (fixed): от отступов html с запасом 8 px и над панелями
+ * оболочки. Для окон, которые в v1 занимают весь экран («Для верстальщика»).
+ */
+export function getV2CanvasFrame(insets: CanvasInsets): {
+  top: number
+  right: number
+  bottom: number
+  left: number
+  zIndex: number
+} {
+  return {
+    top: insets.top + GAP,
+    right: insets.right + GAP,
+    bottom: insets.bottom + GAP,
+    left: insets.left + GAP,
+    zIndex: V2_MODAL_Z_INDEX,
+  }
+}

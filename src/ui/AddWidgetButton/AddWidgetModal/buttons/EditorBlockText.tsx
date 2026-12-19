@@ -2,6 +2,7 @@ import React, { useMemo } from 'react'
 import { CustomBlockButton } from './CustomBlock'
 import { AddWidgetButtonButtonProps } from './interfaces'
 import { RedactorComponentObject } from '../../../..'
+import { PLACEHOLDER_NODE_PROP } from '../../../../helpers/placeholderNode'
 import { IconText } from './buttonIcons'
 
 export const EditorBlockText = (props: AddWidgetButtonButtonProps) => {
@@ -27,21 +28,13 @@ export const EditorBlockText = (props: AddWidgetButtonButtonProps) => {
         component: 'HtmlTag',
         props: {
           tag: 'p',
+          [PLACEHOLDER_NODE_PROP]: 'Напишите здесь текст…',
           style: {
             fontSize: '16px',
             fontWeight: '400',
           }
         },
-        components: [
-          {
-            name: 'HtmlTag',
-            component: 'HtmlTag',
-            props: {
-              text: 'Напишите здесь текст…',
-            },
-            components: [],
-          },
-        ],
+        components: [],
       },
     ],
   }

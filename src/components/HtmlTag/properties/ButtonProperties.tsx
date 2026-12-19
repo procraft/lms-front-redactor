@@ -7,6 +7,7 @@ import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
 import { PickSiteFileButton } from '../../../ui/PickSiteFileButton'
 import { HtmlTagPropertiesProps } from './interfaces'
 import { PropertiesLayout } from './styles'
+import { isLinkButton, NEW_TAB_PROP } from '../../../helpers/buttonLink'
 
 const PRESET_COLORS = [
   '#2563eb',
@@ -114,6 +115,21 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
     [setLink]
   )
 
+  const newTab = !!object.props[NEW_TAB_PROP]
+
+  const onChangeNewTab = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const props = { ...object.props }
+
+      delete props[NEW_TAB_PROP]
+
+      updateObject(object, {
+        props: event.target.checked ? { ...props, [NEW_TAB_PROP]: 'true' } : props,
+      })
+    },
+    [object, updateObject]
+  )
+
   const context = useContext(LmsFrontRedactorContext)
 
   const pages = useMemo(
@@ -177,6 +193,17 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
                 </option>
               ))}
             </select>
+          </label>
+        ) : null}
+        {/* Только у новой кнопки-ссылки: старая выводится <button> с JS */}
+        {isLinkButton(object.props) ? (
+          <label className="btn-new-tab">
+            <input
+              type="checkbox"
+              checked={newTab}
+              onChange={onChangeNewTab}
+            />
+            Открывать в новой вкладке
           </label>
         ) : null}
         <TextField

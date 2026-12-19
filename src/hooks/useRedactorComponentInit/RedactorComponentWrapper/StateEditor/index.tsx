@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useContext, useMemo, useState } from 'react'
 import ReactDOM from 'react-dom'
 import IconButton from '@mui/material/IconButton'
 import SaveIcon from '@mui/icons-material/Save'
@@ -8,6 +8,11 @@ import { RedactorComponentObject } from '../../../../RedactorComponent/interface
 import { LmsFrontRedactorModalStyled } from '../../../../ui/Modal/styles'
 import LmsFrontRedactorModal from '../../../../ui/Modal'
 import { LmsFrontRedactorStateEditorStyled } from './styles'
+import { LmsFrontRedactorContext } from '../../../../Context'
+import {
+  getV2CanvasFrame,
+  readCanvasInsets,
+} from '../../../../ui/Modal2/shellPosition'
 
 /**
  * Редактор JSON-стейта компонента
@@ -96,27 +101,49 @@ const LmsFrontRedactorStateEditor: React.FC<
 
   const wrapper = document.body
 
+  /**
+   * v2: окно во весь экран уходило под верхнюю панель и рейку оболочки
+   * (крестик закрытия не виден). Ставим его внутрь холста и над панелями.
+   */
+  const isV2 = useContext(LmsFrontRedactorContext)?.shell === 'v2'
+
+  const v2Style = useMemo<React.CSSProperties | undefined>(() => {
+    if (!isV2) {
+      return undefined
+    }
+
+    return getV2CanvasFrame(readCanvasInsets())
+  }, [isV2])
+
+  const modal = (
+    <LmsFrontRedactorModal
+      close={close}
+      title={object.name}
+      buttons={saveButton}
+      style={v2Style}
+      data-redactor--modal
+    >
+      <LmsFrontRedactorStateEditorStyled>
+        <pre
+          // onInput={onInput}
+          ref={contanerRef}
+          contentEditable
+          suppressContentEditableWarning
+        >
+          {initState}
+        </pre>
+      </LmsFrontRedactorStateEditorStyled>
+    </LmsFrontRedactorModal>
+  )
+
   return ReactDOM.createPortal(
     <>
       {errorBar}
-      <LmsFrontRedactorModalStyled>
-        <LmsFrontRedactorModal
-          close={close}
-          title={object.name}
-          buttons={saveButton}
-        >
-          <LmsFrontRedactorStateEditorStyled>
-            <pre
-              // onInput={onInput}
-              ref={contanerRef}
-              contentEditable
-              suppressContentEditableWarning
-            >
-              {initState}
-            </pre>
-          </LmsFrontRedactorStateEditorStyled>
-        </LmsFrontRedactorModal>
-      </LmsFrontRedactorModalStyled>
+      {isV2 ? (
+        modal
+      ) : (
+        <LmsFrontRedactorModalStyled>{modal}</LmsFrontRedactorModalStyled>
+      )}
     </>,
     wrapper
   )

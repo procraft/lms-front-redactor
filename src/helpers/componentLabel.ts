@@ -60,6 +60,12 @@ const ROLE_LABELS: Record<string, string> = {
   'text-block-widget': 'Текстовый блок',
   contentButton: 'Кнопка',
   accordion: 'Раскрывающийся блок',
+  /**
+   * Пункт раскрывающегося блока и его части
+   */
+  spoiler: 'Вопрос',
+  'spoiler-title': 'Текст вопроса',
+  'spoiler-content': 'Ответ',
 }
 
 export const PAGE_ROOT_LABEL = 'Страница'
@@ -246,6 +252,8 @@ export function getComponentPath(chain: readonly TreeObject[]): string {
 const ACCUSATIVE_LABELS: Record<string, string> = {
   Секция: 'секцию',
   Колонка: 'колонку',
+  Вопрос: 'вопрос',
+  Ответ: 'ответ',
 }
 
 /**
