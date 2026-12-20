@@ -59,6 +59,13 @@ the chrome boundary, selection or tree operations.
   makes a 500; known server-side crash causes are guarded in the component itself (`HtmlTag`
   renders only the children for an invalid tag name and converts a string `style` into an object,
   see `src/components/HtmlTag/helpers.ts`).
+- `SavedBlock` checks the resolved template's hidden marker too. The reference in the page
+  can have empty props even when the shared section is hidden.
+- A shared block's edits and in-flight save belong to its id within one `LmsFrontRedactor`
+  (`BlockDraftsContext`). Reordering can remount its entire subtree. Release the draft only
+  after the last subscriber is gone and the replacement has had a chance to subscribe.
+  Saving reports `started(id)` on the save-all event and `key: id` on its result. Only clear
+  the draft if it is still the exact snapshot submitted, so edits made during a request survive.
 - `SavedBlock` carries the ids of its saved-block ancestors in context. A block that is already an
   ancestor, or deeper than `SAVED_BLOCK_MAX_DEPTH` (5, same as the landing's `LINKED_TEMPLATES_MAX_DEPTH`), renders
   nothing (edit mode: «Блок вложен сам в себя»), and its query is not run.
@@ -128,6 +135,8 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   MUI popovers). The hook writes through `object`/`updateObject` props, never through the React
   fiber: a stale fiber erases a block inserted right after typing. New editor windows must
   carry `data-redactor--modal` (`Modal2` does), or a click in them ends text editing.
+  A v2 inspector marked `data-redactor-properties` instead commits text on mouse down or
+  keyboard focus while keeping selection, so the control receives its click and insertion target.
 - **Toolbar** switches to the narrow layout by measured width (label path + buttons), not by a
   fixed threshold, and is shifted by `--redactor-toolbar-shift` to stay inside the window.
 - **Columns on phones**: the layout is an inline `style` grid of the section, so `SectionStyled`
@@ -155,7 +164,7 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
 - `parentOps` comes from `useParentOperationsValue` (no subscription): subscribing every component
   to its parent would re-render the whole page on each edit.
 - `dist/selection/actions`: `requestSelectObject(object)` (the existing
-  `REDACTOR_SELECT_OBJECT_EVENT`, fired after 50 ms so React renders the new tree first) and
+  `REDACTOR_SELECT_OBJECT_EVENT` for mounted nodes, a pending request consumed on mount otherwise) and
   `requestClearSelection()` (same as a click on the site background).
 
 ## Property forms
@@ -202,7 +211,11 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
 - v2 click (`useRedactorComponentInit`): inline formatting inside text
   (`shouldPassSelectionToParent`) leaves the click to its parent, a text block wrapper hands the
   selection to its element; Alt keeps the deepest node. On touch (`helpers/touch`) there is no hover
-  frame and a tap on selected text does not start inline editing.
+  frame and a tap on selected text does not start inline editing. Desktop text clicks pass the
+  pointer position to `useContentEditable2` for direct editing. A range or Alt+F10 opens the
+  formatting toolbar. Leaving without changing the markup must not write an update.
+- In the v2 button inspector a new intent alone leaves the saved href intact. Checking it dispatches
+  `lms-editor-preview-target` on document with `detail.href`; only the host controls preview.
 - v2 Esc: `useContentEditable2` ends text editing first (commit, selection stays), then the active
   `RedactorComponentWrapper` calls `requestSelectParent` (`getParentSelectionTarget`; the page root
   and the site background clear the selection). Inputs, textareas and modals keep their Esc.
@@ -223,6 +236,13 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
 
 ## Catalog fillers, link buttons, accordion
 
+- **New paragraph and heading focus**: both catalog insertion paths pass `'catalog'` to
+  `requestSelectObject`. An active empty paragraph or heading in v2 consumes this one-shot request
+  (`useContentEditable2`), then places the caret after enabling editing. A placeholder alone
+  cannot trigger focus on load, selection, duplication or undo.
+- A newly inserted empty image consumes the same catalog request once in v2. The site library
+  opens when the image is active, even if the inspector is closed. A late choice only updates
+  the original mounted image. Cancelling leaves the selected image available for manual setup.
 - **Empty text from the catalog** («Текст», «Заголовок», «Подзаголовок») has no text node: the
   element carries `PLACEHOLDER_NODE_PROP` (`data-lms-placeholder`, `helpers/placeholderNode`) and
   `LmsFrontRedactorGlobalStyle` (edit mode only) draws it with `:empty::before` of zero width, so

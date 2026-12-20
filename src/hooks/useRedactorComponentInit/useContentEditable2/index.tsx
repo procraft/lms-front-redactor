@@ -6,8 +6,11 @@ import React, {
   useState,
 } from 'react'
 import { LmsFrontRedactorContext } from '../../../Context'
+import { consumeCatalogEdit, requestSelectObject } from '../../../FrontEditor/Context'
+import { isEmptyPlaceholderNode } from '../../../helpers/placeholderNode'
 import { isTouchInteraction } from '../../../helpers/touch'
 import {
+  takeTextClick,
   REDACTOR_START_INLINE_EDIT_EVENT,
   RedactorStartInlineEditEventDetail,
 } from '../../../selection/inlineEdit'
@@ -15,6 +18,10 @@ import { ContentEditorTextToolbar } from '../../../components/ContentEditor/Cont
 import { nodeChildsToEditorComponentObjectComponents } from '../../../components/ContentEditor/ContentProxy/hooks/useContentEditable/helpers/nodeToEditorComponentObject'
 import { getReactFiber } from '../../../helpers/ReactFiber'
 import { isPlaceholderText } from '../../../helpers/componentLabel'
+import { splitParagraphByBlocks } from '../../../helpers/paragraphBlocks'
+import { findComponentInParent } from '../../../helpers/findComponentInParent'
+import { RedactorParentContext } from '../../useRedactorRenderComponents/ParentContext'
+import { RedactorComponentObject } from '../../../RedactorComponent/interfaces'
 import { useContentEditable2Props } from './interfaces'
 
 /**
@@ -52,6 +59,22 @@ function nodeDeepClone(node: ChildNode) {
 const EDITING_CHROME_SELECTOR =
   '[data-redactor--wrapper], [data-redactor--modal], .MuiPopover-root, .MuiModal-root'
 
+/** Count the paragraphs up to the caret using the same rules as the actual
+ * split. An unfocused editor (e.g. after Tab) inserts after the last line. */
+function lineAtCaret(element: HTMLElement, host: RedactorComponentObject, lines: RedactorComponentObject[]) {
+  const selection = window.getSelection()
+  const focus = selection?.focusNode
+  if (!selection || !focus || !element.contains(focus)) return lines[lines.length - 1]
+
+  const prefix = document.createRange()
+  prefix.selectNodeContents(element)
+  if (focus === element) prefix.setEnd(element, selection.focusOffset)
+  else prefix.setEndAfter(focus)
+  const { components = [] } = nodeChildsToEditorComponentObjectComponents(prefix.cloneContents())
+  const count = splitParagraphByBlocks(host, components)?.length ?? 1
+  return lines[Math.max(0, Math.min(count, lines.length) - 1)]
+}
+
 /**
  * Редактирование компонентов в режиме инлайн
  */
@@ -71,11 +94,28 @@ export const useContentEditable2 = ({
   propsRef.current = { object, updateObject }
 
   /**
+   * Родитель абзаца: список из тулбара разбивает абзац на несколько узлов
+   */
+  const parentOperations = useContext(RedactorParentContext)
+  const parentOperationsRef = useRef(parentOperations)
+
+  parentOperationsRef.current = parentOperations
+
+  /**
    * Запись набранного текста в модель; есть, пока текст правится и изменён
    */
-  const commitRef = useRef<(() => void) | null>(null)
+  const commitRef = useRef<((keepSelection?: boolean) => void) | null>(null)
 
-  const [contentEditable, contentEditableSetter] = useState<boolean>(false)
+  /**
+   * Узел, в котором идёт правка. Правка привязана к узлу, а не флагом: после
+   * записи тег может смениться (абзац стал списком), React создаёт новый узел,
+   * и эффекты ниже не должны принять его за начатую правку — иначе они
+   * переносят детей нового узла в клон, и список выходит пустым.
+   */
+  const [editingElement, editingElementSetter] = useState<HTMLElement | null>(
+    null
+  )
+  const contentEditable = !!element && editingElement === element
 
   const v2 = useContext(LmsFrontRedactorContext)?.shell === 'v2'
 
@@ -88,9 +128,32 @@ export const useContentEditable2 = ({
   >(undefined)
 
   /**
+   * Узел, с которого снят клон. Если запись сменила тег (абзац стал списком),
+   * у компонента уже другой узел: восстанавливать в него детей старого нельзя,
+   * иначе новый список останется пустым
+   */
+  const cloneOwnerRef = useRef<HTMLElement | null>(null)
+
+  /**
    * Флаг того, что контент был изменен и надо обновить стейт редактора
    */
   const [contentEdited, contentEditedSetter] = useState<boolean>(false)
+
+  const pointer = useRef<ReturnType<typeof takeTextClick>>()
+  const focusNewParagraph = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (!v2 || !active || !canContentEditable || !element || !object) {
+      return
+    }
+
+    const click = takeTextClick(element)
+    if (click || (isEmptyPlaceholderNode(object) && consumeCatalogEdit(object))) {
+      pointer.current = click
+      focusNewParagraph.current = element
+      editingElementSetter(element)
+    }
+  }, [active, canContentEditable, element, object, v2])
 
   /**
    * Если элемент активен, то по клику переключаем в режим редактирования
@@ -105,11 +168,15 @@ export const useContentEditable2 = ({
        * В v2 касание пальцем правку на месте не открывает: текст правится в
        * листе приложения, «Править на месте» вызывает startInlineEdit
        */
-      if (v2 && isTouchInteraction(event)) {
+      if (v2 && (event.altKey || isTouchInteraction(event))) {
         return
       }
 
-      contentEditableSetter(true)
+      if (v2 && !element.isContentEditable) {
+        pointer.current = { x: event.clientX, y: event.clientY }
+        focusNewParagraph.current = element
+      }
+      editingElementSetter(element)
     }
 
     const onStartInlineEdit = (event: Event) => {
@@ -119,7 +186,7 @@ export const useContentEditable2 = ({
         return
       }
 
-      contentEditableSetter(true)
+      editingElementSetter(element)
 
       /**
        * Фокус — когда атрибут contentEditable уже выставлен
@@ -140,7 +207,7 @@ export const useContentEditable2 = ({
       /**
        * Выключаем режим редактирования
        */
-      contentEditableSetter(false)
+      editingElementSetter(null)
     }
   }, [active, canContentEditable, element, v2])
 
@@ -162,7 +229,7 @@ export const useContentEditable2 = ({
       event.stopPropagation()
 
       commitRef.current?.()
-      contentEditableSetter(false)
+      editingElementSetter(null)
       element.blur()
     }
 
@@ -209,6 +276,7 @@ export const useContentEditable2 = ({
       /**
        * Устанавливаем наш клон в стейт
        */
+      cloneOwnerRef.current = element
       elementCloneSetter(clone)
     }
   }, [contentEditable, element])
@@ -270,6 +338,27 @@ export const useContentEditable2 = ({
 
     element.setAttribute('contentEditable', 'true')
 
+    if (focusNewParagraph.current === element) {
+      focusNewParagraph.current = null
+      element.focus({ preventScroll: true })
+      const selection = window.getSelection()
+      const click = pointer.current
+      pointer.current = undefined
+      // Resolve against the editable clone, never against detached React nodes.
+      const doc = document as Document & {
+        caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null
+      }
+      const caret = click && doc.caretPositionFromPoint?.(click.x, click.y)
+      const range = click && !caret && document.caretRangeFromPoint?.(click.x, click.y)
+      if (caret && element.contains(caret.offsetNode)) {
+        selection?.collapse(caret.offsetNode, caret.offset)
+      } else if (range && element.contains(range.startContainer)) {
+        selection?.collapse(range.startContainer, range.startOffset)
+      } else {
+        selection?.collapse(element, 0)
+      }
+    }
+
     /**
      * Текст-заготовку из каталога выделяем целиком, чтобы его не стирать руками.
      * После текущего клика: браузер ставит курсор по клику позже этого эффекта.
@@ -307,14 +396,22 @@ export const useContentEditable2 = ({
       return
     }
 
-    const onMouseDown = (event: MouseEvent) => {
+    const finishEditing = (event: Event) => {
       const target = event.target
 
       if (!(target instanceof Element) || element.contains(target)) {
         return
       }
 
-      if (target.closest(EDITING_CHROME_SELECTOR)) {
+      // Keep the selection that owns the inspector. Clearing it on mousedown
+      // unmounts its controls before click and loses the catalog insertion point.
+      if (v2 && target.closest('[data-redactor-properties]')) {
+        commitRef.current?.(true)
+        editingElementSetter(null)
+        return
+      }
+
+      if (event.type === 'focusin' || target.closest(EDITING_CHROME_SELECTOR)) {
         return
       }
 
@@ -326,12 +423,14 @@ export const useContentEditable2 = ({
       activeSetter(false)
     }
 
-    document.addEventListener('mousedown', onMouseDown, true)
+    document.addEventListener('mousedown', finishEditing, true)
+    if (v2) document.addEventListener('focusin', finishEditing, true)
 
     return () => {
-      document.removeEventListener('mousedown', onMouseDown, true)
+      document.removeEventListener('mousedown', finishEditing, true)
+      document.removeEventListener('focusin', finishEditing, true)
     }
-  }, [activeSetter, contentEditable, element])
+  }, [activeSetter, contentEditable, element, v2])
 
   /**
    * С первой правкой текста помечаем страницу изменённой, не дожидаясь конца
@@ -359,7 +458,11 @@ export const useContentEditable2 = ({
       return
     }
 
-    const commit = () => {
+    if (cloneOwnerRef.current !== element) {
+      return
+    }
+
+    const commit = (keepSelection = false) => {
       commitRef.current = null
 
       const reactFiber = getReactFiber(element)
@@ -377,6 +480,10 @@ export const useContentEditable2 = ({
            */
           const { components } =
             nodeChildsToEditorComponentObjectComponents(element)
+          const split = splitParagraphByBlocks(currentObject, components ?? [])
+          const selectedLine = keepSelection && split && split.length > 1
+            ? lineAtCaret(element, currentObject, split)
+            : null
 
           /**
            * Восстанавливаем изначальное состояние узла из клона.
@@ -403,12 +510,40 @@ export const useContentEditable2 = ({
             element.appendChild(node)
           }
 
-          /**
-           * Обновляем контент объекта
-           */
-          currentUpdateObject(currentObject, {
-            components,
-          })
+          if (!split) {
+            currentUpdateObject(currentObject, {
+              components,
+            })
+          } else if (split.length <= 1) {
+            currentUpdateObject(
+              currentObject,
+              split[0] ?? { components: [] }
+            )
+          } else {
+            const operations = parentOperationsRef.current
+            const siblings = operations?.getObject().components
+            const index = siblings
+              ? findComponentInParent([...siblings], currentObject, {
+                  silent: true,
+                })
+              : undefined
+
+            if (operations && siblings && index !== undefined) {
+              const next = [...siblings]
+
+              next.splice(index, 1, ...split)
+              if (selectedLine && selectedLine !== split[0]) requestSelectObject(selectedLine)
+              operations.setComponents(next)
+            } else {
+              /**
+               * Без родителя абзац становится div с теми же строками
+               */
+              currentUpdateObject(currentObject, {
+                props: { ...currentObject.props, tag: 'div' },
+                components,
+              })
+            }
+          }
         }
       }
 

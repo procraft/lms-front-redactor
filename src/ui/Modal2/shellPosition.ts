@@ -42,16 +42,23 @@ export type ModalInitialPosition = {
 export function getV2InitialModalPosition(
   insets: CanvasInsets,
   viewport: { width: number; height: number },
-  requested: { left?: number; top?: number } = {}
+  requested: { left?: number; top?: number } = {},
+  avoid?: { rect: Pick<DOMRect, 'top' | 'bottom'>; height: number }
 ): ModalInitialPosition {
   const left = Math.max(
     requested.left ?? MODAL_DEFAULT_POSITION.left,
     insets.left + GAP
   )
-  const top = Math.max(
+  let top = Math.max(
     requested.top ?? MODAL_DEFAULT_POSITION.top,
     insets.top + GAP
   )
+
+  if (avoid && top + avoid.height + GAP > avoid.rect.top) {
+    // Над абзацем тесно. Для длинного блока оставляем окно в пределах холста.
+    const lastTop = viewport.height - insets.bottom - GAP - avoid.height
+    top = Math.max(top, Math.min(avoid.rect.bottom + GAP, lastTop))
+  }
 
   return {
     left,

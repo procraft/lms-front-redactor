@@ -14,6 +14,8 @@ import {
   RedactorComponentHoveredEventDetail,
   RedactorComponentSelectObjectEvent,
   REDACTOR_SELECT_OBJECT_EVENT,
+  consumePendingSelectObject,
+  consumeCatalogEdit,
   requestSelectObject,
   // RedactorComponentClickEvent,
   // RedactorComponentClickEventDetail,
@@ -34,7 +36,9 @@ import {
   isSoleChildWrapper,
   shouldPassSelectionToParent,
 } from '../../helpers/componentsTree'
+import { markTextClick } from '../../selection/inlineEdit'
 import { isTouchInteraction } from '../../helpers/touch'
+import { scrollIntoViewIfNeeded } from '../../helpers/scrollIntoView'
 import { useParentOperationsValue } from '../useRedactorRenderComponents/ParentContext'
 import { editorSelectionStore } from '../../selection/store'
 import {
@@ -275,10 +279,48 @@ const useRedactorComponentInit = ({
   const objectRef = useRef(object)
 
   objectRef.current = object
+  const updateRef = useRef(updateObject)
+  updateRef.current = updateObject
+
+  // A loaded, moved or duplicated image should never open the file picker.
+  useEffect(() => {
+    if (!v2 || !context?.inEditMode || !context.pickFile || !active || !element ||
+        object.props?.tag !== 'img' || object.props.src || !consumeCatalogEdit(object)) {
+      return
+    }
+
+    context.pickFile({ accept: 'image', current: object.props.src }).then((src) => {
+      if (src && element.isConnected && objectRef.current === object) {
+        updateRef.current(object, { props: { ...object.props, src } })
+      }
+    })
+  }, [active, context, element, object, v2])
 
   /**
-   * Выделение по объекту: после перестановки, дублирования и вставки
+   * Выделение по объекту: после перестановки, дублирования и вставки.
+   * Просьбу забирает компонент, который выведен с этим объектом: сразу после
+   * рендера (эффект ниже) или по событию, если объект у него уже был.
    */
+  const selectByRequest = useCallback(() => {
+    if (!element) {
+      return
+    }
+
+    activeSetter(true)
+
+    scrollIntoViewIfNeeded(element)
+  }, [activeSetter, element])
+
+  useEffect(() => {
+    if (!element || !context?.inEditMode) {
+      return
+    }
+
+    if (consumePendingSelectObject(object)) {
+      selectByRequest()
+    }
+  }, [context?.inEditMode, element, object, selectByRequest])
+
   useEffect(() => {
     if (!element || !context?.inEditMode) {
       return
@@ -287,13 +329,13 @@ const useRedactorComponentInit = ({
     const onSelectObject = (event: Event) => {
       const { object } = (event as RedactorComponentSelectObjectEvent).detail
 
-      if (object !== objectRef.current) {
+      if (object !== objectRef.current && (!object.id || object.id !== objectRef.current.id)) {
         return
       }
 
-      activeSetter(true)
-
-      element.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+      if (consumePendingSelectObject(object)) {
+        selectByRequest()
+      }
     }
 
     global.document.addEventListener(
@@ -307,7 +349,7 @@ const useRedactorComponentInit = ({
         onSelectObject
       )
     }
-  }, [activeSetter, context?.inEditMode, element])
+  }, [context?.inEditMode, element, selectByRequest])
 
   /**
    * По клику делаем компонент активным.
@@ -382,6 +424,13 @@ const useRedactorComponentInit = ({
        */
       if (!(v2 && isTouchInteraction(event))) {
         hoveredSetter(true)
+        if (
+          v2 && !event.altKey && objectRef.current.component === 'HtmlTag' &&
+          (getComponentKind(objectRef.current) === 'text' || objectRef.current.props.tag === 'li') &&
+          objectRef.current.props.role !== 'text-block-widget'
+        ) {
+          markTextClick(element, event)
+        }
       }
 
       activeSetter(true)

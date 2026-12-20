@@ -7,6 +7,10 @@ import {
 import useRedactorComponentInit from './hooks/useRedactorComponentInit'
 import useRedactorRenderComponents from './hooks/useRedactorRenderComponents'
 // import getRedactorObjectComponent from './hooks/RedactorObjectRender'
+import {
+  BlockDrafts,
+  BlockDraftsContext,
+} from './hooks/useRedactorRenderComponents/SavedBlock/drafts'
 import { LmsFrontRedactorProps } from './interfaces'
 // import { LmsFrontRedactorStyled } from './styles'
 import { LmsFrontRedactorGlobalStyle } from './styles/GlobalStyle'
@@ -29,6 +33,7 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
   showHiddenTags,
   tagsDisabled,
   pickFile,
+  uploadSiteFile,
   editorChrome,
   shell = 'v1',
 }) => {
@@ -40,10 +45,12 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
       linksList,
       showHiddenTags,
       pickFile,
+      uploadSiteFile,
       editorChrome,
       shell,
     }
   }, [
+    uploadSiteFile,
     editorChrome,
     getRedactorObjectComponent,
     inEditMode,
@@ -109,13 +116,17 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
     )
   }, [object, getRedactorObjectComponent, updateObject, inEditMode, tagsDisabled])
 
+  const drafts = useMemo<BlockDrafts>(() => new Map(), [])
+
   const redactorContent = useMemo(() => {
     return (
       <LmsFrontRedactorContext.Provider value={context}>
-        {content}
+        <BlockDraftsContext.Provider value={drafts}>
+          {content}
+        </BlockDraftsContext.Provider>
       </LmsFrontRedactorContext.Provider>
     )
-  }, [content, context])
+  }, [content, context, drafts])
 
   return useMemo(() => {
     // if (!inEditMode) {

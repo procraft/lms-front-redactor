@@ -5,9 +5,9 @@ import React, {
   useEffect,
   useMemo,
 } from 'react'
-import { useState } from 'react'
+import { clearDraft, useBlockDraft } from './drafts'
+import { isHiddenNode } from '../../../helpers/hiddenNode'
 import {
-  RedactorComponentUpdatedObjectEventDetail,
   RedactorComponentUpdateObjectEventDetail,
 } from '../../../FrontEditor/Context'
 import { useTemplateQuery } from '../../../gql/template'
@@ -22,7 +22,7 @@ import { SavedBlockProps } from './interfaces'
  */
 export const TEMPLATE_SAVE_RESULT_EVENT = 'redactorTemplateSaveResultEvent'
 
-function dispatchTemplateSaveResult(detail: { error?: unknown }) {
+function dispatchTemplateSaveResult(detail: { key: string; error?: unknown }) {
   document.dispatchEvent(
     new CustomEvent(TEMPLATE_SAVE_RESULT_EVENT, { detail })
   )
@@ -82,29 +82,8 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
   object,
   ...other
 }) => {
-  const [dirty, dirtySetter] = useState<typeof object>()
-
-  const unsetDirty = useCallback(() => {
-    /**
-     * При сбросе измененных данных надо выкинуть событие,
-     * чтобы в самом лендинге удалить шаблон из списка измененных в кнопке "Сохранить все"
-     */
-    const updateEvent =
-      new CustomEvent<RedactorComponentUpdatedObjectEventDetail>(
-        'redactorComponentUpdatedObjectEvent',
-        {
-          detail: {
-            object,
-          },
-        }
-      )
-
-    global.document.dispatchEvent(updateEvent)
-
-    dirtySetter(undefined)
-  }, [object])
-
-  const onSave = unsetDirty
+  const draft = useBlockDraft(id)
+  const { dirty } = draft
 
   const updateObject = useCallback<RedactorComponentProps['updateObject']>(
     (current, data) => {
@@ -121,12 +100,10 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
 
       global.document.dispatchEvent(updateEvent)
 
-      dirtySetter({
-        ...(dirty ?? current),
-        ...data,
-      })
+      draft.dirty = { ...(draft.dirty ?? current), ...data }
+      draft.listeners.forEach((notify) => notify())
     },
-    [dirty]
+    [draft]
   )
 
   const response = useTemplateQuery({
@@ -151,16 +128,20 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
   )
 
   const updateTemplate = useCallback(() => {
-    if (!object.id || !dirty) {
+    const snapshot = draft.dirty
+
+    if (!snapshot || draft.saving) {
       return
     }
 
-    const { component, components, name, props, description, uri } = dirty
+    const { component, components, name, props, description, uri } = snapshot
+
+    draft.saving = true
 
     const request = updateTemplateMutation({
       variables: {
         input: {
-          id: object.id,
+          id,
           patch: {
             component,
             name,
@@ -181,8 +162,11 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
       }
 
       await client.resetStore().catch(console.error)
-      onSave()
-      dispatchTemplateSaveResult({})
+      draft.saving = false
+      if (draft.dirty === snapshot) {
+        clearDraft(draft)
+      }
+      dispatchTemplateSaveResult({ key: id })
 
       return r
     })
@@ -193,11 +177,12 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
     request.catch((error) => {
       // eslint-disable-next-line no-console
       console.error('Saved block save failed', error)
-      dispatchTemplateSaveResult({ error })
+      draft.saving = false
+      dispatchTemplateSaveResult({ key: id, error })
     })
 
     return request
-  }, [client, dirty, object.id, onSave, updateTemplateMutation])
+  }, [client, draft, id, updateTemplateMutation])
 
   /**
    * В @procraft/landing у нас есть единая кнопка сохранения всех измененных шаблонов.
@@ -205,8 +190,11 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
    * При клике по ней надо сохранить шаблон, если он изменный, так как кнопку самостоятельную не видно.
    */
   useEffect(() => {
-    const onCallSave = () => {
-      updateTemplate()?.catch(() => undefined)
+    const onCallSave = (event: Event) => {
+      if (draft.dirty) {
+        ;(event as CustomEvent).detail?.started?.(id)
+        updateTemplate()?.catch(() => undefined)
+      }
     }
 
     document.addEventListener('redactorComponentSaveAllEvent', onCallSave)
@@ -214,7 +202,7 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
     return () => {
       document.removeEventListener('redactorComponentSaveAllEvent', onCallSave)
     }
-  }, [updateTemplate])
+  }, [draft, id, updateTemplate])
 
   /**
    * Запрос ответил, а блока нет (не найден или недоступен) — выводим копию,
@@ -228,7 +216,11 @@ const SavedBlockContent: React.FC<SavedBlockProps> = ({
     !!object.components?.length
 
   return useMemo(() => {
-    if (!response.data?.template && !showEmbedded) {
+    if (!other.inEditMode && isHiddenNode(savedBlock)) {
+      return null
+    }
+
+    if (!dirty && !response.data?.template && !showEmbedded) {
       return null
     }
 

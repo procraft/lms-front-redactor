@@ -44,6 +44,7 @@ const TAG_LABELS: Record<string, string> = {
   li: 'Пункт списка',
   table: 'Таблица',
   form: 'Форма',
+  'soho-form': 'Форма заявки',
   input: 'Поле формы',
   textarea: 'Поле формы',
   select: 'Поле формы',

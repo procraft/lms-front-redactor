@@ -33,6 +33,7 @@ export const ImgProperties: React.FC<HtmlTagPropertiesProps> = ({
   const { uploader } = useUploader({
     onUpload: setSrc,
     title: 'Выбрать картинку с компьютера',
+    toSiteFiles: true,
     inputProps: {
       accept: 'image/*',
       className: 'upload-img',

@@ -5,7 +5,9 @@ import { ColorResult, SketchPicker } from 'react-color'
 import { LmsFrontRedactorContext } from '../../../Context'
 import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
 import { PickSiteFileButton } from '../../../ui/PickSiteFileButton'
+import { useUploader } from '../../../hooks/useUploader'
 import { HtmlTagPropertiesProps } from './interfaces'
+import { ButtonAction } from './ButtonAction'
 import { PropertiesLayout } from './styles'
 import { isLinkButton, NEW_TAB_PROP } from '../../../helpers/buttonLink'
 
@@ -132,6 +134,16 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
 
   const context = useContext(LmsFrontRedactorContext)
 
+  /**
+   * Файл с компьютера для ссылки кнопки — только в файлы сайта: без загрузчика
+   * приложения кнопки нет, как и раньше
+   */
+  const { uploader } = useUploader({
+    onUpload: setLink,
+    title: 'Загрузить файл с компьютера',
+    toSiteFiles: true,
+  })
+
   const pages = useMemo(
     () => context?.linksList?.filter((n) => !!n.uri) ?? [],
     [context?.linksList]
@@ -152,6 +164,40 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
     [object, updateObject]
   )
 
+  const studio = context?.shell === 'v2' && layout === 'panel'
+  const href = studio ? object.props['data-href'] ?? childProps.href ?? '' : childProps.href
+  const files = (
+    <>
+        <PickSiteFileButton
+          className="btn-pick-file"
+          accept="any"
+          current={href}
+          onPick={setLink}
+          title="Файл из файлов сайта"
+          pickFile={pickFile}
+        />
+        {context?.uploadSiteFile ? (
+          <div className="btn-upload-file">{uploader}</div>
+        ) : null}
+    </>
+  )
+  const pagePicker = pages.length ? (
+          <label className="btn-page-select">
+            Страница сайта
+            <select
+              value={pages.find((n) => n.uri === href)?.uri ?? ''}
+              onChange={onSelectPage}
+            >
+              <option value="">Выберите страницу…</option>
+              {pages.map((n) => (
+                <option key={n.id} value={n.uri ?? ''}>
+                  {n.name || n.uri} ({n.uri})
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null
+
   return (
     <PropertiesLayout layout={layout} className="button-properties">
       <div className="controls">
@@ -163,6 +209,11 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
           onChange={onChangeValue}
           placeholder="Например, Записаться"
         />
+        {studio ? (
+          <ButtonAction href={String(href)} setLink={setLink} pages={pages}
+            files={files} pagePicker={pagePicker} />
+        ) : (
+          <>
         <TextField
           className="btn-width"
           fullWidth
@@ -171,30 +222,10 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
           onChange={onChangeLink}
           placeholder="/about или https://…"
         />
-        <PickSiteFileButton
-          className="btn-pick-file"
-          accept="any"
-          current={childProps.href}
-          onPick={setLink}
-          title="Файл из файлов сайта"
-          pickFile={pickFile}
-        />
-        {pages.length ? (
-          <label className="btn-page-select">
-            Страница сайта
-            <select
-              value={pages.find((n) => n.uri === childProps.href)?.uri ?? ''}
-              onChange={onSelectPage}
-            >
-              <option value="">Выберите страницу…</option>
-              {pages.map((n) => (
-                <option key={n.id} value={n.uri ?? ''}>
-                  {n.name || n.uri} ({n.uri})
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
+            {files}
+            {pagePicker}
+          </>
+        )}
         {/* Только у новой кнопки-ссылки: старая выводится <button> с JS */}
         {isLinkButton(object.props) ? (
           <label className="btn-new-tab">

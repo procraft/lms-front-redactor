@@ -47,7 +47,7 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
       /**
        * Новый элемент сразу выделяем и прокручиваем к нему
        */
-      requestSelectObject(getSelectionTarget(component))
+      requestSelectObject(getSelectionTarget(component), 'catalog')
 
       if (place === InsertPlace.Child) {
         return updateObject(object, {

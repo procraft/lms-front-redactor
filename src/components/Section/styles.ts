@@ -1,6 +1,30 @@
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
 
-export const SectionStyled = styled.div`
+const sectionMobileLayout = css`
+  &[style*='grid-template-columns:repeat(3,'],
+  &[style*='grid-template-columns: repeat(3,'],
+  &[style*='grid-template-columns:repeat(4,'],
+  &[style*='grid-template-columns: repeat(4,'] {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto !important;
+
+    > * {
+      grid-column: auto !important;
+      grid-row: auto !important;
+    }
+  }
+`
+
+/**
+ * componentId задан явно: пакет собирается tsc без babel-плагина, и
+ * автоматический id (счётчик) на сервере и в браузере расходится, когда модули
+ * загружаются в разном порядке (чанк хрома редактора) — React предупреждает о
+ * несовпадении className при гидратации
+ */
+export const SectionStyled = styled.div.withConfig({
+  componentId: 'LmsRedactorSection',
+  displayName: 'SectionStyled',
+})`
   /**
    * Раскладка колонок хранится в style секции (каталог «Добавить секцию» пишет
    * gridTemplateColumns: 'repeat(3, 4fr)' или 'repeat(4, 3fr)'). На телефоне три и
@@ -15,25 +39,20 @@ export const SectionStyled = styled.div`
    * неявные колонки, и блоки снова встали бы рядом.
    */
   @media (max-width: 600px) {
-    &[style*='grid-template-columns:repeat(3,'],
-    &[style*='grid-template-columns: repeat(3,'],
-    &[style*='grid-template-columns:repeat(4,'],
-    &[style*='grid-template-columns: repeat(4,'] {
-      grid-template-columns: 1fr !important;
-      grid-template-rows: auto !important;
-
-      > * {
-        grid-column: auto !important;
-        grid-row: auto !important;
-      }
-    }
+    ${sectionMobileLayout}
+  }
+  html[data-lms-phone-canvas] & {
+    ${sectionMobileLayout}
   }
 `
 
 /**
  * Только в режиме редактирования: посетителям пустая секция не выводит ничего
  */
-export const SectionEmptyPlaceholderStyled = styled.button`
+export const SectionEmptyPlaceholderStyled = styled.button.withConfig({
+  componentId: 'LmsRedactorSectionEmpty',
+  displayName: 'SectionEmptyPlaceholderStyled',
+})`
   display: flex;
   align-items: center;
   justify-content: center;

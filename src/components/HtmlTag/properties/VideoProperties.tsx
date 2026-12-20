@@ -37,6 +37,7 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
   const { uploader } = useUploader({
     onUpload: setSrc,
     title: 'Выбрать видео с компьютера',
+    toSiteFiles: true,
     inputProps: {
       accept: 'video/*',
     },

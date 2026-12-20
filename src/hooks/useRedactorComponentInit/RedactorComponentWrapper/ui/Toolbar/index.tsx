@@ -10,6 +10,19 @@ import {
   RedactorComponentWrapperStyled,
 } from '../../styles'
 import { ToolbarMoreMenuStyled, ToolbarMoreStyled } from './styles'
+import {
+  SECTION_COLUMN_COUNTS,
+  SectionColumnCount,
+} from '../../../../../helpers/sectionLayout'
+import { getComponentKind } from '../../../../../helpers/componentLabel'
+import { hasEditorClipboard } from '../../../../../clipboard/editorClipboard'
+
+const COLUMN_LABELS: Record<SectionColumnCount, string> = {
+  1: '1 колонка',
+  2: '2 колонки',
+  3: '3 колонки',
+  4: '4 колонки',
+}
 
 /**
  * Выводить дополнительные отладочные инструменты
@@ -61,6 +74,25 @@ type RedactorComponentWrapperToolbarProps = {
   canDuplicate: boolean
 
   /**
+   * «Копировать» в меню «⋯» и Ctrl/Cmd+C. Нет у каркаса сайта.
+   */
+  copyHandler?: () => void
+  /**
+   * false — общий блок, копировать нельзя
+   */
+  canCopy?: boolean
+  /**
+   * «Вставить»: задан, если рядом или внутрь можно вставить
+   */
+  pasteHandler?: () => void
+
+  /**
+   * Сколько колонок у секции (или у секции выделенной колонки). null — не секция.
+   */
+  layoutColumns?: number | null
+  changeLayout?: (count: SectionColumnCount) => void
+
+  /**
    * v2: «Изменить HTML» в меню «⋯», без кнопки «Снять выделение» (снимает Esc)
    */
   shell?: EditorShell
@@ -103,11 +135,20 @@ export const RedactorComponentWrapperToolbar: React.FC<
   duplicateHandler,
   canDuplicate,
   addSectionHandler,
+  copyHandler,
+  canCopy = false,
+  pasteHandler,
+  layoutColumns = null,
+  changeLayout,
   shell = 'v1',
 }) => {
   const canChangeOrder = !!parent && !structural
 
   const v2 = shell === 'v2'
+
+  const [expanded, setExpanded] = useState(false)
+  const kind = getComponentKind(object)
+  const compact = v2 && (kind === 'button' || kind === 'text')
 
   const [moreOpened, moreOpenedSetter] = useState(false)
 
@@ -117,6 +158,28 @@ export const RedactorComponentWrapperToolbar: React.FC<
 
     moreOpenedSetter((opened) => !opened)
   }, [])
+
+  /**
+   * Пункт меню закрывает меню и выполняет действие
+   */
+  const fromMore = useCallback(
+    (action: (() => void) | undefined) =>
+      (event: React.MouseEvent<HTMLButtonElement>) => {
+        event.preventDefault()
+        event.stopPropagation()
+        moreOpenedSetter(false)
+        action?.()
+      },
+    []
+  )
+
+  /**
+   * Буфер читается при открытии меню: копировать могли в другой вкладке
+   */
+  const clipboardFilled = moreOpened ? hasEditorClipboard() : false
+
+  const hasMore =
+    !!copyHandler || !!pasteHandler || !!changeLayout || (v2 && canEditHTML)
 
   const openHtmlEditorFromMore = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -128,7 +191,26 @@ export const RedactorComponentWrapperToolbar: React.FC<
 
   return (
     <RedactorComponentWrapperStyled role="redactor-wrapper">
-      <RedactorComponentWrapperButtonsStyled role="redactor-wrapper-buttons">
+      {compact ? (
+        <button
+          type="button"
+          className="studio-actions"
+          aria-label="Действия с элементом"
+          aria-expanded={expanded}
+          title="Действия с элементом"
+          onClick={(event) => {
+            event.stopPropagation()
+            moreOpenedSetter(false)
+            setExpanded(value => !value)
+          }}
+        >
+          ⋯
+        </button>
+      ) : null}
+      <RedactorComponentWrapperButtonsStyled
+        role="redactor-wrapper-buttons"
+        style={compact && !expanded ? { visibility: 'hidden' } : undefined}
+      >
         {debug ? (
           <button onClick={addObjectHandler} role="addBlock">
             Add block
@@ -279,7 +361,7 @@ export const RedactorComponentWrapperToolbar: React.FC<
             </svg>
           </Button>
         ) : null}
-        {v2 && canEditHTML ? (
+        {hasMore ? (
           <ToolbarMoreStyled>
             <Button
               className="vidget"
@@ -298,13 +380,55 @@ export const RedactorComponentWrapperToolbar: React.FC<
             </Button>
             {moreOpened ? (
               <ToolbarMoreMenuStyled role="menu">
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={openHtmlEditorFromMore}
-                >
-                  Изменить HTML (для разработчика)
-                </button>
+                {copyHandler ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={!canCopy}
+                    onClick={fromMore(copyHandler)}
+                  >
+                    {canCopy ? 'Копировать' : 'Общий блок нельзя копировать'}
+                    <kbd>Ctrl+C</kbd>
+                  </button>
+                ) : null}
+                {pasteHandler ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={!clipboardFilled}
+                    onClick={fromMore(pasteHandler)}
+                  >
+                    {clipboardFilled ? 'Вставить' : 'Вставить (буфер пуст)'}
+                    <kbd>Ctrl+V</kbd>
+                  </button>
+                ) : null}
+                {changeLayout && layoutColumns !== null ? (
+                  <>
+                    <div className="menu-group" role="presentation">
+                      Раскладка секции
+                    </div>
+                    {SECTION_COLUMN_COUNTS.map((count) => (
+                      <button
+                        key={count}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={layoutColumns === count}
+                        onClick={fromMore(() => changeLayout(count))}
+                      >
+                        {COLUMN_LABELS[count]}
+                      </button>
+                    ))}
+                  </>
+                ) : null}
+                {v2 && canEditHTML ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={openHtmlEditorFromMore}
+                  >
+                    Изменить HTML (для разработчика)
+                  </button>
+                ) : null}
               </ToolbarMoreMenuStyled>
             ) : null}
           </ToolbarMoreStyled>

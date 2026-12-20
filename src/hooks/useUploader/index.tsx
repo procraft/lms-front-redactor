@@ -1,7 +1,15 @@
-import React, { useCallback, ChangeEvent, useMemo, useState } from 'react'
+import React, {
+  useCallback,
+  ChangeEvent,
+  useContext,
+  useMemo,
+  useState,
+} from 'react'
 import { gql, useApolloClient } from '@apollo/client'
 import { useUploaderProps } from './interfaces'
 import { uploadToS3 } from '../../helpers/S3Uploader'
+import { uploadFileFromComputer } from '../../helpers/uploadFromComputer'
+import { LmsFrontRedactorContext } from '../../Context'
 import { normalizeFileName } from '../../helpers/normalizeFileName'
 import { UploaderInputStyled, UploaderStyled } from './styles'
 import {
@@ -14,9 +22,52 @@ export const useUploader = ({
   inputProps,
   disabled,
   title,
+  toSiteFiles = false,
   ...other
 }: useUploaderProps) => {
   const client = useApolloClient()
+
+  const contextUploadSiteFile = useContext(LmsFrontRedactorContext)?.uploadSiteFile
+  const uploadSiteFile = toSiteFiles ? contextUploadSiteFile : undefined
+
+  /**
+   * Старый путь: подпись s3SignUpload и PUT в хранилище lms-back
+   */
+  const uploadToLms = useCallback(
+    async (file: File): Promise<string> => {
+      const response = await client.mutate<
+        Pick<Mutation, 's3SignUpload'>,
+        MutationS3SignUploadArgs
+      >({
+        mutation: gql`
+          mutation s3SignUpload($objectName: String!, $contentType: String!) {
+            s3SignUpload(objectName: $objectName, contentType: $contentType) {
+              uploadUrl
+              publicUrl
+            }
+          }
+        `,
+        variables: {
+          contentType: file.type,
+          objectName: normalizeFileName(file.name),
+        },
+      })
+
+      /**
+       * Публичный адрес берём только из ответа подписи: адрес из presigned URL
+       * указывает на хост S3 API и анонимно не читается.
+       */
+      const signed = response.data?.s3SignUpload
+      if (!signed?.uploadUrl || !signed.publicUrl) {
+        throw new Error('Не получена ссылка для загрузки файла')
+      }
+
+      await uploadToS3(file, signed.uploadUrl)
+
+      return signed.publicUrl
+    },
+    [client]
+  )
 
   const [loading, loadingSetter] = useState(false)
 
@@ -36,54 +87,29 @@ export const useUploader = ({
 
       loadingSetter(true)
 
-      const file = event.target.files && event.target.files[0]
+      const fileInput = event.target
+      const file = fileInput.files && fileInput.files[0]
 
-      if (file) {
-        client
-          .mutate<Pick<Mutation, 's3SignUpload'>, MutationS3SignUploadArgs>({
-            mutation: gql`
-              mutation s3SignUpload(
-                $objectName: String!
-                $contentType: String!
-              ) {
-                s3SignUpload(
-                  objectName: $objectName
-                  contentType: $contentType
-                ) {
-                  uploadUrl
-                  publicUrl
-                }
-              }
-            `,
-            variables: {
-              contentType: file.type,
-              objectName: normalizeFileName(file.name),
-            },
-          })
-          .then(async (response) => {
-            /**
-             * Публичный адрес берём только из ответа подписи: адрес из presigned URL
-             * указывает на хост S3 API и анонимно не читается.
-             */
-            const signed = response.data?.s3SignUpload
-            if (!signed?.uploadUrl || !signed.publicUrl) {
-              throw new Error('Не получена ссылка для загрузки файла')
-            }
-
-            await uploadToS3(file, signed.uploadUrl)
-
-            onUpload(signed.publicUrl)
-          })
-          .catch((error: Error) => {
-            console.error(error)
-            alert(error.message)
-          })
-          .finally(() => {
-            loadingSetter(false)
-          })
+      if (!file) {
+        loadingSetter(false)
+        return
       }
+
+      uploadFileFromComputer({ file, uploadSiteFile, uploadToLms })
+        .then((url) => onUpload(url))
+        .catch((error: Error) => {
+          console.error(error)
+          alert(error.message)
+        })
+        .finally(() => {
+          loadingSetter(false)
+          /**
+           * Тот же файл можно выбрать ещё раз (повтор после ошибки)
+           */
+          fileInput.value = ''
+        })
     },
-    [client, loading, onUpload]
+    [loading, onUpload, uploadSiteFile, uploadToLms]
   )
 
   const uploader = useMemo(() => {

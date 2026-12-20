@@ -5,6 +5,19 @@ import { Modal2ContentStyled } from '../../../../../ui/Modal2/styles'
 // export const TagEditorToolbarStyled = styled(Modal2Styled)`
 // export const TagEditorToolbarStyled = styled.div`
 export const TagEditorToolbarModalStyled = styled(Modal2)`
+  &[data-format-toolbar='studio'] {
+    padding: 6px;
+    margin: 0;
+    border-radius: 12px;
+    border: 1px solid #dfe5f1;
+    color: #1e293b;
+    box-shadow: 0 6px 24px rgba(30, 41, 59, .14);
+
+    h1 { font-size: 14px; margin: 0 8px; }
+    button { min-width: 32px; min-height: 32px; }
+    button:hover, button:focus-visible { background: #eaf0ff; color: #244ec4; }
+  }
+
   /* margin: 5px 0;
   border: 1px solid #ddd;
 

@@ -392,3 +392,45 @@ describe('VideoProperties', () => {
     })
   })
 })
+
+describe('studio button actions', () => {
+  it('switches intent without changing the saved target and previews without navigating', () => {
+    const updateObject = jest.fn()
+    const listener = jest.fn()
+    document.addEventListener('lms-editor-preview-target', listener)
+    const object = button({ href: 'tel:+79000000000' })
+    renderForm(<LmsFrontRedactorContext.Provider value={{ ...context, shell: 'v2' }}>
+      <ButtonProperties object={object} updateObject={updateObject} />
+    </LmsFrontRedactorContext.Provider>)
+    expect(screen.getByDisplayValue('+79000000000')).toBeTruthy()
+    fireEvent.click(screen.getByText('Проверить переход'))
+    expect(listener.mock.calls[0][0].detail.href).toBe('tel:+79000000000')
+    document.removeEventListener('lms-editor-preview-target', listener)
+    fireEvent.change(screen.getByLabelText('При нажатии'), { target: { value: 'page' } })
+    expect(updateObject).not.toHaveBeenCalled()
+    fireEvent.change(screen.getByLabelText('Страница сайта'), { target: { value: '/about' } })
+    expect(updateObject.mock.calls[0][1].props['data-href']).toBe('/about')
+  })
+
+  it('offers sections, file picker, free links, phone and appearance', async () => {
+    const updateObject = jest.fn()
+    const object = button()
+    const pickFile = jest.fn().mockResolvedValue('/files/book.pdf')
+    renderForm(<LmsFrontRedactorContext.Provider value={{ ...context, shell: 'v2' }}>
+      <div id="programs" data-redactor--component="true"><h2>Программы</h2></div>
+      <ButtonProperties object={object} updateObject={updateObject} pickFile={pickFile} />
+    </LmsFrontRedactorContext.Provider>)
+    const choose = (value: string) => fireEvent.change(screen.getByLabelText('При нажатии'), { target: { value } })
+    fireEvent.change(screen.getByLabelText('Куда ведёт кнопка'), { target: { value: LONG_URL } })
+    expect(updateObject.mock.calls[0][1].props['data-href']).toBe(LONG_URL)
+    choose('phone')
+    fireEvent.change(screen.getByLabelText('Номер телефона'), { target: { value: '+123' } })
+    expect(updateObject.mock.calls[1][1].props['data-href']).toBe('tel:+123')
+    choose('file')
+    fireEvent.click(screen.getByText('Файл из файлов сайта'))
+    await waitFor(() => expect(updateObject.mock.calls[2][1].props['data-href']).toBe('/files/book.pdf'))
+    choose('section')
+    expect(screen.getByLabelText('Раздел страницы')).toBeTruthy()
+    expect(screen.getByPlaceholderText('Например, 16px')).toBeTruthy()
+  })
+})

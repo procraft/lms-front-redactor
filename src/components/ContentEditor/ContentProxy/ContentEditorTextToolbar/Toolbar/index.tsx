@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 // import ModeEditHtmlIcon from '@mui/icons-material/ModeEdit'
 import FormatClearIcon from '@mui/icons-material/FormatClear'
@@ -18,6 +18,7 @@ import FormatIndentDecreaseIcon from '@mui/icons-material/FormatIndentDecrease'
 import RedoIcon from '@mui/icons-material/Redo'
 import UndoIcon from '@mui/icons-material/Undo'
 
+import { LmsFrontRedactorContext } from '../../../../../Context'
 import { TagEditorToolbarModalStyled } from './styles'
 import {
   ContentEditorToolbarButton,
@@ -42,6 +43,10 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
     // contentWrapper,
   } = props
 
+  const studio = useContext(LmsFrontRedactorContext)?.shell === 'v2'
+  const [visible, setVisible] = useState(false)
+  const controls = useRef<HTMLDivElement>(null)
+  const keyboardRange = useRef<Range | null>(null)
   const [selection, setSelection] = useState<Selection | null>(null)
   const [selectionType, setSelectionType] = useState<
     Selection['type'] | undefined
@@ -63,15 +68,21 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
           selection?.containsNode(contentEditableContainer, true)) ||
         false
 
+      // Opening the link dialog must not unmount it when the input gets focus.
+      if (studio && contentEditableContainerSelected && selection &&
+          !document.activeElement?.closest('[data-redactor--modal]')) {
+        setVisible(!selection.isCollapsed)
+      }
       setContentEditableContainerSelected(contentEditableContainerSelected)
 
       setSelectionType(selection?.type)
     },
-    [contentEditableContainer]
+    [contentEditableContainer, studio]
   )
 
   useEffect(() => {
     setSelection(global.document?.getSelection())
+    onSelectionChange(null)
 
     document.addEventListener('selectionchange', onSelectionChange)
 
@@ -79,6 +90,31 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
       document.removeEventListener('selectionchange', onSelectionChange)
     }
   }, [onSelectionChange])
+
+  useEffect(() => {
+    if (!studio || !contentEditableContainer) return
+    const open = (event: KeyboardEvent) => {
+      if (!event.altKey || event.key !== 'F10') return
+      event.preventDefault()
+      const current = document.getSelection()
+      keyboardRange.current = current?.rangeCount ? current.getRangeAt(0).cloneRange() : null
+      setVisible(true)
+      setContentEditableContainerSelected(true)
+      requestAnimationFrame(() => controls.current?.querySelector('button')?.focus())
+    }
+    contentEditableContainer.addEventListener('keydown', open)
+    return () => contentEditableContainer.removeEventListener('keydown', open)
+  }, [studio, contentEditableContainer])
+
+  const restoreRange = useCallback(() => {
+    const range = keyboardRange.current
+    if (!range || !contentEditableContainer?.contains(range.commonAncestorContainer)) return
+    const current = document.getSelection()
+    contentEditableContainer.focus({ preventScroll: true })
+    current?.removeAllRanges()
+    current?.addRange(range)
+    keyboardRange.current = null
+  }, [contentEditableContainer])
 
   const onButtonClick = useCallback((event: MouseEvent) => {
     const currentTarget = event.currentTarget as HTMLButtonElement
@@ -387,6 +423,7 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
           <IconButton
             className={['TagEditorToolbar--iconButton', className].join(' ')}
             name={name}
+            aria-label={n.title}
             callback={onClick ? onClick : onButtonClick}
             disabled={disabled}
             {...other}
@@ -411,18 +448,38 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
   }, [activeSetter])
 
   return useMemo(() => {
+    if (studio && !visible) return null
     return (
       <TagEditorToolbarModalStyled
+        data-format-toolbar={studio ? 'studio' : undefined}
         title="Редактирование текста"
+        avoidElement={contentEditableContainer}
         closeHandler={closeHandler}
         preventClickEvent={true}
         modal={false}
         moveable
       >
-        <Grid container className="buttons">
+        <Grid
+          container
+          ref={controls}
+          className="buttons"
+          role="toolbar"
+          aria-label="Форматирование текста"
+          onMouseDown={studio ? (event) => {
+            if (event.currentTarget.contains(event.target as Node)) event.preventDefault()
+          } : undefined}
+          onClickCapture={studio ? restoreRange : undefined}
+          onKeyDown={studio ? (event) => {
+            if (event.key === 'Escape' && event.currentTarget.contains(event.target as Node)) {
+              event.stopPropagation()
+              restoreRange()
+              setVisible(false)
+            }
+          } : undefined}
+        >
           {renderToolbarButtons}
         </Grid>
       </TagEditorToolbarModalStyled>
     )
-  }, [renderToolbarButtons, closeHandler])
+  }, [renderToolbarButtons, closeHandler, contentEditableContainer, studio, visible, restoreRange])
 }

@@ -39,5 +39,31 @@ export const ToolbarMoreMenuStyled = styled.div`
     &:focus-visible {
       background: rgba(37, 99, 235, 0.08);
     }
+
+    &:disabled {
+      color: #94a3b8;
+      cursor: default;
+      background: transparent;
+    }
+
+    &[aria-checked='true']::before {
+      content: '✓ ';
+    }
+
+    > kbd {
+      float: right;
+      margin-left: 16px;
+      color: #94a3b8;
+      font: inherit;
+      font-size: 12px;
+    }
+  }
+
+  && > .menu-group {
+    padding: 8px 12px 2px;
+    color: #64748b;
+    font: 500 12px/1.3 'Inter', sans-serif;
+    border-top: 1px solid #e2e8f0;
+    margin-top: 4px;
   }
 `

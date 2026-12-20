@@ -52,7 +52,7 @@ describe('resolveInsertPlace', () => {
   })
 
   it('inserts after a heading, text, image and button', () => {
-    for (const tag of ['h1', 'p', 'img', 'button']) {
+    for (const tag of ['h1', 'p', 'img', 'button', 'soho-form']) {
       expect(resolveInsertPlace(node('HtmlTag', { tag }), inside)).toBe(
         InsertPlace.After
       )

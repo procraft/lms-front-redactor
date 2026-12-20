@@ -38,6 +38,7 @@ export const Modal2: React.FC<Modal2Props> = ({
   modal,
   style: styleProps,
   moveable,
+  avoidElement,
   role,
   ...other
 }) => {
@@ -135,14 +136,49 @@ export const Modal2: React.FC<Modal2Props> = ({
       return
     }
 
-    v2PositionSetter(
-      getV2InitialModalPosition(
-        readCanvasInsets(),
-        { width: window.innerWidth, height: window.innerHeight },
-        { left: requestedLeft, top: requestedTop }
+    if (stylesState) {
+      return
+    }
+
+    const place = () => {
+      v2PositionSetter(
+        getV2InitialModalPosition(
+          readCanvasInsets(),
+          { width: window.innerWidth, height: window.innerHeight },
+          { left: requestedLeft, top: requestedTop },
+          element && avoidElement
+            ? {
+                rect: avoidElement.getBoundingClientRect(),
+                height: element.getBoundingClientRect().height,
+              }
+            : undefined
+        )
       )
-    )
-  }, [isV2, requestedLeft, requestedTop])
+    }
+
+    place()
+
+    if (!element || !avoidElement) {
+      return
+    }
+
+    // Перенос кнопок на новую строку и набор текста меняют высоту.
+    // После ручного перемещения положение задаёт только stylesState.
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(place)
+      : null
+
+    observer?.observe(element)
+    observer?.observe(avoidElement)
+    window.addEventListener('scroll', place)
+    window.addEventListener('resize', place)
+
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('scroll', place)
+      window.removeEventListener('resize', place)
+    }
+  }, [isV2, requestedLeft, requestedTop, element, avoidElement, stylesState])
 
   const position = useMemo(
     () =>

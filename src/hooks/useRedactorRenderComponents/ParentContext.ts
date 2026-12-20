@@ -141,7 +141,8 @@ export function resolveOperationTarget(
 
   const index = findComponentInParent(
     [...target.operations.getObject().components],
-    target.object
+    target.object,
+    { silent: true }
   )
 
   return index === undefined ? null : { ...target, index }

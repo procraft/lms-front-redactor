@@ -51,6 +51,26 @@ import {
 } from '../../../FrontEditor/Context'
 import { LmsFrontRedactorContext } from '../../../Context'
 import { requestSelectParent } from '../../../selection/actions'
+import {
+  canCopyComponent,
+  copyToEditorClipboard,
+  readEditorClipboard,
+} from '../../../clipboard/editorClipboard'
+import { pasteComponent, resolvePastePlace } from '../../../clipboard/paste'
+import {
+  changeSectionColumns,
+  getSectionColumnCount,
+  hasSectionColumns,
+  isSectionNode,
+  SectionColumnCount,
+} from '../../../helpers/sectionLayout'
+import { RedactorComponentObject } from '../../../RedactorComponent/interfaces'
+
+/**
+ * Поля ввода, правка текста и окна оставляют себе клавиши (Esc, Ctrl+C/V)
+ */
+const KEYS_OWNER_SELECTOR =
+  'input, textarea, select, [contenteditable=true], [data-redactor--modal], .MuiModal-root'
 
 const NARROW_WIDTH = 340
 
@@ -127,11 +147,12 @@ export const RedactorComponentWrapper: React.FC<
   }, [wrapper, wrapperLabel])
 
   useEffect(() => {
+    wrapper.toggleAttribute('data-redactor-studio', v2)
     wrapper.setAttribute(
       WRAPPER_STATE_ATTRIBUTE,
       active ? 'active' : hovered ? 'hovered' : 'none'
     )
-  }, [wrapper, active, hovered])
+  }, [wrapper, active, hovered, v2])
 
   const [addBlockButtonDirection, addBlockButtonDirectionSetter] =
     useState<useAddBlockButtonProps['direction']>()
@@ -310,6 +331,8 @@ export const RedactorComponentWrapper: React.FC<
        * Широкий элемент правее видимой части холста (панель свойств v2):
        * тулбар у правого края держим в пределах экрана
        */
+      const outside = left + width + 40 <= viewportWidth - insets.right
+      wrapper.toggleAttribute('data-redactor-action-beside', outside)
       const rightOverflow = left + width - (viewportWidth - insets.right)
 
       wrapper.style.setProperty(
@@ -631,6 +654,167 @@ export const RedactorComponentWrapper: React.FC<
     [object, parentOperations]
   )
 
+  /**
+   * «Копировать»: текстовый блок копируется с обёрткой, как при дублировании.
+   * Общий блок не копируется (копия с тем же id, см. canDuplicate).
+   */
+  const copyTarget = structural
+    ? null
+    : operationTarget?.object ?? (parentOperations ? null : object)
+  const canCopy = canCopyComponent(copyTarget)
+
+  const copyObject = useCallback(() => {
+    if (structural) {
+      return
+    }
+
+    const target =
+      resolveOperationTarget(object, parentOperations)?.object ?? object
+
+    if (!copyToEditorClipboard(target)) {
+      showUndoToast({ message: 'Общий блок нельзя копировать', duration: 3000 })
+      return
+    }
+
+    showUndoToast({
+      message: 'Скопировано. Вставить: Ctrl+V или «Ещё» → «Вставить»',
+      duration: 3000,
+    })
+  }, [object, parentOperations, structural])
+
+  const canPasteHere = !!resolvePastePlace(object, parentOperations)
+
+  const pasteObject = useCallback(() => {
+    const component = readEditorClipboard()
+
+    if (!component) {
+      showUndoToast({ message: 'Буфер пуст: сначала скопируйте элемент', duration: 3000 })
+      return
+    }
+
+    const inserted = pasteComponent({
+      object,
+      updateObject,
+      operations: parentOperations,
+      component,
+    })
+
+    if (!inserted) {
+      showUndoToast({ message: 'Сюда вставить нельзя', duration: 3000 })
+      return
+    }
+
+    requestSelectObject(getSelectionTarget(inserted))
+  }, [object, parentOperations, updateObject])
+
+  /**
+   * Ctrl/Cmd+C и Ctrl/Cmd+V у выделенного элемента, когда фокус не в тексте
+   * и на странице не выделен текст (его копирует браузер). По коду клавиши:
+   * в русской раскладке key — «с»/«м».
+   */
+  useEffect(() => {
+    if (!active) {
+      return
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        event.shiftKey ||
+        (event.code !== 'KeyC' && event.code !== 'KeyV')
+      ) {
+        return
+      }
+
+      const target = event.target
+
+      if (target instanceof Element && target.closest(KEYS_OWNER_SELECTOR)) {
+        return
+      }
+
+      if (event.code === 'KeyC') {
+        if (window.getSelection()?.toString()) {
+          return
+        }
+
+        event.preventDefault()
+        copyObject()
+        return
+      }
+
+      event.preventDefault()
+      pasteObject()
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [active, copyObject, pasteObject])
+
+  /**
+   * «Раскладка»: у секции — её колонки; у выделенной колонки — колонки
+   * родительской секции
+   */
+  const parentObjectForLayout = parentOperations?.getObject()
+  const layoutOfParent =
+    isSectionNode(object) &&
+    !hasSectionColumns(object) &&
+    !!parentObjectForLayout &&
+    hasSectionColumns(parentObjectForLayout)
+  const layoutSection: RedactorComponentObject | null =
+    structural || !isSectionNode(object)
+      ? null
+      : layoutOfParent
+      ? parentObjectForLayout ?? null
+      : (object as RedactorComponentObject)
+  const layoutColumns = layoutSection
+    ? getSectionColumnCount(layoutSection)
+    : null
+
+  const changeLayout = useCallback(
+    (count: SectionColumnCount) => {
+      if (structural || !isSectionNode(object)) {
+        return
+      }
+
+      const parentObject = parentOperations?.getObject()
+
+      if (
+        parentOperations &&
+        parentObject &&
+        !hasSectionColumns(object) &&
+        hasSectionColumns(parentObject)
+      ) {
+        const upper = resolveOperationTarget(
+          parentObject,
+          parentOperations.parent
+        )
+
+        if (!upper) {
+          return
+        }
+
+        const components = [...upper.operations.getObject().components]
+        const changed = {
+          ...parentObject,
+          ...changeSectionColumns(parentObject, count),
+        }
+
+        components[upper.index] = changed
+        upper.operations.setComponents(components)
+        requestSelectObject(changed)
+        return
+      }
+
+      updateObject(object, changeSectionColumns(object, count))
+    },
+    [object, parentOperations, structural, updateObject]
+  )
+
   const [stateEditorOpened, setStateEditorOpened] = useState(false)
 
   const showContentHandler = useCallback(() => {
@@ -697,9 +881,7 @@ export const RedactorComponentWrapper: React.FC<
 
       if (
         target instanceof Element &&
-        target.closest(
-          'input, textarea, select, [contenteditable=true], [data-redactor--modal], .MuiModal-root'
-        )
+        target.closest(KEYS_OWNER_SELECTOR)
       ) {
         return
       }
@@ -768,6 +950,11 @@ export const RedactorComponentWrapper: React.FC<
                 moveDownHandler={moveDownHandler}
                 duplicateHandler={duplicateHandler}
                 canDuplicate={canDuplicate}
+                copyHandler={structural ? undefined : copyObject}
+                canCopy={canCopy}
+                pasteHandler={canPasteHere ? pasteObject : undefined}
+                layoutColumns={layoutColumns}
+                changeLayout={changeLayout}
                 shell={v2 ? 'v2' : 'v1'}
               />,
               wrapper
@@ -844,6 +1031,12 @@ export const RedactorComponentWrapper: React.FC<
     moveDownHandler,
     duplicateHandler,
     canDuplicate,
+    copyObject,
+    canCopy,
+    pasteObject,
+    canPasteHere,
+    layoutColumns,
+    changeLayout,
     addSectionOpened,
     openAddSection,
     closeAddSection,

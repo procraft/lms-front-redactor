@@ -31,6 +31,7 @@ const NO_BLOCK_CHILDREN_TAGS = new Set([
   'video',
   'audio',
   'iframe',
+  'soho-form',
   'input',
   'textarea',
   'select',

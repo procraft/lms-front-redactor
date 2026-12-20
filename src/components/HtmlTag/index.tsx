@@ -6,7 +6,7 @@ import useRedactorRenderComponents from '../../hooks/useRedactorRenderComponents
 import { RedactorComponent } from '../../RedactorComponent/interfaces'
 import { redactor2ComponentAttributes } from '../../styles'
 import { RawHtmlTag } from './RawHtmlTag'
-import { isValidTagName, normalizeStyleProp } from './helpers'
+import { isValidTagName, mergeClassNames, normalizeStyleProp } from './helpers'
 import { LmsFrontRedactorContext } from '../../Context'
 import { PLACEHOLDER_NODE_PROP } from '../../helpers/placeholderNode'
 import {
@@ -47,12 +47,22 @@ export const HtmlTag: RedactorComponent = ({
   const {
     tag: Tag,
     text,
-    className: componentClassName,
+    className: ownClassName,
+    /**
+     * HTML-атрибут `class` из старых данных: React ждёт className и
+     * ругается на class. В DOM тот же атрибут class.
+     */
+    class: classAttribute,
     query: _query,
     first: _first,
     [PLACEHOLDER_NODE_PROP]: placeholder,
     ...ownTagProps
   } = object.props
+
+  const componentClassName = useMemo(
+    () => mergeClassNames(ownClassName, classAttribute),
+    [ownClassName, classAttribute]
+  )
 
   /**
    * Подсказка пустого текста нужна только в правке (её показывает CSS)
@@ -231,7 +241,18 @@ export const HtmlTag: RedactorComponent = ({
         return { dangerouslySetInnerHTML: { __html } }
       })()
 
-      return React.createElement(Tag, { ...tagProps, ...extraProps })
+      /**
+       * Как раньше: собственный className служебные теги не получают,
+       * атрибут class из данных — да
+       */
+      const simpleClassName =
+        typeof classAttribute === 'string' ? classAttribute : undefined
+
+      return React.createElement(Tag, {
+        ...tagProps,
+        className: simpleClassName,
+        ...extraProps,
+      })
     }
 
     const tagPropsExt = {
@@ -369,6 +390,7 @@ export const HtmlTag: RedactorComponent = ({
   }, [
     Tag,
     componentClassName,
+    classAttribute,
     tagProps,
     ref,
     object,

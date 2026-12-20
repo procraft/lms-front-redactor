@@ -19,6 +19,7 @@ const node = (
 
 describe('getComponentLabel', () => {
   it('names html tags by meaning', () => {
+    expect(getComponentLabel(node('HtmlTag', { tag: 'soho-form' }))).toBe('Форма заявки')
     expect(getComponentLabel(node('HtmlTag', { tag: 'h1' }))).toBe('Заголовок')
     expect(getComponentLabel(node('HtmlTag', { tag: 'H3' }))).toBe(
       'Подзаголовок'

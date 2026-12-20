@@ -249,7 +249,7 @@ export function insertFromCatalog(
     )
   }
 
-  requestSelectObject(getSelectionTarget(component))
+  requestSelectObject(getSelectionTarget(component), 'catalog')
 
   return component
 }

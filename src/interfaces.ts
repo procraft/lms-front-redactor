@@ -28,6 +28,11 @@ export type LmsFrontRedactorProps = {
   pickFile?: LmsFrontRedactorContextValue['pickFile']
 
   /**
+   * Загрузка с компьютера в файлы сайта
+   */
+  uploadSiteFile?: LmsFrontRedactorContextValue['uploadSiteFile']
+
+  /**
    * Редакторский хром из `@procraft/lms-front-redactor/dist/editorChrome`
    */
   editorChrome?: LmsFrontRedactorContextValue['editorChrome']

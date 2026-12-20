@@ -8,6 +8,8 @@ export type Modal2Props = React.HTMLAttributes<HTMLDivElement> & {
   onClick?: (event: React.MouseEvent<HTMLDivElement>) => void
   // onMouseDown?: (event: React.MouseEvent<HTMLDivElement>) => void
   modal: boolean
+  /** При открытии плавающего окна v2 оставить этот элемент видимым. */
+  avoidElement?: HTMLElement | null
 
   collapsedElement?: (toggleCollapse: () => void) => React.ReactNode
 

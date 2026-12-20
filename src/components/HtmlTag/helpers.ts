@@ -56,3 +56,17 @@ export function normalizeStyleProp(
 
   return undefined
 }
+
+/**
+ * className узла вместе с HTML-атрибутом `class` из старых данных
+ */
+export function mergeClassNames(
+  className: unknown,
+  classAttribute: unknown
+): string | undefined {
+  const parts = [className, classAttribute].filter(
+    (value): value is string => typeof value === 'string' && !!value.trim()
+  )
+
+  return parts.length ? parts.join(' ') : undefined
+}

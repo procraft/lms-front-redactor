@@ -42,6 +42,12 @@ export type RedactorPickFile = (options?: {
   current?: string | null
 }) => Promise<string | null>
 
+/**
+ * Загрузка файла с компьютера в файлы сайта. Возвращает адрес файла на сайте.
+ * Ошибку (размер, 413, сеть) — отклонённым промисом с текстом для владельца.
+ */
+export type RedactorUploadSiteFile = (file: File) => Promise<string>
+
 export type LmsFrontRedactorContextValue = {
   inEditMode: boolean
 
@@ -61,6 +67,13 @@ export type LmsFrontRedactorContextValue = {
    * кнопки «Из файлов сайта», остаётся только загрузка с компьютера.
    */
   pickFile?: RedactorPickFile
+
+  /**
+   * Загрузка «с компьютера» в файлы сайта (картинка, кнопка, видео, ссылка).
+   * Если не передана, файл уходит в хранилище lms-back (s3SignUpload) и в
+   * медиатеке сайта не появляется.
+   */
+  uploadSiteFile?: RedactorUploadSiteFile
 
   /**
    * Редакторский хром, загруженный приложением отдельным чанком

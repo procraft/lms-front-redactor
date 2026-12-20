@@ -1,8 +1,15 @@
 import { RedactorComponentObject } from '../RedactorComponent/interfaces'
 
+/**
+ * Индекс компонента среди детей родителя: по объекту, затем по id.
+ * `silent` — для проверок, где «не найден» ожидаем: снимок выделения
+ * устаревает на один рендер после правки родителя (панель свойств, тулбар
+ * спрашивают, куда двигать). Ошибкой остаётся только неудавшаяся запись.
+ */
 export function findComponentInParent(
   components: RedactorComponentObject[],
-  component: RedactorComponentObject
+  component: RedactorComponentObject,
+  options: { silent?: boolean } = {}
 ) {
   let componentIndex = components.indexOf(component)
 
@@ -17,6 +24,10 @@ export function findComponentInParent(
   }
 
   if (componentIndex === -1) {
+    if (options.silent) {
+      return
+    }
+
     console.error(
       'Не был найден текущий компонент в массиве компонентов',
       'components',

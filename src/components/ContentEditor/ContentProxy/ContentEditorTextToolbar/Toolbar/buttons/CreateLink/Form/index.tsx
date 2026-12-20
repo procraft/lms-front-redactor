@@ -203,6 +203,7 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
 
   const { uploader } = useUploader({
     onUpload,
+    toSiteFiles: true,
   })
 
   return (

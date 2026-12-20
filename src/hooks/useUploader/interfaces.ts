@@ -10,5 +10,11 @@ export type useUploaderProps = Omit<IconButtonProps, 'callback'> & {
    */
   onUpload: (url: string) => void
   title?: string
+  /**
+   * Загружать в файлы сайта, если приложение дало `uploadSiteFile`
+   * (картинка, кнопка, видео, ссылка). Служебные файлы (скрипты, стили)
+   * по-прежнему уходят в хранилище lms-back.
+   */
+  toSiteFiles?: boolean
   inputProps?: UploaderInputProps
 }

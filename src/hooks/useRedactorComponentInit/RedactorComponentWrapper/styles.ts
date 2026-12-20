@@ -127,6 +127,31 @@ export const RedactorComponentWrapperStyled = styled.div`
     top: calc(var(--redactor-inside-offset, 0px) + 26px);
   }
 
+  .studio-actions {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: var(--redactor-toolbar-right, 14px);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid #d5dce7;
+    background: white;
+    color: #2448b7;
+    box-shadow: 0 2px 6px rgba(20, 40, 80, 0.12);
+    font: 600 18px/1 Inter, sans-serif;
+    padding: 0;
+    &:hover, &:focus-visible, &[aria-expanded='true'] {
+      color: white;
+      background: #335cdc;
+    }
+  }
+
+  [data-redactor-action-beside] & .studio-actions {
+    top: calc(50% - 16px);
+    left: calc(100% + 6px);
+    right: auto;
+  }
+
   button {
     pointer-events: all;
     cursor: pointer;
@@ -240,6 +265,17 @@ export const RedactorComponentWrapperGlobalStyled = createGlobalStyle`
       > [data-redactor--wrapper-title] {
         display: block;
         background: #c2410c;
+      }
+
+      &[data-redactor-studio] {
+        &::before {
+          border: 2px solid #335cdc;
+          inset: -2px;
+          border-radius: 3px;
+        }
+        > [data-redactor--wrapper-title] {
+          display: none;
+        }
       }
     }
   }

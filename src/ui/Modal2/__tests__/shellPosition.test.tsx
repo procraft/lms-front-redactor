@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { ThemeProvider } from 'styled-components'
 import theme from '../../../theme'
 import {
@@ -31,6 +31,19 @@ describe('getV2InitialModalPosition', () => {
       maxWidth: 1280 - 368 - 316 - 8,
       maxHeight: 800 - 56 - 8,
     })
+  })
+
+  it('places a tall toolbar below the first paragraph, above later ones', () => {
+    const insets = { top: 48, right: 316, bottom: 32, left: 68 }
+    const position = (top: number, bottom: number) =>
+      getV2InitialModalPosition(insets, viewport, {}, {
+        rect: { top, bottom },
+        height: 113,
+      })
+
+    expect(position(148, 166).top).toBe(174)
+    expect(position(310, 328).top).toBe(56)
+    expect(position(100, 1000).top).toBe(647)
   })
 
   it('keeps the default position when the canvas starts before it', () => {
@@ -75,7 +88,7 @@ describe('Modal2 in the editor shell', () => {
     shell,
   })
 
-  const renderModal = (shell: 'v1' | 'v2') =>
+  const renderModal = (shell: 'v1' | 'v2', avoidElement?: HTMLElement) =>
     render(
       <ThemeProvider theme={theme}>
         <LmsFrontRedactorContext.Provider value={makeContext(shell)}>
@@ -84,7 +97,8 @@ describe('Modal2 in the editor shell', () => {
             role="toolbar-window"
             modal={false}
             preventClickEvent={false}
-            moveable={false}
+            moveable={!!avoidElement}
+            avoidElement={avoidElement}
           >
             content
           </Modal2>
@@ -119,6 +133,30 @@ describe('Modal2 in the editor shell', () => {
     expect(modal.style.left).toBe('368px')
     expect(modal.style.top).toBe('56px')
     expect(modal.style.zIndex).toBe(String(V2_MODAL_Z_INDEX))
+  })
+
+  it('stops automatic placement after the user drags the toolbar', () => {
+    const paragraph = document.createElement('p')
+    const bounds = jest.spyOn(paragraph, 'getBoundingClientRect')
+    bounds.mockReturnValue({ top: 57, bottom: 80 } as DOMRect)
+    renderModal('v2', paragraph)
+    const modal = screen.getByRole('toolbar-window')
+    expect(modal.style.top).toBe('88px')
+
+    // This jsdom version lacks MouseEvent.x/y aliases used by MoveButton.
+    const mouse = (type: string, x: number, y: number) =>
+      Object.defineProperties(new MouseEvent(type), {
+        x: { value: x }, y: { value: y },
+      })
+    fireEvent(screen.getByRole('button'), mouse('mousedown', 10, 10))
+    fireEvent(document, mouse('mousemove', 410, 210))
+    fireEvent.mouseUp(document)
+    expect(modal.style.top).toBe('200px')
+
+    bounds.mockClear()
+    fireEvent.scroll(window)
+    expect(bounds).not.toHaveBeenCalled()
+    expect(modal.style.top).toBe('200px')
   })
 
   it('keeps the old position in v1', () => {

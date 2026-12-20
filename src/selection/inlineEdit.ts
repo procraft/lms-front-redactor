@@ -40,3 +40,16 @@ export function startInlineEdit(element: HTMLElement) {
     )
   )
 }
+
+/** A pointer click starts editing. Tree selection and Alt selection must not. */
+const clicks = new WeakMap<HTMLElement, { x: number; y: number }>()
+
+export function markTextClick(element: HTMLElement, event: MouseEvent) {
+  clicks.set(element, { x: event.clientX, y: event.clientY })
+}
+
+export function takeTextClick(element: HTMLElement) {
+  const point = clicks.get(element)
+  clicks.delete(element)
+  return point
+}
