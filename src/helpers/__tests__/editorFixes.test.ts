@@ -175,7 +175,7 @@ describe('accordion', () => {
 
 describe('getChromePlacement', () => {
   const insets = { top: 48, right: 316, bottom: 0, left: 68 }
-  const base = { narrow: false, viewportHeight: 800, insets }
+  const base = { viewportHeight: 800, insets }
 
   it('puts the toolbar above the frame when there is room', () => {
     expect(getChromePlacement({ ...base, top: 200, bottom: 300 }).side).toBe(
@@ -188,7 +188,7 @@ describe('getChromePlacement', () => {
       'below'
     )
     expect(
-      getChromePlacement({ ...base, narrow: true, top: 90, bottom: 160 }).side
+      getChromePlacement({ ...base, toolbarHeight: 48, top: 90, bottom: 160 }).side
     ).toBe('below')
   })
 

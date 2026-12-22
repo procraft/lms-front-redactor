@@ -188,7 +188,6 @@ export const RedactorComponentWrapper: React.FC<
       const placement = getChromePlacement({
         top,
         bottom: top + height,
-        narrow: false,
         toolbarHeight: buttons ? buttons.offsetHeight : undefined,
         viewportHeight: window.innerHeight,
         insets,

@@ -1,11 +1,9 @@
 import type { CanvasInsets } from '../../../ui/Modal2/shellPosition'
 
 /**
- * Высота ярлыка и тулбара над рамкой с зазором: одна строка (ярлык слева,
- * тулбар справа) и две строки в узком режиме (тулбар над ярлыком)
+ * Высота ярлыка и тулбара над рамкой с зазором, пока тулбар не измерен
  */
 export const CHROME_ROW_HEIGHT = 32
-export const CHROME_NARROW_HEIGHT = 56
 
 // In a narrow column the toolbar can cover the entire heading immediately
 // above the selected paragraph. Use the nearest clear gap within the column,
@@ -70,29 +68,23 @@ export type ChromePlacement = {
 
 /**
  * Где показать ярлык и тулбар выделенного элемента. Над рамкой, если сверху
- * хватает места до края холста (верхняя панель оболочки v2 — отступ html),
+ * хватает места до края холста (верхняя панель оболочки — отступ html),
  * иначе под рамкой, а у элемента во весь экран — внутри.
  */
 export function getChromePlacement({
   top,
   bottom,
-  narrow,
   toolbarHeight,
   viewportHeight,
   insets,
 }: {
   top: number
   bottom: number
-  narrow: boolean
   toolbarHeight?: number
   viewportHeight: number
   insets: CanvasInsets
 }): ChromePlacement {
-  const needed = toolbarHeight
-    ? toolbarHeight + 8
-    : narrow
-    ? CHROME_NARROW_HEIGHT
-    : CHROME_ROW_HEIGHT
+  const needed = toolbarHeight ? toolbarHeight + 8 : CHROME_ROW_HEIGHT
   const visibleTop = insets.top
   const visibleBottom = viewportHeight - insets.bottom
 

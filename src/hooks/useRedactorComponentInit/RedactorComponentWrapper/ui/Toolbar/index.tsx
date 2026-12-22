@@ -194,12 +194,15 @@ export const RedactorComponentWrapperToolbar: React.FC<
     }
   }, [moreOpened])
 
-  const toggleMore = useCallback((event: MouseEvent) => {
-    event.preventDefault()
-    event.stopPropagation()
+  const toggleMore = useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault()
+      event.stopPropagation()
 
-    moreOpenedSetter((opened) => !opened)
-  }, [])
+      moreOpenedSetter((opened) => !opened)
+    },
+    []
+  )
 
   /**
    * Пункт меню закрывает меню и выполняет действие
@@ -271,11 +274,6 @@ export const RedactorComponentWrapperToolbar: React.FC<
 
   if (!addPosition && !accordion && !hasMore) return null
 
-  const toggleStudioMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation()
-    toggleMore(event.nativeEvent)
-  }
-
   return (
     <RedactorComponentWrapperStyled role="redactor-wrapper">
       <RedactorComponentWrapperButtonsStyled
@@ -326,7 +324,7 @@ export const RedactorComponentWrapperToolbar: React.FC<
             <button
               type="button"
               className="studio-more"
-              onClick={toggleStudioMenu}
+              onClick={toggleMore}
               aria-haspopup="menu"
               aria-expanded={moreOpened}
               aria-label="Ещё"
