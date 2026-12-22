@@ -5,7 +5,6 @@ import React, {
   useRef,
   useState,
 } from 'react'
-import { LmsFrontRedactorContext } from '../../../Context'
 import { consumeCatalogEdit, requestSelectObject } from '../../../FrontEditor/Context'
 import { isEmptyPlaceholderNode } from '../../../helpers/placeholderNode'
 import { isTouchInteraction } from '../../../helpers/touch'
@@ -122,8 +121,6 @@ export const useContentEditable2 = ({
   )
   const contentEditable = !!element && editingElement === element
 
-  const v2 = useContext(LmsFrontRedactorContext)?.shell === 'v2'
-
   /**
    * Копия ноды нужна, чтобы перед редактированием склонировать исходный объект,
    * чтобы перед сохранением его можно было заменить
@@ -149,7 +146,7 @@ export const useContentEditable2 = ({
   const focusNewParagraph = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
-    if (!v2 || !active || !canContentEditable || !element || !object) {
+    if (!active || !canContentEditable || !element || !object) {
       return
     }
 
@@ -159,7 +156,7 @@ export const useContentEditable2 = ({
       focusNewParagraph.current = element
       editingElementSetter(element)
     }
-  }, [active, canContentEditable, element, object, v2])
+  }, [active, canContentEditable, element, object])
 
   /**
    * Если элемент активен, то по клику переключаем в режим редактирования
@@ -171,14 +168,14 @@ export const useContentEditable2 = ({
 
     const onClick = (event: MouseEvent) => {
       /**
-       * В v2 касание пальцем правку на месте не открывает: текст правится в
+       * Касание пальцем правку на месте не открывает: текст правится в
        * листе приложения, «Править на месте» вызывает startInlineEdit
        */
-      if (v2 && (event.altKey || isTouchInteraction(event))) {
+      if (event.altKey || isTouchInteraction(event)) {
         return
       }
 
-      if (v2 && !element.isContentEditable) {
+      if (!element.isContentEditable) {
         pointer.current = { x: event.clientX, y: event.clientY }
         focusNewParagraph.current = element
       }
@@ -215,14 +212,14 @@ export const useContentEditable2 = ({
        */
       editingElementSetter(null)
     }
-  }, [active, canContentEditable, element, v2])
+  }, [active, canContentEditable, element])
 
   /**
-   * v2: Esc заканчивает правку текста, выделение остаётся на элементе.
+   * Esc заканчивает правку текста, выделение остаётся на элементе.
    * Следующий Esc (обёртка компонента) выделяет родителя.
    */
   useEffect(() => {
-    if (!element || !contentEditable || !v2) {
+    if (!element || !contentEditable) {
       return
     }
 
@@ -244,7 +241,7 @@ export const useContentEditable2 = ({
     return () => {
       element.removeEventListener('keydown', onKeyDown)
     }
-  }, [contentEditable, element, v2])
+  }, [contentEditable, element])
 
   /**
    * Клонируем элемент в начале редактирования
@@ -419,7 +416,7 @@ export const useContentEditable2 = ({
 
       // Keep the selection that owns the inspector. Clearing it on mousedown
       // unmounts its controls before click and loses the catalog insertion point.
-      if (v2 && target.closest('[data-redactor-properties]')) {
+      if (target.closest('[data-redactor-properties]')) {
         commitRef.current?.(true)
         editingElementSetter(null)
         return
@@ -438,13 +435,13 @@ export const useContentEditable2 = ({
     }
 
     document.addEventListener('mousedown', finishEditing, true)
-    if (v2) document.addEventListener('focusin', finishEditing, true)
+    document.addEventListener('focusin', finishEditing, true)
 
     return () => {
       document.removeEventListener('mousedown', finishEditing, true)
       document.removeEventListener('focusin', finishEditing, true)
     }
-  }, [activeSetter, contentEditable, element, v2])
+  }, [activeSetter, contentEditable, element])
 
   /**
    * С первой правкой текста помечаем страницу изменённой, не дожидаясь конца

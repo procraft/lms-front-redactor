@@ -16,13 +16,9 @@ const editorModules = {
   textToolbar:
     '../components/ContentEditor/ContentProxy/ContentEditorTextToolbar',
   contentProxy: '../components/ContentEditor/ContentProxy',
-  imgWrapper: '../components/HtmlTag/ImgWrapper',
-  buttonWrapper: '../components/HtmlTag/ButtonWrapper',
-  videoWrapper: '../components/HtmlTag/VideoWrapper',
   contentEditable: '../components/HtmlTag/ContentEditable',
   properties: '../components/HtmlTag/properties/ImgProperties',
   buttonProperties: '../components/HtmlTag/properties/ButtonProperties',
-  addWidget: '../ui/AddWidgetButton/AddWidgetModal',
   modal2: '../ui/Modal2',
   monaco: '../hooks/useMonacoEditor',
   headEditor: '../components/Head/HeadEditor',
@@ -79,8 +75,7 @@ describe('render path', () => {
     expect(loadedEditorModules('../editorChrome')).toEqual(
       expect.arrayContaining([
         'wrapper',
-        'imgWrapper',
-        'addWidget',
+        'properties',
         'headEditor',
         'catalog',
         'editModeStyle',

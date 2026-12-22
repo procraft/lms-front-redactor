@@ -79,19 +79,18 @@ describe('getV2InitialModalPosition', () => {
 })
 
 describe('Modal2 in the editor shell', () => {
-  const makeContext = (shell: 'v1' | 'v2'): LmsFrontRedactorContextValue => ({
+  const context: LmsFrontRedactorContextValue = {
     inEditMode: true,
     getRedactorObjectComponent: () => null,
     objectTemplates: [],
     linksList: undefined,
     showHiddenTags: false,
-    shell,
-  })
+  }
 
-  const renderModal = (shell: 'v1' | 'v2', avoidElement?: HTMLElement) =>
+  const renderModal = (avoidElement?: HTMLElement) =>
     render(
       <ThemeProvider theme={theme}>
-        <LmsFrontRedactorContext.Provider value={makeContext(shell)}>
+        <LmsFrontRedactorContext.Provider value={context}>
           <Modal2
             title="Редактирование текста"
             role="toolbar-window"
@@ -125,8 +124,8 @@ describe('Modal2 in the editor shell', () => {
     })
   })
 
-  it('opens inside the canvas above the site in v2', () => {
-    renderModal('v2')
+  it('opens inside the canvas above the site', () => {
+    renderModal()
 
     const modal = screen.getByRole('toolbar-window')
 
@@ -139,7 +138,7 @@ describe('Modal2 in the editor shell', () => {
     const paragraph = document.createElement('p')
     const bounds = jest.spyOn(paragraph, 'getBoundingClientRect')
     bounds.mockReturnValue({ top: 57, bottom: 80 } as DOMRect)
-    renderModal('v2', paragraph)
+    renderModal(paragraph)
     const modal = screen.getByRole('toolbar-window')
     expect(modal.style.top).toBe('88px')
 
@@ -157,15 +156,5 @@ describe('Modal2 in the editor shell', () => {
     fireEvent.scroll(window)
     expect(bounds).not.toHaveBeenCalled()
     expect(modal.style.top).toBe('200px')
-  })
-
-  it('keeps the old position in v1', () => {
-    renderModal('v1')
-
-    const modal = screen.getByRole('toolbar-window')
-
-    expect(modal.style.left).toBe('')
-    expect(modal.style.top).toBe('')
-    expect(modal.style.zIndex).toBe('')
   })
 })

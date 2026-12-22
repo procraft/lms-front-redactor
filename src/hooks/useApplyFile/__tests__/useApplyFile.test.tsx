@@ -44,13 +44,12 @@ const forms: Record<string, React.FC<HtmlTagPropertiesProps>> = {
 const stub = () => undefined
 
 type Node = RedactorComponentObject
-type Shell = 'v1' | 'v2'
 
 /**
  * Настоящие дерево, форма и useUploader. Подменены только ответы сервера:
  * загрузка файла и выбор в медиатеке.
  */
-function setup(shell: Shell, initial: Node) {
+function setup(initial: Node) {
   let finish: (url: string) => void = stub
   const respond = () =>
     new Promise<string>((resolve) => {
@@ -70,7 +69,6 @@ function setup(shell: Shell, initial: Node) {
 
   const Leaf: RedactorComponent = ({ object, updateObject }) => {
     const parentOps = useContext(RedactorParentContext)
-    const opened = useContext(FormOpened)
     const tag = String(object.props.tag)
     const Form = forms[tag]
 
@@ -93,22 +91,11 @@ function setup(shell: Shell, initial: Node) {
       ) : null
     }
 
-    if (shell === 'v2') {
-      panel = { object, updateObject, parentOps }
-      return null
-    }
-
-    return opened ? (
-      <Form
-        object={object}
-        updateObject={updateObject}
-        onSourcePicked={onSourcePicked}
-        layout="modal"
-      />
-    ) : null
+    panel = { object, updateObject, parentOps }
+    return null
   }
 
-  // Правая панель v2: вне дерева, пропсы — из выделения
+  // Панель свойств: вне дерева, пропсы — из выделения
   const Panel = () => {
     const opened = useContext(FormOpened)
     const [tag] = useState(() => String(panel?.object.props.tag))
@@ -121,7 +108,6 @@ function setup(shell: Shell, initial: Node) {
 
   const context: LmsFrontRedactorContextValue = {
     inEditMode: true,
-    shell,
     getRedactorObjectComponent: ({ object }) =>
       object?.component === 'Section' ? Section : Leaf,
     objectTemplates: [],
@@ -150,14 +136,14 @@ function setup(shell: Shell, initial: Node) {
           isDirty={undefined}
           updateTemplate={undefined}
         />
-        {shell === 'v2' ? <Panel /> : null}
+        <Panel />
       </FormOpened.Provider>
     )
   }
 
   const view = render(<App />, { wrapper: wrapperOf(context) })
 
-  // У кнопки в v2 файл выбирают после «Открыть файл»
+  // У кнопки файл выбирают после «Открыть файл»
   const action = view.container.querySelector('[data-editor-button-action]')
   if (action) fireEvent.change(action, { target: { value: 'file' } })
 
@@ -232,7 +218,7 @@ afterEach(() => {
   consoleError.mockRestore()
 })
 
-describe.each<Shell>(['v1', 'v2'])('file for an element, %s', (shell) => {
+describe('file for an element', () => {
   describe.each([
     ['img', 'upload'],
     ['img', 'pick'],
@@ -246,7 +232,6 @@ describe.each<Shell>(['v1', 'v2'])('file for an element, %s', (shell) => {
     ])('keeps edits made meanwhile, %s', async (_name, nested) => {
       const children = [leaf(tag), heading()]
       const page = setup(
-        shell,
         node('Section', {}, nested ? [node('Section', {}, children)] : children)
       )
 
@@ -271,7 +256,6 @@ describe.each<Shell>(['v1', 'v2'])('file for an element, %s', (shell) => {
   it('follows the element moved to another section', async () => {
     const image = leaf('img')
     const page = setup(
-      shell,
       node('Section', {}, [
         node('Section', {}, [image, heading()]),
         node('Section', {}, []),
@@ -293,7 +277,7 @@ describe.each<Shell>(['v1', 'v2'])('file for an element, %s', (shell) => {
   })
 
   it('finds the element after a return to its earlier version', async () => {
-    const page = setup(shell, node('Section', {}, [leaf('img'), heading()]))
+    const page = setup(node('Section', {}, [leaf('img'), heading()]))
     const before = page.getTree()
 
     page.edit('img', { alt: 'edited' })
@@ -308,7 +292,7 @@ describe.each<Shell>(['v1', 'v2'])('file for an element, %s', (shell) => {
   })
 
   it('finds the element after many edits', async () => {
-    const page = setup(shell, node('Section', {}, [leaf('img'), heading()]))
+    const page = setup(node('Section', {}, [leaf('img'), heading()]))
 
     page.upload()
     for (let i = 0; i <= 50; i++) page.edit('img', { alt: String(i) })
@@ -321,7 +305,7 @@ describe.each<Shell>(['v1', 'v2'])('file for an element, %s', (shell) => {
     ['after', false],
     ['before', true],
   ])('never puts the file into a copy standing %s the element', async (_name, copyFirst) => {
-    const page = setup(shell, node('Section', {}, [leaf('img')]))
+    const page = setup(node('Section', {}, [leaf('img')]))
 
     page.edit('img', { alt: 'edited' })
     page.upload()
@@ -335,7 +319,7 @@ describe.each<Shell>(['v1', 'v2'])('file for an element, %s', (shell) => {
   })
 
   it('leaves the page alone and tells where the file is after a delete', async () => {
-    const page = setup(shell, node('Section', {}, [leaf('img'), heading()]))
+    const page = setup(node('Section', {}, [leaf('img'), heading()]))
 
     page.upload()
     const rest = node('Section', {}, [heading()])
@@ -348,7 +332,7 @@ describe.each<Shell>(['v1', 'v2'])('file for an element, %s', (shell) => {
   })
 
   it('does not take «Вернуть» away from the deleted element', async () => {
-    const page = setup(shell, node('Section', {}, [leaf('img')]))
+    const page = setup(node('Section', {}, [leaf('img')]))
 
     page.upload()
     page.setTree(node('Section', {}, []))
@@ -361,7 +345,7 @@ describe.each<Shell>(['v1', 'v2'])('file for an element, %s', (shell) => {
   })
 
   it('sets the file after the form is closed without closing another one', async () => {
-    const page = setup(shell, node('Section', {}, [leaf('img'), heading()]))
+    const page = setup(node('Section', {}, [leaf('img'), heading()]))
 
     page.upload()
     page.closeForm()
@@ -425,7 +409,7 @@ describe('link form', () => {
 
 describe('service files', () => {
   it.each(['link', 'script'])('%s keeps edits made during the upload', async (tag) => {
-    const page = setup('v1', node('Section', {}, [leaf(tag), heading()]))
+    const page = setup(node('Section', {}, [leaf(tag), heading()]))
 
     let signed: (response: unknown) => void = stub
     mockMutate.mockReturnValue(new Promise((resolve) => (signed = resolve)))

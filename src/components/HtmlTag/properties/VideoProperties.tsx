@@ -14,7 +14,6 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
   updateObject,
   parentOps,
   onSourcePicked,
-  layout = 'panel',
 }) => {
   const applyFile = useApplyFile({
     object,
@@ -57,7 +56,7 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
   })
 
   return (
-    <PropertiesLayout layout={layout} className="video-properties">
+    <PropertiesLayout className="video-properties">
       {uploader}
 
       <div className="controls">

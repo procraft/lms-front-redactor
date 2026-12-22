@@ -68,16 +68,11 @@ const useRedactorComponentInit = ({
   hoverable,
   canEditHTML,
   wrapperTitle,
-  isDirty,
-  updateTemplate,
-  allowChildComponents,
   hasSettings,
 }: useRedactorComponentInitProps): ComponentWrapperProps => {
   const context = useContext(LmsFrontRedactorContext)
 
   const background = isBackgroundComponent(object)
-
-  const v2 = context?.shell === 'v2'
 
   /**
    * Наведена мышка
@@ -228,7 +223,7 @@ const useRedactorComponentInit = ({
   const parentOps = useParentOperationsValue(parent, updateParent)
 
   /**
-   * Снимок выделения для оболочки v2. Снимаем только свой снимок: компонент,
+   * Снимок выделения для панелей приложения. Снимаем только свой снимок: компонент,
    * потерявший активность после соседа, не стирает его выделение.
    */
   useEffect(() => {
@@ -284,7 +279,7 @@ const useRedactorComponentInit = ({
 
   // A loaded, moved or duplicated image should never open the file picker.
   useEffect(() => {
-    if (!v2 || !context?.inEditMode || !context.pickFile || !active || !element ||
+    if (!context?.inEditMode || !context.pickFile || !active || !element ||
         object.props?.tag !== 'img' || object.props.src || !consumeCatalogEdit(object)) {
       return
     }
@@ -294,7 +289,7 @@ const useRedactorComponentInit = ({
         updateRef.current(object, { props: { ...object.props, src } })
       }
     })
-  }, [active, context, element, object, v2])
+  }, [active, context, element, object])
 
   /**
    * Выделение по объекту: после перестановки, дублирования и вставки.
@@ -380,11 +375,11 @@ const useRedactorComponentInit = ({
       }
 
       /**
-       * v2: первый клик выбирает смысловой элемент. Строчное оформление внутри
+       * Первый клик выбирает смысловой элемент. Строчное оформление внутри
        * текста отдаёт клик родителю, обёртка текстового блока — своему
        * элементу. С Alt выделяется самый глубокий узел, как раньше.
        */
-      if (v2 && !event.altKey) {
+      if (!event.altKey) {
         if (
           shouldPassSelectionToParent(
             objectRef.current,
@@ -420,12 +415,12 @@ const useRedactorComponentInit = ({
       }
 
       /**
-       * v2 на касании: без рамки наведения, сразу выделение
+       * На касании: без рамки наведения, сразу выделение
        */
-      if (!(v2 && isTouchInteraction(event))) {
+      if (!isTouchInteraction(event)) {
         hoveredSetter(true)
         if (
-          v2 && !event.altKey && objectRef.current.component === 'HtmlTag' &&
+          !event.altKey && objectRef.current.component === 'HtmlTag' &&
           (getComponentKind(objectRef.current) === 'text' || objectRef.current.props.tag === 'li') &&
           objectRef.current.props.role !== 'text-block-widget'
         ) {
@@ -449,7 +444,6 @@ const useRedactorComponentInit = ({
     element,
     parent,
     parentOps,
-    v2,
   ])
 
   /**
@@ -569,10 +563,10 @@ const useRedactorComponentInit = ({
         event.stopPropagation()
 
         /**
-         * v2 на устройстве без наведения рамку наведения не показываем:
+         * На устройстве без наведения рамку наведения не показываем:
          * браузер шлёт mouseover и на касание
          */
-        if (v2 && isTouchInteraction(event)) {
+        if (isTouchInteraction(event)) {
           return
         }
 
@@ -611,7 +605,7 @@ const useRedactorComponentInit = ({
       element.removeEventListener('mouseover', onMouseOver)
       // element.removeEventListener('mouseleave', onMouseLeave)
     }
-  }, [context?.inEditMode, element, hoverable, active, background, v2])
+  }, [context?.inEditMode, element, hoverable, active, background])
 
   /**
    * Обновление текущуего объекта компонента.
@@ -633,14 +627,6 @@ const useRedactorComponentInit = ({
 
   // }, []);
 
-  const closeEditor = useCallback(
-    (event: MouseEvent) => {
-      event.stopPropagation()
-      activeSetter(false)
-    },
-    [activeSetter]
-  )
-
   /**
    * Выводит обертку управления компонентом
    */
@@ -649,9 +635,7 @@ const useRedactorComponentInit = ({
       return
     }
 
-    if (isDirty) {
-      // Show anyway if isDirty
-    } else if (!active && !hovered) {
+    if (!active && !hovered) {
       return
     }
 
@@ -669,7 +653,6 @@ const useRedactorComponentInit = ({
         element={element}
         updateObject={updateObject}
         object={object}
-        closeEditor={closeEditor}
         container={wrapperContainer}
         parent={parent}
         updateParent={updateParent}
@@ -677,9 +660,6 @@ const useRedactorComponentInit = ({
         hovered={hovered}
         canEditHTML={canEditHTML}
         wrapperTitle={wrapperTitle}
-        isDirty={isDirty}
-        updateTemplate={updateTemplate}
-        allowChildComponents={allowChildComponents}
         hasSettings={hasSettings}
       />
     )
@@ -689,15 +669,11 @@ const useRedactorComponentInit = ({
     hovered,
     updateObject,
     object,
-    closeEditor,
     wrapperContainer,
     parent,
     updateParent,
     canEditHTML,
     wrapperTitle,
-    isDirty,
-    updateTemplate,
-    allowChildComponents,
     hasSettings,
     context?.editorChrome,
   ])

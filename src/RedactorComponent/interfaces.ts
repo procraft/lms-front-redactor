@@ -1,5 +1,7 @@
 import type { EditorComponentObject } from '@prisma-cms/front-editor/dist'
 import React from 'react'
+import type { FetchResult } from '@apollo/client'
+import type { UpdateLandingTemplateMutation } from '../gql/updateLandingTemplate'
 import { RedactorComponentWrapperProps } from '../hooks/useRedactorComponentInit/RedactorComponentWrapper/interfaces'
 
 export interface LandingTemplateFragment {
@@ -47,8 +49,21 @@ export type RedactorComponentProps<P = {}> = {
   parent?: RedactorComponentWrapperProps['parent']
   updateParent?: RedactorComponentWrapperProps['updateParent']
 
-  isDirty: RedactorComponentWrapperProps['isDirty']
-  updateTemplate: RedactorComponentWrapperProps['updateTemplate']
+  /**
+   * У шаблона есть несохранённые правки
+   */
+  isDirty: boolean | undefined
+  updateTemplate:
+    | (() =>
+        | Promise<
+            FetchResult<
+              UpdateLandingTemplateMutation,
+              Record<string, any>,
+              Record<string, any>
+            >
+          >
+        | undefined)
+    | undefined
   tagsDisabled?: Set<string>
 }
 

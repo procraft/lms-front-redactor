@@ -72,7 +72,7 @@ export function createEditorSelectionStore(): EditorSelectionStore {
 }
 
 /**
- * Выделение редактора на странице. Публикует его useRedactorComponentInit
- * (v1 и v2), читают панели оболочки v2 через useEditorSelection.
+ * Выделение редактора на странице. Публикует его useRedactorComponentInit,
+ * читают панели оболочки приложения через useEditorSelection.
  */
 export const editorSelectionStore = createEditorSelectionStore()

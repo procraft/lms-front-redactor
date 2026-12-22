@@ -35,7 +35,6 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
   pickFile,
   uploadSiteFile,
   editorChrome,
-  shell = 'v1',
 }) => {
   const context = useMemo<LmsFrontRedactorContextValue>(() => {
     return {
@@ -47,7 +46,6 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
       pickFile,
       uploadSiteFile,
       editorChrome,
-      shell,
     }
   }, [
     uploadSiteFile,
@@ -57,7 +55,6 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
     linksList,
     objectTemplates,
     pickFile,
-    shell,
     showHiddenTags,
   ])
 
@@ -137,7 +134,7 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
         {inEditMode ? (
           <>
             <LmsFrontRedactorGlobalStyle />
-            {shell === 'v2' && editorChrome ? (
+            {editorChrome ? (
               <editorChrome.EditModeStyle />
             ) : null}
             {/* <FrontEditor /> */}
@@ -151,7 +148,7 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
       </>
     )
     // }
-  }, [editorChrome, inEditMode, redactorContent, shell])
+  }, [editorChrome, inEditMode, redactorContent])
 }
 
 export default LmsFrontRedactor

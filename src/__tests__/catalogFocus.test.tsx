@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { ThemeProvider } from 'styled-components'
 import Redactor, { RedactorComponentObject, RedactorComponentProps } from '..'
@@ -29,8 +29,13 @@ const empty: RedactorComponentObject = {
   name: 'Section', component: 'Section', props: {}, components: [],
 }
 
-function Page({ rail, initial = empty, onUpdate, pickFile, toolbar }: {
+/**
+ * rail — каталог открыт сразу, как левая панель приложения; catalog — каталог
+ * открывается по requestOpenCatalog (кнопка пустой секции). Вставка в корень.
+ */
+function Page({ rail, catalog, initial = empty, onUpdate, pickFile, toolbar }: {
   toolbar?: boolean
+  catalog?: boolean
   pickFile?: () => Promise<string | null>
   onUpdate?: () => void
   rail?: boolean
@@ -41,10 +46,15 @@ function Page({ rail, initial = empty, onUpdate, pickFile, toolbar }: {
     onUpdate?.()
     setObject({ ...current, ...patch })
   }
+  const [requested, requestedSetter] = useState(false)
+  useEffect(
+    () => (catalog ? subscribeOpenCatalog(() => requestedSetter(true)) : undefined),
+    [catalog]
+  )
 
   return (
     <ThemeProvider theme={theme}>
-      {rail && (
+      {(rail || requested) && (
         <editorChrome.AddWidgetCatalog onPick={(item) =>
           insertFromCatalog(
             { mode: 'inside', object, updateObject, pageEnd: true, label: '' },
@@ -60,7 +70,6 @@ function Page({ rail, initial = empty, onUpdate, pickFile, toolbar }: {
         linksList={undefined}
         showHiddenTags={false}
         inEditMode
-        shell="v2"
         pickFile={pickFile}
         editorChrome={toolbar ? editorChrome : { ...editorChrome, ComponentWrapper: () => null }}
       />
@@ -252,7 +261,7 @@ it.each([
   ['rail', 'Заголовок', 'h1'],
   ['rail', 'Подзаголовок', 'h2'],
 ])('starts typing immediately from %s for %s', async (path, label, tag) => {
-  const view = render(<Page rail={path === 'rail'} />)
+  const view = render(<Page rail={path === 'rail'} catalog />)
   if (path === 'section') {
     fireEvent.click(view.getByText('Добавить элемент'))
   }
@@ -351,7 +360,7 @@ it.each(['outside', 'Escape'])('tracks the second edit of the same heading after
 
 it.each(['section', 'rail'])('opens image files once for a new image from %s', async (path) => {
   const pickFile = jest.fn().mockResolvedValue('/files/logo.jpg')
-  const view = render(<Page rail={path === 'rail'} pickFile={pickFile} />)
+  const view = render(<Page rail={path === 'rail'} catalog pickFile={pickFile} />)
   if (path === 'section') fireEvent.click(view.getByText('Добавить элемент'))
   fireEvent.click(view.getByText('Картинка'))
   await waitFor(() => expect(view.container.querySelector('img')?.getAttribute('src')).toBe('/files/logo.jpg'))
@@ -393,7 +402,7 @@ it.each([
   ['Подзаголовок', 'h2'],
   ['Текст', 'p'],
 ])('commits %s before the properties click and inserts beside the edited block', async (label, tag) => {
-  const view = render(<><Page /><Properties /></>)
+  const view = render(<><Page catalog /><Properties /></>)
   fireEvent.click(view.getByText('Добавить элемент'))
   fireEvent.click(view.getByText(label))
   const node = view.container.querySelector(tag)!
@@ -411,7 +420,7 @@ it.each([
 })
 
 it('commits the text when tabbing into an inspector field without unmounting that field', async () => {
-  const view = render(<><Page /><Properties /></>)
+  const view = render(<><Page catalog /><Properties /></>)
   fireEvent.click(view.getByText('Добавить элемент'))
   fireEvent.click(view.getByText('Текст'))
   const node = view.container.querySelector('p')!
@@ -432,7 +441,7 @@ it.each<[string, number]>([
   ['last', 2],
   ['after Tab', 2],
 ])('keeps the insertion point in a multiline paragraph (%s)', async (where, index) => {
-  const view = render(<><Page /><Properties /></>)
+  const view = render(<><Page catalog /><Properties /></>)
   fireEvent.click(view.getByText('Добавить элемент'))
   fireEvent.click(view.getByText('Текст'))
   const node = view.container.querySelector('p')!

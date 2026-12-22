@@ -16,7 +16,6 @@ export const ImgProperties: React.FC<HtmlTagPropertiesProps> = ({
   parentOps,
   pickFile,
   onSourcePicked,
-  layout = 'panel',
 }) => {
   const applyFile = useApplyFile({
     object,
@@ -63,7 +62,7 @@ export const ImgProperties: React.FC<HtmlTagPropertiesProps> = ({
   )
 
   return (
-    <PropertiesLayout layout={layout} className="img-properties">
+    <PropertiesLayout className="img-properties">
       {object.props.src ? (
         <div className="image-block">
           <img {...object.props} />

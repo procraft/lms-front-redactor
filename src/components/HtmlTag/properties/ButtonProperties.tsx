@@ -55,7 +55,6 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
   updateObject,
   parentOps,
   pickFile,
-  layout = 'panel',
 }) => {
   const [backgroundColor, setBackgroundColor] = useState(false)
   const [textColor, setTextColor] = useState(false)
@@ -118,13 +117,6 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
     [applyFile]
   )
 
-  const onChangeLink = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setLink(event.target.value)
-    },
-    [setLink]
-  )
-
   /**
    * Выбор страницы сайта из списка
    */
@@ -184,8 +176,7 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
     [object, updateObject]
   )
 
-  const studio = context?.shell === 'v2' && layout === 'panel'
-  const href = studio ? object.props['data-href'] ?? childProps.href ?? '' : childProps.href
+  const href = object.props['data-href'] ?? childProps.href ?? ''
   const files = (
     <>
         <PickSiteFileButton
@@ -219,7 +210,7 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
         ) : null
 
   return (
-    <PropertiesLayout layout={layout} className="button-properties">
+    <PropertiesLayout className="button-properties">
       <div className="controls">
         <TextField
           className="btn-width"
@@ -229,23 +220,8 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
           onChange={onChangeValue}
           placeholder="Например, Записаться"
         />
-        {studio ? (
-          <ButtonAction href={String(href)} setLink={setLink} pages={pages}
-            files={files} pagePicker={pagePicker} />
-        ) : (
-          <>
-        <TextField
-          className="btn-width"
-          fullWidth
-          value={childProps.href || ''}
-          title="Куда ведёт кнопка"
-          onChange={onChangeLink}
-          placeholder="/about или https://…"
-        />
-            {files}
-            {pagePicker}
-          </>
-        )}
+        <ButtonAction href={String(href)} setLink={setLink} pages={pages}
+          files={files} pagePicker={pagePicker} />
         {/* Только у новой кнопки-ссылки: старая выводится <button> с JS */}
         {isLinkButton(object.props) ? (
           <label className="btn-new-tab">

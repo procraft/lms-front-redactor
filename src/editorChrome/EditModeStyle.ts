@@ -3,8 +3,8 @@ import { redactor2ComponentAttributes } from '../styles'
 import { HIDDEN_NODE_PROP } from '../helpers/hiddenNode'
 
 /**
- * Стили правки в оболочке v2. LmsFrontRedactor выводит их только при
- * inEditMode и shell === 'v2'; посетитель их не получает.
+ * Стили правки. LmsFrontRedactor выводит их только при inEditMode;
+ * посетитель их не получает.
  *
  * Скрытый в редакторе узел (HIDDEN_NODE_PROP): посетитель его не получает,
  * в правке он виден полупрозрачным с меткой «Скрыто». Обычный атрибут

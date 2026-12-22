@@ -20,8 +20,8 @@ export const ContentEditor: RedactorComponent = ({
   wrapperContainer,
   parent,
   updateParent,
-  isDirty,
-  updateTemplate,
+  isDirty: _isDirty,
+  updateTemplate: _updateTemplate,
   tagsDisabled,
   ...other
 }) => {
@@ -111,9 +111,6 @@ export const ContentEditor: RedactorComponent = ({
     activeSetter,
     hoverable: true,
     canEditHTML: false,
-    isDirty,
-    updateTemplate,
-    allowChildComponents: false,
   })
 
   _hovered

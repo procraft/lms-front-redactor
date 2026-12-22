@@ -1,14 +1,10 @@
 import type React from 'react'
 import type { RedactorComponentWrapperProps } from '../hooks/useRedactorComponentInit/RedactorComponentWrapper/interfaces'
-import type { ImgProps } from '../components/HtmlTag/ImgWrapper/interfaces'
-import type { ButtonProps } from '../components/HtmlTag/ButtonWrapper/interfaces'
-import type { VideoWrapperProps } from '../components/HtmlTag/VideoWrapper/interfaces'
 import type { StyleProps } from '../components/HtmlTag/Style/interfaces'
 import type { ScriptProps } from '../components/HtmlTag/Script/interfaces'
 import type { RelStylesheetProps } from '../components/HtmlTag/RelStylesheet/interfaces'
 import type { HtmlTagContentEditableProps } from '../components/HtmlTag/ContentEditable/interfaces'
 import type { EditableContentProxyProps } from '../components/ContentEditor/ContentProxy/interfaces'
-import type { AddWidgetModalProps } from '../ui/AddWidgetButton/AddWidgetModal/interfaces'
 import type { HtmlTagPropertiesProps } from '../components/HtmlTag/properties/interfaces'
 import type { AccordionAddItemProps } from '../components/HtmlTag/AccordionAddItem'
 import type { HeadEditorProps } from '../components/Head/HeadEditor'
@@ -28,12 +24,9 @@ export type EditorChrome = {
   ComponentWrapper: React.FC<RedactorComponentWrapperProps>
 
   /**
-   * Окна настроек и редакторы тегов HtmlTag
+   * Редакторы служебных тегов HtmlTag (стили, скрипты, подключённые CSS)
    */
   HtmlTagEditors: {
-    Img: React.FC<ImgProps>
-    Button: React.FC<ButtonProps>
-    Video: React.FC<VideoWrapperProps>
     Style: React.FC<StyleProps>
     Script: React.FC<ScriptProps>
     RelStylesheet: React.FC<RelStylesheetProps>
@@ -50,11 +43,6 @@ export type EditorChrome = {
   ContentEditableProxy: React.FC<EditableContentProxyProps>
 
   /**
-   * Каталог «Добавить элемент» пустой секции
-   */
-  SectionAddWidget: React.FC<AddWidgetModalProps>
-
-  /**
    * «+ Добавить вопрос» в раскрывающемся блоке (isAccordionNode). Необязателен:
    * без него блок выводится без кнопки
    */
@@ -66,8 +54,7 @@ export type EditorChrome = {
   HeadEditor: React.FC<HeadEditorProps>
 
   /**
-   * Формы свойств без окна: для правой панели оболочки v2
-   * (окна v1 выводят те же формы)
+   * Формы свойств для панели свойств приложения
    */
   properties: {
     Img: React.FC<HtmlTagPropertiesProps>
@@ -76,7 +63,7 @@ export type EditorChrome = {
   }
 
   /**
-   * Тело каталога «Добавить» без окна: левая панель v2. Вставка —
+   * Тело каталога «Добавить» для панели приложения. Вставка —
    * insertFromCatalog(resolveCatalogInsertPlace(…)) из dist/catalog/insertPlace
    */
   AddWidgetCatalog: React.FC<AddWidgetCatalogProps>
@@ -87,13 +74,14 @@ export type EditorChrome = {
   StateEditor: React.FC<LmsFrontRedactorStateEditorProps>
 
   /**
-   * Глобальные стили правки v2 (скрытые узлы). Выводит LmsFrontRedactor
-   * при inEditMode и shell === 'v2'
+   * Глобальные стили правки (скрытые узлы). Выводит LmsFrontRedactor
+   * при inEditMode
    */
   EditModeStyle: React.ComponentType
 }
 
 /**
- * Оболочка редактора в приложении: v1 — прежняя, v2 — новая
+ * @deprecated У редактора одна оболочка; тип оставлен для совместимости
+ * типов приложения (LmsFrontRedactorContextValue['shell'])
  */
 export type EditorShell = 'v1' | 'v2'

@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react'
+import React, { useEffect, useMemo } from 'react'
 import useRedactorComponentInit from '../../hooks/useRedactorComponentInit'
 import { useRedactorComponentRef } from '../../hooks/useRedactorComponentRef'
 import useRedactorRenderComponents from '../../hooks/useRedactorRenderComponents'
@@ -12,7 +6,6 @@ import { RedactorComponent } from '../../RedactorComponent/interfaces'
 // import { AddWidgetButton } from '../../ui/AddWidgetButton'
 import { EDITOR_ONLY_ATTRIBUTE } from '../../styles'
 import { SectionEmptyPlaceholderStyled, SectionStyled } from './styles'
-import { LmsFrontRedactorContext } from '../../Context'
 import { requestOpenCatalog } from '../../selection/actions'
 
 /**
@@ -25,17 +18,13 @@ export const Section: RedactorComponent = ({
   wrapperContainer,
   parent,
   updateParent,
-  isDirty,
-  updateTemplate,
+  isDirty: _isDirty,
+  updateTemplate: _updateTemplate,
   tagsDisabled,
   ...other
 }) => {
   const { ref, element, active, activeSetter } =
     useRedactorComponentRef<HTMLDivElement>()
-
-  const context = useContext(LmsFrontRedactorContext)
-  const editorChrome = context?.editorChrome
-  const v2 = context?.shell === 'v2'
 
   const {
     wrapperContent,
@@ -52,9 +41,6 @@ export const Section: RedactorComponent = ({
     activeSetter,
     hoverable: true,
     canEditHTML: true,
-    isDirty,
-    updateTemplate,
-    allowChildComponents: true,
   })
 
   const childrenContent = useRedactorRenderComponents({
@@ -67,15 +53,11 @@ export const Section: RedactorComponent = ({
 
   /**
    * Пустая секция или колонка в редакторе показывает кнопку «Добавить элемент»
-   * во всю свою площадь. Клик слушаем на самом элементе секции: обработчик
-   * выделения (useRedactorComponentInit) останавливает всплытие, и до onClick
-   * React событие не доходит.
+   * во всю свою площадь, клик открывает каталог приложения. Клик слушаем на
+   * самом элементе секции: обработчик выделения (useRedactorComponentInit)
+   * останавливает всплытие, и до onClick React событие не доходит.
    */
   const isEmpty = inEditMode && !object.components?.length
-
-  const [catalogOpened, catalogOpenedSetter] = useState(false)
-
-  const closeCatalog = useCallback(() => catalogOpenedSetter(false), [])
 
   useEffect(() => {
     if (!element || !isEmpty) {
@@ -83,8 +65,7 @@ export const Section: RedactorComponent = ({
     }
 
     const onClick = () => {
-      if (v2 && requestOpenCatalog(object, 'inside')) return
-      catalogOpenedSetter(true)
+      requestOpenCatalog(object, 'inside')
     }
 
     element.addEventListener('click', onClick)
@@ -92,13 +73,7 @@ export const Section: RedactorComponent = ({
     return () => {
       element.removeEventListener('click', onClick)
     }
-  }, [element, isEmpty, object, v2])
-
-  useEffect(() => {
-    if (!isEmpty) {
-      catalogOpenedSetter(false)
-    }
-  }, [isEmpty])
+  }, [element, isEmpty, object])
 
   const content = useMemo(() => {
     return (
@@ -143,53 +118,11 @@ export const Section: RedactorComponent = ({
     // Это бьет по производиельности.
     // Надо все во враппер перенести, чтобы срабатывало только при редактировании.
 
-    /**
-     * Каталог приходит с редакторским хромом
-     */
-    const AddWidget = editorChrome?.SectionAddWidget
-
     return (
       <>
         {content}
-
-        {inEditMode ? (
-          <>
-            {wrapperContent}
-            {catalogOpened && isEmpty && AddWidget ? (
-              <AddWidget
-                object={object}
-                updateObject={updateObject}
-                closeHandler={closeCatalog}
-                parent={parent}
-                updateParent={updateParent}
-                allowChildComponents
-              />
-            ) : null}
-            {/* Если дочерних элементов нет, то даем возможность вставлять дочерние виджеты */}
-            {/* {!content.props.children && hovered === true && element ? (
-              <AddWidgetButton
-                hovered={hovered}
-                element={element}
-                object={object}
-                updateObject={updateObject}
-                activeSetter={activeSetter}
-              />
-            ) : null} */}
-          </>
-        ) : null}
+        {inEditMode ? wrapperContent : null}
       </>
     )
-  }, [
-    inEditMode,
-    content,
-    wrapperContent,
-    catalogOpened,
-    isEmpty,
-    object,
-    updateObject,
-    closeCatalog,
-    parent,
-    updateParent,
-    editorChrome,
-  ])
+  }, [inEditMode, content, wrapperContent])
 }

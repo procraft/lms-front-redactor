@@ -7,14 +7,14 @@ import { RedactorParentContextValue } from '../../../hooks/useRedactorRenderComp
 
 /**
  * Пропсы формы свойств картинки, кнопки и видео. Форма — только поля, без
- * окна, заголовка и крестика: её выводят окно v1 и правая панель v2.
+ * окна, заголовка и крестика: её выводит панель свойств приложения.
  */
 export type HtmlTagPropertiesProps = {
   object: Readonly<RedactorComponentObject>
   updateObject: RedactorComponentProps['updateObject']
 
   /**
-   * Операции родителя: нужны форме вне дерева страницы (правая панель v2).
+   * Операции родителя: нужны форме вне дерева страницы (панель свойств).
    * Внутри дерева берутся из RedactorParentContext.
    */
   parentOps?: RedactorParentContextValue | null
@@ -25,15 +25,7 @@ export type HtmlTagPropertiesProps = {
   pickFile?: RedactorPickFile
 
   /**
-   * Файл выбран (загрузка с компьютера или из файлов сайта). Окно v1 по нему
-   * закрывается.
+   * Файл выбран и записан в узел (загрузка с компьютера или из файлов сайта)
    */
   onSourcePicked?: () => void
-
-  /**
-   * panel (по умолчанию) — поля в одну колонку на всю ширину контейнера:
-   * правая панель 316 px, лист на телефоне 390 px.
-   * modal — разметка окна v1 без своих стилей: их задаёт окно.
-   */
-  layout?: 'panel' | 'modal'
 }

@@ -1,7 +1,7 @@
 import styled from 'styled-components'
 
 /**
- * Кнопка «⋯» тулбара v2 и её меню
+ * Кнопка «⋯» тулбара и её меню
  */
 export const ToolbarMoreStyled = styled.div`
   position: relative;

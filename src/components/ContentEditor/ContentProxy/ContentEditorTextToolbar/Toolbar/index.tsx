@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 // import ModeEditHtmlIcon from '@mui/icons-material/ModeEdit'
 import FormatClearIcon from '@mui/icons-material/FormatClear'
@@ -18,7 +18,6 @@ import FormatIndentDecreaseIcon from '@mui/icons-material/FormatIndentDecrease'
 import RedoIcon from '@mui/icons-material/Redo'
 import UndoIcon from '@mui/icons-material/Undo'
 
-import { LmsFrontRedactorContext } from '../../../../../Context'
 import { TagEditorToolbarModalStyled } from './styles'
 import {
   ContentEditorToolbarButton,
@@ -43,7 +42,6 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
     // contentWrapper,
   } = props
 
-  const studio = useContext(LmsFrontRedactorContext)?.shell === 'v2'
   const [visible, setVisible] = useState(false)
   const controls = useRef<HTMLDivElement>(null)
   const keyboardRange = useRef<Range | null>(null)
@@ -69,7 +67,7 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
         false
 
       // Opening the link dialog must not unmount it when the input gets focus.
-      if (studio && contentEditableContainerSelected && selection &&
+      if (contentEditableContainerSelected && selection &&
           !document.activeElement?.closest('[data-redactor--modal]')) {
         setVisible(!selection.isCollapsed)
       }
@@ -77,7 +75,7 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
 
       setSelectionType(selection?.type)
     },
-    [contentEditableContainer, studio]
+    [contentEditableContainer]
   )
 
   useEffect(() => {
@@ -92,7 +90,7 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
   }, [onSelectionChange])
 
   useEffect(() => {
-    if (!studio || !contentEditableContainer) return
+    if (!contentEditableContainer) return
     const open = (event: KeyboardEvent) => {
       if (!event.altKey || event.key !== 'F10') return
       event.preventDefault()
@@ -104,7 +102,7 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
     }
     contentEditableContainer.addEventListener('keydown', open)
     return () => contentEditableContainer.removeEventListener('keydown', open)
-  }, [studio, contentEditableContainer])
+  }, [contentEditableContainer])
 
   const restoreRange = useCallback(() => {
     const range = keyboardRange.current
@@ -448,10 +446,10 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
   }, [activeSetter])
 
   return useMemo(() => {
-    if (studio && !visible) return null
+    if (!visible) return null
     return (
       <TagEditorToolbarModalStyled
-        data-format-toolbar={studio ? 'studio' : undefined}
+        data-format-toolbar="studio"
         title="Редактирование текста"
         avoidElement={contentEditableContainer}
         closeHandler={closeHandler}
@@ -465,21 +463,21 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
           className="buttons"
           role="toolbar"
           aria-label="Форматирование текста"
-          onMouseDown={studio ? (event) => {
+          onMouseDown={(event) => {
             if (event.currentTarget.contains(event.target as Node)) event.preventDefault()
-          } : undefined}
-          onClickCapture={studio ? restoreRange : undefined}
-          onKeyDown={studio ? (event) => {
+          }}
+          onClickCapture={restoreRange}
+          onKeyDown={(event) => {
             if (event.key === 'Escape' && event.currentTarget.contains(event.target as Node)) {
               event.stopPropagation()
               restoreRange()
               setVisible(false)
             }
-          } : undefined}
+          }}
         >
           {renderToolbarButtons}
         </Grid>
       </TagEditorToolbarModalStyled>
     )
-  }, [renderToolbarButtons, closeHandler, contentEditableContainer, studio, visible, restoreRange])
+  }, [renderToolbarButtons, closeHandler, contentEditableContainer, visible, restoreRange])
 }

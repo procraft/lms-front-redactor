@@ -38,7 +38,7 @@ export type LmsFrontRedactorProps = {
   editorChrome?: LmsFrontRedactorContextValue['editorChrome']
 
   /**
-   * Оболочка редактора: 'v1' (по умолчанию) или 'v2'
+   * @deprecated Не читается: у редактора одна оболочка (см. Context)
    */
   shell?: LmsFrontRedactorContextValue['shell']
 }

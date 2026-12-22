@@ -191,15 +191,6 @@ describe('ImgProperties', () => {
       ).value
     ).toBe(LONG_URL)
   })
-
-  it('renders without its own container inside the v1 window', () => {
-    const { container } = renderForm(
-      <ImgProperties object={img()} updateObject={jest.fn()} layout="modal" />
-    )
-
-    expect(container.querySelector('.img-properties')).toBeNull()
-    expect(container.querySelector('.controls')).toBeTruthy()
-  })
 })
 
 describe('ButtonProperties', () => {
@@ -251,34 +242,6 @@ describe('ButtonProperties', () => {
     expect(updateObject).toHaveBeenLastCalledWith(object, {
       props: { tag: 'button', style: { fontSize: '18px' } },
     })
-  })
-
-  it('takes a site page from the context and handles an empty href', () => {
-    const updateObject = jest.fn()
-    const object = button({ href: '' })
-
-    renderForm(<ButtonProperties object={object} updateObject={updateObject} />)
-
-    const link = screen.getByPlaceholderText(
-      '/about или https://…'
-    ) as HTMLInputElement
-
-    expect(link.value).toBe('')
-
-    fireEvent.change(screen.getByRole('combobox'), {
-      target: { value: '/about' },
-    })
-
-    expect(updateObject).toHaveBeenLastCalledWith(
-      object,
-      expect.objectContaining({
-        props: {
-          tag: 'button',
-          style: {},
-          'data-href': '/about',
-        },
-      })
-    )
   })
 
   it('offers «open in a new tab» only for a new link button', () => {
@@ -399,7 +362,7 @@ describe('studio button actions', () => {
     const listener = jest.fn()
     document.addEventListener('lms-editor-preview-target', listener)
     const object = button({ href: 'tel:+79000000000' })
-    renderForm(<LmsFrontRedactorContext.Provider value={{ ...context, shell: 'v2' }}>
+    renderForm(<LmsFrontRedactorContext.Provider value={context}>
       <ButtonProperties object={object} updateObject={updateObject} />
     </LmsFrontRedactorContext.Provider>)
     expect(screen.getByDisplayValue('+79000000000')).toBeTruthy()
@@ -416,7 +379,7 @@ describe('studio button actions', () => {
     const updateObject = jest.fn()
     const object = button()
     const pickFile = jest.fn().mockResolvedValue('/files/book.pdf')
-    renderForm(<LmsFrontRedactorContext.Provider value={{ ...context, shell: 'v2' }}>
+    renderForm(<LmsFrontRedactorContext.Provider value={context}>
       <div id="programs" data-redactor--component="true"><h2>Программы</h2></div>
       <ButtonProperties object={object} updateObject={updateObject} pickFile={pickFile} />
     </LmsFrontRedactorContext.Provider>)

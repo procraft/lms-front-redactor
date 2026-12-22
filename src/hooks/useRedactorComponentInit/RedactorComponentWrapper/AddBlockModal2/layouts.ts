@@ -530,8 +530,7 @@ const LAYOUT_TITLES = [
 ]
 
 /**
- * Раскладки секций: окно «Добавить секцию» (v1) и вкладка «Раскладки»
- * каталога. Вставлять копию (cloneComponent): объект общий.
+ * Раскладки секций для вкладки «Раскладки» каталога. Вставлять копию (cloneComponent): объект общий.
  * Новая секция с колонками встаёт на телефоне в столбик (data-lms-mobile="stack").
  */
 export const SECTION_LAYOUTS: SectionLayout[] = LAYOUT_COMPONENTS.map(

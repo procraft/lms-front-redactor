@@ -22,7 +22,6 @@ interface ContainerProps extends ComponentProps {}
 type Args = React.PropsWithChildren<Partial<ContainerProps>> & {
   active: boolean
   hovered: boolean
-  allowChildComponents: boolean
 }
 
 export const Modal2: React.FC<Args> = ({ children, ...other }) => {
@@ -57,8 +56,6 @@ export const Modal2: React.FC<Args> = ({ children, ...other }) => {
         <Component
           element={element}
           // eslint-disable-next-line no-console
-          closeEditor={console.log}
-          // eslint-disable-next-line no-console
           updateObject={console.log}
           // eslint-disable-next-line no-console
           updateParent={console.log}
@@ -66,8 +63,6 @@ export const Modal2: React.FC<Args> = ({ children, ...other }) => {
           object={object}
           parent={undefined}
           canEditHTML={false}
-          isDirty={undefined}
-          updateTemplate={undefined}
           {...other}
         >
           {children}
@@ -80,7 +75,6 @@ export const Modal2: React.FC<Args> = ({ children, ...other }) => {
 const args: Args = {
   active: false,
   hovered: true,
-  allowChildComponents: true,
 }
 
 export default {

@@ -1,13 +1,9 @@
 import { RedactorComponentWrapper } from '../hooks/useRedactorComponentInit/RedactorComponentWrapper'
-import { ImgWrapper } from '../components/HtmlTag/ImgWrapper'
-import { ButtonWrapper } from '../components/HtmlTag/ButtonWrapper'
-import { VideoWrapper } from '../components/HtmlTag/VideoWrapper'
 import { Style } from '../components/HtmlTag/Style'
 import { Script } from '../components/HtmlTag/Script'
 import { RelStylesheet } from '../components/HtmlTag/RelStylesheet'
 import { HtmlTagContentEditable } from '../components/HtmlTag/ContentEditable'
 import EditableContentProxy from '../components/ContentEditor/ContentProxy'
-import { AddWidgetModal } from '../ui/AddWidgetButton/AddWidgetModal'
 import { ImgProperties } from '../components/HtmlTag/properties/ImgProperties'
 import { ButtonProperties } from '../components/HtmlTag/properties/ButtonProperties'
 import { VideoProperties } from '../components/HtmlTag/properties/VideoProperties'
@@ -28,16 +24,12 @@ export type { EditorChrome, EditorShell } from './types'
 export const editorChrome: EditorChrome = {
   ComponentWrapper: RedactorComponentWrapper,
   HtmlTagEditors: {
-    Img: ImgWrapper,
-    Button: ButtonWrapper,
-    Video: VideoWrapper,
     Style,
     Script,
     RelStylesheet,
   },
   HtmlTagContentEditable,
   ContentEditableProxy: EditableContentProxy,
-  SectionAddWidget: AddWidgetModal,
   AccordionAddItem,
   HeadEditor,
   properties: {

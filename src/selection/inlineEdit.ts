@@ -24,8 +24,8 @@ export type RedactorStartInlineEditEventDetail = {
 export const REDACTOR_START_INLINE_EDIT_EVENT = 'redactorStartInlineEdit'
 
 /**
- * Включить правку текста на месте у выделенного узла, как второй клик по нему
- * в v1 (кнопка «Править на месте» в листе телефона). Срабатывает, только если
+ * Включить правку текста на месте у выделенного узла (кнопка «Править
+ * на месте» в листе телефона). Срабатывает, только если
  * узел выделен и его текст можно править.
  */
 export function startInlineEdit(element: HTMLElement) {

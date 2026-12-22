@@ -14,7 +14,7 @@ import {
   isLinkButton,
   omitLinkButtonProps,
 } from '../../helpers/buttonLink'
-import { isAccordionList, isAccordionNode } from '../../helpers/accordion'
+import { isAccordionList } from '../../helpers/accordion'
 
 export const HtmlTag: RedactorComponent = ({
   object,
@@ -24,8 +24,6 @@ export const HtmlTag: RedactorComponent = ({
   children: _children,
   parent,
   updateParent,
-  isDirty,
-  updateTemplate,
   tagsDisabled,
   // ...other
 }) => {
@@ -37,7 +35,6 @@ export const HtmlTag: RedactorComponent = ({
    */
   const context = useContext(LmsFrontRedactorContext)
   const chrome = context?.editorChrome
-  const shell = context?.shell
   const editors = useMemo(
     () => ({
       ...chrome?.HtmlTagEditors,
@@ -114,58 +111,44 @@ export const HtmlTag: RedactorComponent = ({
     }
   }, [element, isVideo, muted])
 
-  const { hoverable, canContentEditable, allowChildComponents } =
-    useMemo(() => {
-      let hoverable = true
-      let canContentEditable = true
-      let allowChildComponents = true
+  const { hoverable, canContentEditable } = useMemo(() => {
+    let hoverable = true
+    let canContentEditable = true
 
-      if (inEditMode) {
-        if (typeof Tag === 'string') {
-          const tagName = Tag.toLowerCase()
+    if (inEditMode) {
+      if (typeof Tag === 'string') {
+        const tagName = Tag.toLowerCase()
 
-          switch (tagName) {
-            case 'script':
-            case 'style':
-            case 'link':
-            case 'img':
-            case 'video':
-            case 'button':
-              hoverable = true
-              break
+        switch (tagName) {
+          case 'script':
+          case 'style':
+          case 'link':
+          case 'img':
+          case 'video':
+          case 'button':
+            hoverable = true
+            break
 
-            default:
-          }
+          default:
+        }
 
-          switch (tagName) {
-            case 'script':
-            case 'style':
-            case 'link':
-            case 'img':
-            case 'button':
-            case 'video':
-              canContentEditable = false
-              break
+        switch (tagName) {
+          case 'script':
+          case 'style':
+          case 'link':
+          case 'img':
+          case 'button':
+          case 'video':
+            canContentEditable = false
+            break
 
-            default:
-          }
-
-          switch (tagName) {
-            case 'script':
-            case 'style':
-            case 'link':
-            case 'img':
-            case 'video':
-              allowChildComponents = false
-              break
-
-            default:
-          }
+          default:
         }
       }
+    }
 
-      return { hoverable, canContentEditable, allowChildComponents }
-    }, [Tag, inEditMode])
+    return { hoverable, canContentEditable }
+  }, [Tag, inEditMode])
 
   const {
     wrapperContent,
@@ -184,9 +167,6 @@ export const HtmlTag: RedactorComponent = ({
     activeSetter,
     hoverable,
     canEditHTML: true,
-    isDirty,
-    updateTemplate,
-    allowChildComponents,
     hasSettings:
       inEditMode &&
       typeof Tag === 'string' &&
@@ -208,8 +188,6 @@ export const HtmlTag: RedactorComponent = ({
   })
 
   const content = useMemo<JSX.Element | null>(() => {
-    const { Video: VideoEditor } = editors
-
     if (!Tag) {
       return <>{text}</>
     }
@@ -301,19 +279,6 @@ export const HtmlTag: RedactorComponent = ({
             >
               {childrenContent}
             </video>
-            {VideoEditor ? (
-              <VideoEditor
-                // {...renderProps}
-                ref={undefined}
-                // forwardedRef={renderProps.ref}
-                forwardedRef={ref}
-                object={object}
-                updateObject={updateObject}
-                active={active}
-                closeHandler={closeHandler}
-                element={element}
-              />
-            ) : null}
           </>
         )
       }
@@ -369,8 +334,7 @@ export const HtmlTag: RedactorComponent = ({
      * только в правке, из хрома
      */
     const AccordionAddItem =
-      inEditMode &&
-      (shell === 'v2' ? isAccordionList(object) : isAccordionNode(object))
+      inEditMode && isAccordionList(object)
         ? chrome?.AccordionAddItem
         : undefined
 
@@ -403,13 +367,8 @@ export const HtmlTag: RedactorComponent = ({
     text,
     inEditMode,
     updateObject,
-    active,
-    closeHandler,
-    element,
     tagsDisabled,
-    editors,
     chrome,
-    shell,
   ])
 
   // TODO: Было: Пока отключил этот перехватчик, но надо будет понаблюдать (за кнопками, селектами и т.п.)
@@ -425,8 +384,6 @@ export const HtmlTag: RedactorComponent = ({
 
   return useMemo(() => {
     const {
-      Img: ImgEditor,
-      Button: ButtonEditor,
       Style: StyleEditor,
       Script: ScriptEditor,
       RelStylesheet: RelStylesheetEditor,
@@ -536,71 +493,6 @@ export const HtmlTag: RedactorComponent = ({
             </>
           )
           break
-
-        case 'img':
-          if (!ImgEditor) {
-            break
-          }
-
-          elementContent = (
-            <>
-              <ImgEditor
-                {...renderProps}
-                ref={undefined}
-                forwardedRef={renderProps.ref}
-                object={object}
-                updateObject={updateObject}
-                active={active}
-                closeHandler={closeHandler}
-                element={element}
-              >
-                {content}
-              </ImgEditor>
-            </>
-          )
-          break
-
-        case 'button':
-          if (!ButtonEditor) {
-            break
-          }
-
-          elementContent = (
-            <>
-              <ButtonEditor
-                {...renderProps}
-                ref={undefined}
-                forwardedRef={renderProps.ref}
-                object={object}
-                updateObject={updateObject}
-                active={active}
-                closeHandler={closeHandler}
-                element={element}
-              >
-                {content}
-              </ButtonEditor>
-            </>
-          )
-          break
-
-        // case 'video':
-        //   elementContent = (
-        //     <>
-        //       <VideoWrapper
-        //         {...renderProps}
-        //         ref={undefined}
-        //         forwardedRef={renderProps.ref}
-        //         object={object}
-        //         updateObject={updateObject}
-        //         active={active}
-        //         closeHandler={closeHandler}
-        //         element={element}
-        //       >
-        //         {content}
-        //       </VideoWrapper>
-        //     </>
-        //   )
-        //   break
 
         default:
       }

@@ -83,7 +83,8 @@ export type LmsFrontRedactorContextValue = {
   editorChrome?: EditorChrome
 
   /**
-   * Оболочка редактора в приложении. По умолчанию 'v1'.
+   * @deprecated Не читается: у редактора одна оболочка. Оставлено, чтобы
+   * не ломать типы приложений, которые его ещё передают.
    */
   shell?: EditorShell
 }

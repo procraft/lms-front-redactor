@@ -22,8 +22,8 @@ export const Head: RedactorComponent = ({
   wrapperContainer,
   parent,
   updateParent,
-  isDirty,
-  updateTemplate,
+  isDirty: _isDirty,
+  updateTemplate: _updateTemplate,
   tagsDisabled,
   ...other
 }) => {
@@ -48,9 +48,6 @@ export const Head: RedactorComponent = ({
     activeSetter,
     hoverable: true,
     canEditHTML: true,
-    isDirty,
-    updateTemplate,
-    allowChildComponents: true,
   })
 
   _hovered

@@ -48,9 +48,6 @@ export type useRedactorComponentInitProps<
    */
   // canContentEditable: boolean
 
-  isDirty: RedactorComponentWrapperProps['isDirty']
-  updateTemplate: RedactorComponentWrapperProps['updateTemplate']
-  allowChildComponents: RedactorComponentWrapperProps['allowChildComponents']
   hasSettings?: RedactorComponentWrapperProps['hasSettings']
 }
 

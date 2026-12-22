@@ -198,18 +198,14 @@ export const PropertiesPanelStyled = styled.div`
 `
 
 type PropertiesLayoutProps = {
-  layout: 'panel' | 'modal'
   className: string
 }
 
 /**
- * В окне v1 разметка та же, что была внутри окна: стили задаёт окно
+ * Поля в одну колонку на всю ширину контейнера: левая панель 316 px,
+ * лист на телефоне 390 px
  */
 export const PropertiesLayout: React.FC<PropertiesLayoutProps> = ({
-  layout,
   className,
   children,
-}) =>
-  layout === 'modal'
-    ? React.createElement(React.Fragment, null, children)
-    : React.createElement(PropertiesPanelStyled, { className }, children)
+}) => React.createElement(PropertiesPanelStyled, { className }, children)

@@ -1,6 +1,5 @@
 import { RedactorComponentProps } from '../../../RedactorComponent/interfaces'
 import { RedactorHtmlElement } from '../interfaces'
-import { RedactorComponentWrapperSaveButtonProps } from './buttons/Save/interfaces'
 
 export type RedactorComponentWrapperProps = {
   /**
@@ -25,11 +24,6 @@ export type RedactorComponentWrapperProps = {
   updateObject: RedactorComponentProps['updateObject']
 
   /**
-   * Выходим из режима редактирования
-   */
-  closeEditor: (event: MouseEvent) => void
-
-  /**
    * Родительский JSON-объект
    */
   parent: RedactorComponentProps['object'] | undefined
@@ -48,17 +42,9 @@ export type RedactorComponentWrapperProps = {
    */
   canEditHTML: boolean
 
-  isDirty: RedactorComponentWrapperSaveButtonProps['isDirty']
-  updateTemplate: RedactorComponentWrapperSaveButtonProps['updateTemplate']
-
   /**
-   * Можно добавлять дочерние компоненты
-   */
-  allowChildComponents: boolean
-
-  /**
-   * У компонента есть окно настроек: в тулбаре появляется кнопка «Настройки».
-   * Окно открывает сам компонент через useOpenSettingsRequest.
+   * У компонента есть настройки: в меню тулбара появляется «Настройки».
+   * Панель свойств открывает приложение по requestOpenSettings.
    */
   hasSettings?: boolean
 }

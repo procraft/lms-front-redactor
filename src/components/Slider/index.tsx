@@ -12,8 +12,6 @@ export const Slider: RedactorComponent = ({
   wrapperContainer,
   parent,
   updateParent,
-  isDirty,
-  updateTemplate,
   // ...other
 }) => {
   const { element, active, activeSetter } =
@@ -34,9 +32,6 @@ export const Slider: RedactorComponent = ({
     activeSetter,
     hoverable: true,
     canEditHTML: false,
-    isDirty,
-    updateTemplate,
-    allowChildComponents: false,
   })
     const currentYear = new Date().getFullYear()
   return (

@@ -22,7 +22,7 @@ export function requestOpenCatalog(
   tab?: CatalogTabName
 ): boolean {
   if (typeof document === 'undefined') return false
-  // Outside the landing shell a standalone editor keeps its own catalog.
+  // false: no app panel listens, the request goes nowhere.
   return !document.dispatchEvent(
     new CustomEvent<CatalogRequest>(OPEN_CATALOG_EVENT, {
       cancelable: true,
@@ -72,9 +72,9 @@ export function requestClearSelection() {
 }
 
 /**
- * Кнопка «Настройки» в тулбаре компонента (requestOpenSettings). В оболочке v2
- * окна картинки, кнопки и видео не открываются: приложение подписывается здесь
- * и открывает правую панель для выделенного элемента.
+ * Пункт «Настройки» в тулбаре компонента (requestOpenSettings). Своих окон
+ * у картинки, кнопки и видео нет: приложение подписывается здесь и открывает
+ * панель свойств выделенного элемента.
  */
 export function subscribeOpenSettings(
   listener: (element: HTMLElement) => void

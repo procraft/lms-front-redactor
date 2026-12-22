@@ -18,8 +18,8 @@ import { AddWidgetCatalogStyled } from './styles'
 
 export type AddWidgetCatalogProps = {
   /**
-   * Выбран элемент или раскладка. Вставляет вызывающий: окно v1 — своим
-   * addComponent, панель v2 — insertFromCatalog(resolveCatalogInsertPlace(…))
+   * Выбран элемент или раскладка. Вставляет вызывающий:
+   * insertFromCatalog(resolveCatalogInsertPlace(…))
    */
   onPick: (item: CatalogItem) => void
 
@@ -29,15 +29,9 @@ export type AddWidgetCatalogProps = {
   object?: RedactorComponentObject
 
   /**
-   * Кнопки каталога вызывают его после выбора (окно v1 закрывается)
+   * Кнопки каталога вызывают его после выбора
    */
   closeHandler?: () => void
-
-  /**
-   * panel (по умолчанию) — вкладки «Элементы» и «Раскладки», сетка по 2 для
-   * панели 292 px; modal — только элементы списком, разметка окна v1
-   */
-  layout?: 'panel' | 'modal'
 
   /**
    * Открытая вкладка, управляемо. Задан — каталог показывает её и сообщает о
@@ -101,14 +95,13 @@ const EMPTY_OBJECT: RedactorComponentObject = {
 }
 
 /**
- * Тело каталога «Добавить»: без окна. Окно v1 (AddWidgetModal) и левая
- * панель v2 выводят один и тот же каталог.
+ * Тело каталога «Добавить» для панели приложения: вкладки «Элементы»
+ * и «Раскладки», сетка по 2 для панели 292 px.
  */
 export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
   onPick,
   object = EMPTY_OBJECT,
   closeHandler = noop,
-  layout = 'panel',
   tab: controlledTab,
   initialTab = CatalogTab.elements,
   onTabChange,
@@ -179,7 +172,7 @@ export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
   )
 
   const layouts = useMemo(() => {
-    if (layout === 'modal' || tab !== CatalogTab.layouts) {
+    if (tab !== CatalogTab.layouts) {
       return null
     }
 
@@ -206,11 +199,7 @@ export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
         ))}
       </div>
     )
-  }, [layout, onLayoutClick, tab])
-
-  if (layout === 'modal') {
-    return elements
-  }
+  }, [onLayoutClick, tab])
 
   return (
     <AddWidgetCatalogStyled lang="ru">

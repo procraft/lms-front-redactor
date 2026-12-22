@@ -40,9 +40,6 @@ const TestComponent: React.FC<{
     activeSetter,
     hoverable: true,
     canEditHTML: false,
-    isDirty: undefined,
-    updateTemplate: undefined,
-    allowChildComponents: false,
   })
 
   return (

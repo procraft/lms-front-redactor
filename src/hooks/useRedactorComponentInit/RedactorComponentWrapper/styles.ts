@@ -1,49 +1,8 @@
-import { ButtonStyled } from '@procraft/ui/dist/Button/styles'
 import styled, { createGlobalStyle } from 'styled-components'
-import { useAddBlockButtonProps } from './hooks/useAddBlockButton/interfaces'
 
 export const RedactorComponentWrapperButtonsStyled = styled.div`
   > * {
     margin: 0 2px;
-  }
-
-  ${ButtonStyled} {
-    min-width: auto;
-    min-height: auto;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border-radius: 50%;
-    background: #2563eb;
-    border: 1px solid #ffffff;
-
-    &:active {
-      background: #1d4ed8;
-    }
-
-    svg {
-      fill: white;
-      width: 18px;
-      height: 18px;
-    }
-
-    &[color='secondary'] {
-      svg {
-        fill: red;
-      }
-    }
-
-    /* Неактивная кнопка заметно отличается: серая, с перечёркнутым курсором */
-    &:disabled {
-      background: #e5e7eb;
-      border-color: #cbd5e1;
-      cursor: not-allowed;
-      opacity: 1;
-
-      svg path {
-        fill: #9ca3af;
-      }
-    }
   }
 
   /* Подсказка появляется сразу по наведению и фокусу, без задержки title */
@@ -71,7 +30,6 @@ export const RedactorComponentWrapperButtonsStyled = styled.div`
   }
 `
 
-export const NARROW_WRAPPER_ATTRIBUTE = 'data-redactor--wrapper-narrow'
 export const WRAPPER_ATTRIBUTE = 'data-redactor--wrapper'
 export const WRAPPER_STATE_ATTRIBUTE = 'data-redactor--wrapper-state'
 export const WRAPPER_TITLE_INSIDE_ATTRIBUTE =
@@ -94,37 +52,14 @@ export const RedactorComponentWrapperStyled = styled.div`
     display: flex;
   }
 
-  [${NARROW_WRAPPER_ATTRIBUTE}] & ${RedactorComponentWrapperButtonsStyled} {
-    right: auto;
-    left: calc(-2px + var(--redactor-toolbar-shift, 0px));
-    bottom: calc(100% + 26px);
-
-    [data-tooltip]::after {
-      right: auto;
-      left: 0;
-    }
-  }
-
   [${WRAPPER_TITLE_BELOW_ATTRIBUTE}] & ${RedactorComponentWrapperButtonsStyled} {
     bottom: auto;
     top: calc(100% + 4px);
   }
 
-  [${WRAPPER_TITLE_BELOW_ATTRIBUTE}][${NARROW_WRAPPER_ATTRIBUTE}]
-    &
-    ${RedactorComponentWrapperButtonsStyled} {
-    top: calc(100% + 26px);
-  }
-
   [${WRAPPER_TITLE_INSIDE_ATTRIBUTE}] & ${RedactorComponentWrapperButtonsStyled} {
     bottom: auto;
     top: calc(var(--redactor-inside-offset, 0px) + 4px);
-  }
-
-  [${WRAPPER_TITLE_INSIDE_ATTRIBUTE}][${NARROW_WRAPPER_ATTRIBUTE}]
-    &
-    ${RedactorComponentWrapperButtonsStyled} {
-    top: calc(var(--redactor-inside-offset, 0px) + 26px);
   }
 
   && .studio-toolbar {
@@ -204,37 +139,6 @@ export const RedactorComponentWrapperStyled = styled.div`
   }
 `
 
-const TopDirectionSelector: useAddBlockButtonProps['direction'] = 'Top'
-const BottomDirectionSelector: useAddBlockButtonProps['direction'] = 'Bottom'
-const buttonHeight = 24
-
-export const GlobalStyled = createGlobalStyle`
-  position: relative;
-  & .showCodeEditor {
-    position: fixed;
-    bottom: 32px;
-    right: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    width: 80px;
-    height: 80px;
-    background: #3B82F6;
-    box-shadow: 0px 4px 16px rgba(59, 130, 246, 0.24);
-    border-radius: 8px;
-    color: #ffffff;
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 500;
-    font-size: 12px;
-    line-height: 120%;
-    & svg {
-      margin-bottom: 4px;
-    }
-  }
-`
-
 export const RedactorComponentWrapperGlobalStyled = createGlobalStyle`
   /*
    * Рамка компонента. Наведение — тонкая рамка с лёгкой заливкой, выделение —
@@ -268,11 +172,6 @@ export const RedactorComponentWrapperGlobalStyled = createGlobalStyle`
       display: none;
     }
 
-    /* У узкого элемента (кнопка) ярлык не обрезаем по его ширине */
-    &[${NARROW_WRAPPER_ATTRIBUTE}] > [data-redactor--wrapper-title] {
-      max-width: none;
-    }
-
     &[${WRAPPER_TITLE_INSIDE_ATTRIBUTE}] > [data-redactor--wrapper-title] {
       bottom: auto;
       top: var(--redactor-inside-offset, 0px);
@@ -303,66 +202,12 @@ export const RedactorComponentWrapperGlobalStyled = createGlobalStyle`
 
     &[${WRAPPER_STATE_ATTRIBUTE}='active'] {
       &::before {
-        border: 2px solid #f97316;
+        border: 2px solid #335cdc;
+        inset: -2px;
+        border-radius: 3px;
         box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9),
           inset 0 0 0 1px rgba(255, 255, 255, 0.6);
       }
-
-      > [data-redactor--wrapper-title] {
-        display: block;
-        background: #c2410c;
-      }
-
-      &[data-redactor-studio] {
-        &::before {
-          border: 2px solid #335cdc;
-          inset: -2px;
-          border-radius: 3px;
-        }
-        > [data-redactor--wrapper-title] {
-          display: none;
-        }
-      }
-    }
-  }
-
-  button.RedactorComponentWrapper--addBlock-button {
-    display: block;
-    width: ${buttonHeight}px;
-    height: ${buttonHeight}px;
-    border-radius: 50%;
-    border: none;
-    background: none;
-    color: white;
-    transition-duration: 0.3s;
-    pointer-events: all;
-    cursor: pointer;
-    font-family: inherit;
-    padding: 0;
-    font-size: ${buttonHeight}px;
-    line-height: ${buttonHeight - 2}px;
-    
-    position: absolute;
-    left: calc(50% - ${buttonHeight / 2}px);
-
-    > svg {
-      fill: white;
-      background: rgb(37, 99, 235);
-      border-radius: 50%;
-      border: 1px solid white;
-    }
-    
-    &:hover {
-      transform: scale(1.07);
-    }
-    
-    &.${TopDirectionSelector} {
-      top: -${buttonHeight / 2}px;
-    }
-    
-    &.${BottomDirectionSelector} {
-      top: auto;
-      bottom: -${buttonHeight / 2}px;
     }
   }
 `
