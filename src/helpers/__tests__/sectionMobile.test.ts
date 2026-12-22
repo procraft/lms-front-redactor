@@ -31,6 +31,14 @@ describe('section mobile layout', () => {
     expect(getSectionMobileLayout(grid(undefined))).toBe('row')
   })
 
+  it('старая div-сетка без атрибута стоит рядом: правило SectionStyled на неё не действует', () => {
+    const legacy = { ...grid('repeat(3, 4fr)'), component: 'HtmlTag', name: 'HtmlTag' }
+    legacy.props = { ...legacy.props, tag: 'div' }
+
+    expect(getSectionMobileLayout(legacy)).toBe('row')
+    expect(getSectionMobileLayout({ ...legacy, props: { ...legacy.props, [SECTION_MOBILE_PROP]: 'stack' } })).toBe('stack')
+  })
+
   it('атрибут перекрывает число колонок', () => {
     expect(getSectionMobileLayout(grid('repeat(2, 6fr)', { [SECTION_MOBILE_PROP]: 'stack' }))).toBe('stack')
     expect(getSectionMobileLayout(grid('repeat(4, 3fr)', { [SECTION_MOBILE_PROP]: 'row' }))).toBe('row')

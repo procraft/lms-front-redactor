@@ -1,4 +1,14 @@
-import styled, { css } from 'styled-components'
+import styled, { createGlobalStyle, css } from 'styled-components'
+
+const stackedColumns = css`
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto !important;
+
+  > * {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+`
 
 const sectionMobileLayout = css`
   &[style*='grid-template-columns:repeat(3,']:not([data-lms-mobile='row']),
@@ -6,13 +16,25 @@ const sectionMobileLayout = css`
   &[style*='grid-template-columns:repeat(4,']:not([data-lms-mobile='row']),
   &[style*='grid-template-columns: repeat(4,']:not([data-lms-mobile='row']),
   &[data-lms-mobile='stack'] {
-    grid-template-columns: 1fr !important;
-    grid-template-rows: auto !important;
+    ${stackedColumns}
+  }
+`
 
-    > * {
-      grid-column: auto !important;
-      grid-row: auto !important;
+/**
+ * «В столбик» для любого элемента с атрибутом, не только для Section: старая
+ * сетка конструктора — это HtmlTag div (isLegacyGrid), правило SectionStyled на
+ * неё не действует. Без атрибута div-сетка у посетителя остаётся рядом, как
+ * всегда; "row" тоже ничего не меняет. HtmlTag выводит этот стиль, только когда
+ * у него стоит data-lms-mobile="stack".
+ */
+export const MobileStackStyle = createGlobalStyle`
+  @media (max-width: 600px) {
+    [data-lms-mobile='stack'] {
+      ${stackedColumns}
     }
+  }
+  html[data-lms-phone-canvas] [data-lms-mobile='stack'] {
+    ${stackedColumns}
   }
 `
 

@@ -163,7 +163,10 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   `helpers/sectionLayout.ts`) overrides this: `stack` stacks any grid, `row` keeps any grid side by
   side. Only catalog layouts (`SECTION_LAYOUTS`) and an explicit choice in the app panel write it;
   sections without it (all older content) keep the rule above, and `getSectionMobileLayout` derives
-  their current value from the same rule.
+  their current value from the same rule. The rule above is scoped to `Section`: a legacy div grid
+  (`isLegacyGrid`) without the attribute stays side by side for visitors, so its default is `row`.
+  `stack` on any element works through `MobileStackStyle`, a global rule by attribute that `HtmlTag`
+  renders only when its node carries `data-lms-mobile="stack"`.
 - **Accordion widget** ships its own vanilla script and is opened by the `active` class in CSS. It
   must not depend on jQuery: the site does not load it. Its classes are `lms-accordion*`: older
   saved blocks use `.accordion`/`.spoiler-*` with their own jQuery script, and the new CSS and

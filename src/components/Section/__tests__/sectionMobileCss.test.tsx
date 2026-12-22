@@ -4,7 +4,7 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { ServerStyleSheet } from 'styled-components'
-import { SectionStyled } from '../styles'
+import { MobileStackStyle, SectionStyled } from '../styles'
 
 /**
  * Правило «На телефоне» в CSS секции: какие объявления достаются секции и её
@@ -90,5 +90,61 @@ describe('SectionStyled on a phone', () => {
   it('lets the attribute override the column count', () => {
     expect(mobileDeclarations('display:grid;grid-template-columns:repeat(2, 6fr)', 'stack')).toEqual(STACKED)
     expect(mobileDeclarations('display:grid;grid-template-columns:repeat(4, 3fr)', 'row')).toEqual(SIDE_BY_SIDE)
+  })
+})
+
+/**
+ * Старая сетка конструктора — HtmlTag div, не Section. Её «На телефоне» работает
+ * через MobileStackStyle (HtmlTag выводит его при data-lms-mobile="stack").
+ */
+const globalSheet = new ServerStyleSheet()
+renderToString(globalSheet.collectStyles(<MobileStackStyle />))
+const globalCss = globalSheet.getStyleTags().replace(/<style[^>]*>|<\/style>/g, '')
+globalSheet.seal()
+
+function divDeclarations(mobile: string | undefined, where: 'media' | 'phone-canvas') {
+  document.head.innerHTML = `<style>${css}</style><style>${globalCss}</style>`
+  document.body.innerHTML = ''
+  if (where === 'phone-canvas') document.documentElement.setAttribute('data-lms-phone-canvas', '')
+  else document.documentElement.removeAttribute('data-lms-phone-canvas')
+
+  const grid = document.createElement('div')
+  grid.setAttribute('style', 'display:grid;grid-template-columns:repeat(3, 4fr)')
+  if (mobile) grid.setAttribute('data-lms-mobile', mobile)
+  const child = grid.appendChild(document.createElement('div'))
+  document.body.appendChild(grid)
+
+  const found = { section: [] as string[], child: [] as string[] }
+  Array.from(document.styleSheets).forEach((sheet) => {
+    Array.from(sheet.cssRules).forEach((rule) => {
+      const inner =
+        rule instanceof CSSMediaRule
+          ? where === 'media'
+            ? Array.from(rule.cssRules)
+            : []
+          : where === 'phone-canvas'
+          ? [rule]
+          : []
+      inner.forEach((item) => {
+        if (!(item instanceof CSSStyleRule)) return
+        const selectors = splitSelectors(item.selectorText)
+        if (selectors.some((s) => grid.matches(s))) found.section.push(item.style.cssText)
+        if (selectors.some((s) => child.matches(s))) found.child.push(item.style.cssText)
+      })
+    })
+  })
+
+  document.documentElement.removeAttribute('data-lms-phone-canvas')
+  return found
+}
+
+describe('legacy div grid on a phone', () => {
+  it.each(['media', 'phone-canvas'] as const)('keeps columns side by side without the attribute (%s)', (where) => {
+    expect(divDeclarations(undefined, where)).toEqual(SIDE_BY_SIDE)
+    expect(divDeclarations('row', where)).toEqual(SIDE_BY_SIDE)
+  })
+
+  it.each(['media', 'phone-canvas'] as const)('stacks columns with data-lms-mobile="stack" (%s)', (where) => {
+    expect(divDeclarations('stack', where)).toEqual(STACKED)
   })
 })

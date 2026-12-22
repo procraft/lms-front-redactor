@@ -236,9 +236,11 @@ export type SectionMobileLayout = 'stack' | 'row'
 /**
  * Поведение без атрибута, как у правила SectionStyled: в столбик встают только
  * repeat(3, …) и repeat(4, …), остальные сетки (2 колонки, 2fr 8fr 2fr) остаются рядом.
+ * Правило SectionStyled действует только на Section: старая div-сетка (isLegacyGrid)
+ * без атрибута у посетителя стоит рядом при любом числе колонок.
  */
 export function getDefaultSectionMobileLayout(object: TreeObject): SectionMobileLayout {
-  return /^repeat\([34],/.test(String(getStyle(object).gridTemplateColumns ?? ''))
+  return isSectionNode(object) && /^repeat\([34],/.test(String(getStyle(object).gridTemplateColumns ?? ''))
     ? 'stack'
     : 'row'
 }

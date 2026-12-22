@@ -15,6 +15,8 @@ import {
   omitLinkButtonProps,
 } from '../../helpers/buttonLink'
 import { isAccordionList } from '../../helpers/accordion'
+import { SECTION_MOBILE_PROP } from '../../helpers/sectionLayout'
+import { MobileStackStyle } from '../Section/styles'
 
 export const HtmlTag: RedactorComponent = ({
   object,
@@ -502,6 +504,7 @@ export const HtmlTag: RedactorComponent = ({
       <>
         {wrapperContent}
         {elementContent}
+        {object.props[SECTION_MOBILE_PROP] === 'stack' ? <MobileStackStyle /> : null}
         {inEditMode && canContentEditable && ContentEditableEditor ? (
           <ContentEditableEditor
             active={active}
