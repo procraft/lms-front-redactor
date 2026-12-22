@@ -36,9 +36,4 @@ export type LmsFrontRedactorProps = {
    * Редакторский хром из `@procraft/lms-front-redactor/dist/editorChrome`
    */
   editorChrome?: LmsFrontRedactorContextValue['editorChrome']
-
-  /**
-   * @deprecated Не читается: у редактора одна оболочка (см. Context)
-   */
-  shell?: LmsFrontRedactorContextValue['shell']
 }

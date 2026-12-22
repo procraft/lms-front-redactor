@@ -79,9 +79,3 @@ export type EditorChrome = {
    */
   EditModeStyle: React.ComponentType
 }
-
-/**
- * @deprecated У редактора одна оболочка; тип оставлен для совместимости
- * типов приложения (LmsFrontRedactorContextValue['shell'])
- */
-export type EditorShell = 'v1' | 'v2'

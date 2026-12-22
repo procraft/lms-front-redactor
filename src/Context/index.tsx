@@ -1,5 +1,5 @@
 import React from 'react'
-import type { EditorChrome, EditorShell } from '../editorChrome/types'
+import type { EditorChrome } from '../editorChrome/types'
 import { LmsFrontRedactorProps } from '../interfaces'
 import {
   RedactorComponent,
@@ -81,12 +81,6 @@ export type LmsFrontRedactorContextValue = {
    * содержимое: без рамок, тулбаров, окон настроек и правки текста.
    */
   editorChrome?: EditorChrome
-
-  /**
-   * @deprecated Не читается: у редактора одна оболочка. Оставлено, чтобы
-   * не ломать типы приложений, которые его ещё передают.
-   */
-  shell?: EditorShell
 }
 
 export const LmsFrontRedactorContext =

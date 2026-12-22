@@ -47,8 +47,8 @@ the chrome boundary, selection or tree operations.
   (`nodeToEditorComponentObject`) and has no dependencies.
 - The package has one editor behaviour, made for the landing's shell: `Modal2` and
   «Для верстальщика» sit inside the app canvas, the toolbar follows the selection, click and Esc
-  select as described below, hidden nodes are dimmed. `LmsFrontRedactor` still accepts
-  `shell?: 'v1' | 'v2'` (and the context type keeps it) for older callers, but nothing reads it.
+  select as described below, hidden nodes are dimmed. There is no shell switch: the `shell` prop and
+  the `EditorShell` type are gone.
 
 ## Render stability
 

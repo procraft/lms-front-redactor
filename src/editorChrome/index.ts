@@ -14,7 +14,7 @@ import LmsFrontRedactorStateEditor from '../hooks/useRedactorComponentInit/Redac
 import { EditModeStyle } from './EditModeStyle'
 import { EditorChrome } from './types'
 
-export type { EditorChrome, EditorShell } from './types'
+export type { EditorChrome } from './types'
 
 /**
  * Весь редакторский хром одним модулем. Приложение загружает его через

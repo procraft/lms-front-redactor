@@ -153,7 +153,7 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
 
 export default LmsFrontRedactor
 
-export type { EditorChrome, EditorShell } from './editorChrome/types'
+export type { EditorChrome } from './editorChrome/types'
 export type { EditorSelection, EditorSelectionStore } from './selection/store'
 export { editorSelectionStore } from './selection/store'
 export { useEditorSelection } from './selection/useEditorSelection'
