@@ -4,12 +4,21 @@ import {
   // redactor2ComponentClasses,
 } from '.'
 import { SectionStyled } from '../components/Section/styles'
+import { EMPTY_VIDEO_IMAGE, EMPTY_VIDEO_REASON } from '../helpers/emptyVideo'
 import { PLACEHOLDER_NODE_PROP } from '../helpers/placeholderNode'
 
 /**
  * Эти стили выводятся и должны выводиться только в режиме редактирования
  */
 export const LmsFrontRedactorGlobalStyle = createGlobalStyle`
+  /* Новая строка заголовка станет обычным текстом (paragraphBlocks) — так и показываем */
+  h1, h2, h3, h4, h5, h6 {
+    &[contenteditable='true'] > div {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+  }
   
   [role=redactor-wrapper] * {
     font-size: 14px;
@@ -150,4 +159,12 @@ export const LmsFrontRedactorGlobalStyle = createGlobalStyle`
 
   }
 
+  /* Видео из каталога без файла: ниже общего вида пустого видео, чтобы его перебить */
+  video[data-lms-unconfigured='${EMPTY_VIDEO_REASON}'] {
+    box-sizing: border-box;
+    min-height: 180px;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    background: #f1f5f9 url("${EMPTY_VIDEO_IMAGE}") center / contain no-repeat;
+  }
 `

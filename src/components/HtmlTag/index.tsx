@@ -8,6 +8,11 @@ import { redactor2ComponentAttributes } from '../../styles'
 import { RawHtmlTag } from './RawHtmlTag'
 import { isValidTagName, mergeClassNames, normalizeStyleProp } from './helpers'
 import { LmsFrontRedactorContext } from '../../Context'
+import {
+  EMPTY_VIDEO_PROPS,
+  isEmptyVideoNode,
+  setEmptyVideoTarget,
+} from '../../helpers/emptyVideo'
 import { PLACEHOLDER_NODE_PROP } from '../../helpers/placeholderNode'
 import {
   getLinkButtonAttributes,
@@ -96,6 +101,11 @@ export const HtmlTag: RedactorComponent = ({
 
   const isVideo = typeof Tag === 'string' && Tag.toLowerCase() === 'video'
   const { muted } = object.props
+  const emptyVideo = inEditMode && isVideo && isEmptyVideoNode(object)
+
+  useEffect(() => {
+    if (element && emptyVideo) setEmptyVideoTarget(element, object)
+  }, [element, emptyVideo, object])
 
   /**
    * React не выводит атрибут muted у video, а без него браузер не запускает
@@ -272,6 +282,7 @@ export const HtmlTag: RedactorComponent = ({
           <>
             <video
               {...tagPropsExt}
+              {...(emptyVideo ? EMPTY_VIDEO_PROPS : null)}
               ref={ref as React.LegacyRef<HTMLVideoElement> | undefined}
               controls={
                 inEditMode && !childrenContent
@@ -360,6 +371,7 @@ export const HtmlTag: RedactorComponent = ({
     )
   }, [
     Tag,
+    emptyVideo,
     componentClassName,
     classAttribute,
     tagProps,

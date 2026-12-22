@@ -353,6 +353,10 @@ describe('render path', () => {
           tag({ tag: 'h2', 'data-lms-placeholder': 'Подзаголовок' }, [
             text('Написанный'),
           ]),
+          null as never,
+          tag({ tag: 'video', autoPlay: true }),
+          tag({ tag: 'video', controls: true, 'data-lms-video': 'true' }),
+          tag({ tag: 'video' }, [tag({ tag: 'source', src: '/lesson.mp4' })]),
           tag({ tag: 'button', 'data-href': '/old' }, [text('Старая')]),
           tag(
             {
@@ -388,6 +392,10 @@ describe('render path', () => {
       expect(html).not.toContain('<p')
       expect(html).not.toContain('data-lms-placeholder')
       expect(html).toContain('Написанный')
+      // Видео из HTML сайта выводится и без файла: его ставит скрипт
+      expect(html.match(/<video/g)).toHaveLength(2)
+      expect(html).toContain('/lesson.mp4')
+      expect(html).not.toContain('Видео не выбрано')
       expect(html).toMatch(/<button[^>]*data-href="\/old"[^>]*>Старая<\/button>/)
       expect(html).toMatch(
         /<a[^>]*href="#zapis"[^>]*target="_blank"[^>]*rel="noopener"[^>]*>Новая<\/a>/
@@ -418,6 +426,11 @@ describe('render path', () => {
           (node) => node.textContent === value
         )
 
+      expect(
+        container
+          .querySelector('video[data-lms-unconfigured=noVideo]')
+          ?.getAttribute('aria-label')
+      ).toContain('Видео не выбрано')
       expect(byText('Без адреса')?.tagName).toBe('A')
       expect(byText('Старая')?.tagName).toBe('BUTTON')
       expect(

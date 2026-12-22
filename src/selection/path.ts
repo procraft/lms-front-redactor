@@ -4,6 +4,7 @@ import {
   isBackgroundComponent,
   isSoleChildWrapper,
 } from '../helpers/componentsTree'
+import { isTableInnerLevel } from '../helpers/table'
 import {
   getAncestorsChain,
   RedactorParentContextValue,
@@ -58,7 +59,8 @@ export function getSelectionPath(
     if (
       index > 0 &&
       (PATH_HIDDEN_COMPONENTS.has(object.component) ||
-        isSoleChildWrapper(object))
+        isSoleChildWrapper(object) ||
+        isTableInnerLevel(object))
     ) {
       continue
     }
@@ -77,6 +79,10 @@ export function getSelectionPath(
   return items
 }
 
+/** Предок, который выделяют как родителя: обёртка текста и уровни таблицы пропускаются */
+export const isSelectableAncestor = (ancestor: TreeObject, index: number): boolean =>
+  index > 0 && !isSoleChildWrapper(ancestor) && !isTableInnerLevel(ancestor)
+
 /**
  * Кого выделить по Esc: ближайшего предка без обёртки текстового блока.
  * null — выше только фон сайта или ничего: выделение снимается.
@@ -85,9 +91,7 @@ export function getParentSelectionTarget(
   object: TreeObject,
   parentOps: RedactorParentContextValue | null
 ): TreeObject | null {
-  const target = getAncestorsChain(object, parentOps).find(
-    (ancestor, index) => index > 0 && !isSoleChildWrapper(ancestor)
-  )
+  const target = getAncestorsChain(object, parentOps).find(isSelectableAncestor)
 
   return target && !isBackgroundComponent(target) ? target : null
 }

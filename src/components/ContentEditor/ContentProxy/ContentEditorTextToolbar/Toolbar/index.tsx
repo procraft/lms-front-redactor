@@ -15,6 +15,8 @@ import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted'
 import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered'
 import FormatIndentIncreaseIcon from '@mui/icons-material/FormatIndentIncrease'
 import FormatIndentDecreaseIcon from '@mui/icons-material/FormatIndentDecrease'
+import FormatColorTextIcon from '@mui/icons-material/FormatColorText'
+import FormatColorFillIcon from '@mui/icons-material/FormatColorFill'
 import RedoIcon from '@mui/icons-material/Redo'
 import UndoIcon from '@mui/icons-material/Undo'
 
@@ -25,6 +27,7 @@ import {
   ToolbarButtonProps,
 } from './interfaces'
 import Grid from '@mui/material/Grid'
+import { ColorPalette, TextColorKind } from './ColorPalette'
 import { useCreateLinkButton } from './buttons/CreateLink'
 // import { useHTMLEditorModeButton } from './buttons/HTMLEditorMode'
 import { IconButton } from '@procraft/ui/dist/IconButton'
@@ -43,6 +46,7 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
   } = props
 
   const [visible, setVisible] = useState(false)
+  const [palette, setPalette] = useState<TextColorKind | null>(null)
   const controls = useRef<HTMLDivElement>(null)
   const keyboardRange = useRef<Range | null>(null)
   const [selection, setSelection] = useState<Selection | null>(null)
@@ -335,26 +339,42 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
         icon: <FormatStrikethroughIcon />,
       },
       {
+        name: 'foreColor',
+        title: 'Цвет текста',
+        disabled: hasSelection ? false : true,
+        icon: <FormatColorTextIcon />,
+        'aria-expanded': palette === 'foreColor',
+        onClick: () => setPalette((kind) => (kind === 'foreColor' ? null : 'foreColor')),
+      },
+      {
+        name: 'hiliteColor',
+        title: 'Выделить цветом',
+        disabled: hasSelection ? false : true,
+        icon: <FormatColorFillIcon />,
+        'aria-expanded': palette === 'hiliteColor',
+        onClick: () => setPalette((kind) => (kind === 'hiliteColor' ? null : 'hiliteColor')),
+      },
+      {
         name: 'justifyLeft',
-        title: 'Выровнить влево',
+        title: 'Выровнять влево',
         disabled: hasSelection ? false : true,
         icon: <AlignLeftIcon />,
       },
       {
         name: 'justifyCenter',
-        title: 'Выровнить по центру',
+        title: 'Выровнять по центру',
         disabled: hasSelection ? false : true,
         icon: <AlignCenterIcon />,
       },
       {
         name: 'justifyRight',
-        title: 'Выровнить вправо',
+        title: 'Выровнять вправо',
         disabled: hasSelection ? false : true,
         icon: <AlignRightIcon />,
       },
       {
         name: 'justifyFull',
-        title: 'Выровнить на всю ширину',
+        title: 'Выровнять на всю ширину',
         disabled: hasSelection ? false : true,
         icon: <AlignJustifyIcon />,
       },
@@ -438,8 +458,13 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
     insertTableCell,
     insertTableRow,
     onButtonClick,
+    palette,
     selection,
   ])
+
+  useEffect(() => {
+    if (!visible) setPalette(null)
+  }, [visible])
 
   const closeHandler = useCallback(() => {
     activeSetter(false)
@@ -476,8 +501,9 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
           }}
         >
           {renderToolbarButtons}
+          {palette ? <ColorPalette kind={palette} container={contentEditableContainer} /> : null}
         </Grid>
       </TagEditorToolbarModalStyled>
     )
-  }, [renderToolbarButtons, closeHandler, contentEditableContainer, visible, restoreRange])
+  }, [renderToolbarButtons, closeHandler, contentEditableContainer, visible, restoreRange, palette])
 }

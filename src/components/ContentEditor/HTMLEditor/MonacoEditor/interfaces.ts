@@ -17,4 +17,7 @@ export type ContentEditorHTMLEditorMonacoEditorProps = {
   updateParent?: RedactorComponentProps['updateParent']
 
   toggleModalCollapse?: () => void
+
+  /** Код применён без ошибок: окно можно закрыть */
+  onApplied?: () => void
 }

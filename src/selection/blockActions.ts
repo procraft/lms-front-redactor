@@ -2,6 +2,7 @@ import type { EditorSelection } from './store'
 import { resolveAccordionSelection } from '../helpers/accordionActions'
 import { isAccordionItem, isAccordionList } from '../helpers/accordion'
 import { isStructuralComponent } from '../helpers/componentsTree'
+import { isTableFixedPart } from '../helpers/table'
 import {
   hasSectionColumns,
   isLegacyGrid,
@@ -21,7 +22,7 @@ export function getBlockActions({
   const service =
     !accordion && !!parentOps && isAccordionList(parentOps.getObject())
   const target =
-    isStructuralComponent(object) || service
+    isStructuralComponent(object) || service || isTableFixedPart(object)
       ? null
       : accordion?.item ?? resolveOperationTarget(object, parentOps)
   const isQuestion = !!accordion?.item

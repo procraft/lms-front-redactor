@@ -1,3 +1,4 @@
+import { NodeToHtml } from '../components/ContentEditor/HTMLEditor/MonacoEditor/helpers/NodeToHtml'
 /**
  * @jest-environment jsdom
  */
@@ -463,4 +464,20 @@ it.each<[string, number]>([
   const sibling = view.container.querySelector('hr')
   expect(sibling?.previousElementSibling).toBe(view.container.querySelectorAll('p')[index])
   expect(Array.from(view.container.querySelectorAll('p'), (p) => p.textContent)).toEqual(['Ирина', 'Михаил', 'Анна'])
+})
+
+it('keeps an empty video selected when its file arrives and the player appears', () => {
+  const view = render(<Page initial={node('Section', {}, [node('HtmlTag', { tag: 'video', controls: true, 'data-lms-video': 'true' })])} />)
+  fireEvent.click(view.getByLabelText(/Видео не выбрано/))
+  const selection = editorSelectionStore.getSnapshot()!
+  expect(selection.kind).toBe('video')
+  expect(NodeToHtml(selection.element)).toBe('<video data-lms-video="true" controls=""></video>')
+  act(() => selection.updateObject(selection.object, {
+    components: [node('HtmlTag', { tag: 'source', src: '/lesson.mp4' })],
+  }))
+  expect(view.queryByLabelText(/Видео не выбрано/)).toBeNull()
+  expect(view.container.querySelector('video source')?.getAttribute('src')).toBe('/lesson.mp4')
+  const next = editorSelectionStore.getSnapshot()
+  expect(next?.kind).toBe('video')
+  expect(next?.element).toBe(view.container.querySelector('video'))
 })

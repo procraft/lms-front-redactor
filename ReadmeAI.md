@@ -209,6 +209,15 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   (`cloneComponent`): they have no label, so a file cannot land in a copy. A
   closed form does not cancel the file; when the node is gone the tree stays untouched and a toast
   says where the file is, after a pending «Вернуть» (`waitForAction`). The app panel is outside the tree and must pass `parentOps`.
+- **Section appearance** (`helpers/sectionAppearance`) lives in the section's `props.style`, so visitors
+  need no extra code. `SECTION_BOX_PROP` (`data-lms-box`) comes with the padding: `SectionStyled` then drops the
+  theme margins of the first and last child. Options are recognized by exact values: changing a value
+  in `PADDINGS` or `RADIUS` makes published sections read as «set by hand».
+- **Table structure** (`helpers/table`): rows and columns are edited from the app panel by the selected cell.
+  With merged cells or uneven rows (`isRegularTable`) the buttons are hidden: column numbers differ
+  between rows and an edit would shift the content. A cell has no block actions of its own (`isTableFixedPart`),
+  the catalog puts a block next to the whole table, and rows are skipped in the path and on Esc.
+  «Вернуть» restores by position, so the next structural action must hide its toast.
 - The app gets the forms from `editorChrome.properties` (same lazy chunk as the rest of the chrome).
 
 ## MUI
@@ -288,6 +297,15 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   the caret stays at the line start. `HtmlTag` drops the attribute outside edit mode and
   `useRedactorRenderComponents` skips an empty marked node for visitors. Older filler texts
   (buttons, accordion «Вопрос N») are still selected whole on edit start (`isPlaceholderText`).
+- **Video without a file** (`helpers/emptyVideo`): visitors get nothing. The canvas shows the same `video` with a
+  text drawn by `GlobalStyle` (another element in its place would drop the selection when a file arrives) and
+  `data-lms-unconfigured=noVideo`, which the publish warning collects and `NodeToHtml` strips. Only a catalog video is
+  treated this way (`CATALOG_VIDEO_PROP`): a video from site HTML may get its file from a script.
+- **Enter in a heading** starts plain text: only the first line keeps the heading tag
+  (`lineHosts` in `helpers/paragraphBlocks`), the global style shows the same look while typing.
+- **Lesson blocks** («Правило», «Цитата», «Таблица», `buttons/EditorBlockLesson`) are plain sections and tags with
+  section appearance, not components. After insertion the first empty text of the section is edited
+  (`getInsertedTarget`).
 - **Link button**: a catalog button carries `LINK_BUTTON_PROP` (`helpers/buttonLink`). With
   `data-href` it renders `<a href>` (`NEW_TAB_PROP` adds `target=_blank rel=noopener`), visitors
   get no `data-lms-*`/`data-href`. In edit mode a marked button is always `<a>`: switching tag while

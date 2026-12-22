@@ -71,6 +71,16 @@ export const SectionStyled = styled.div.withConfig({
   html[data-lms-phone-canvas] & {
     ${sectionMobileLayout}
   }
+
+  /* Поля плашки ровные: отступы темы у крайних элементов не прибавляются */
+  &[data-lms-box] > :first-child,
+  &[data-lms-box] > :first-child > :first-child {
+    margin-top: 0;
+  }
+  &[data-lms-box] > :last-child,
+  &[data-lms-box] > :last-child > :last-child {
+    margin-bottom: 0;
+  }
 `
 
 /**

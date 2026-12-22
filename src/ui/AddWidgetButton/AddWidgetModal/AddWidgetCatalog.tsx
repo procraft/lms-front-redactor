@@ -8,6 +8,11 @@ import { AddVideoWidgetButton } from './buttons/AddVideoWidgetButton'
 import { EditorBlockTitleH1 } from './buttons/EditorBlockTitleH1'
 import { EditorBlockTitleH2 } from './buttons/EditorBlockTitleH2'
 import { EditorBlockText } from './buttons/EditorBlockText'
+import {
+  EditorBlockQuote,
+  EditorBlockRule,
+  EditorBlockTable,
+} from './buttons/EditorBlockLesson'
 import { EditorBlockAccordionButton } from './buttons/EditorBlockAccordion'
 import { AddWidgetModalContext } from './Context'
 import { AddWidgetButtonButtonProps } from './buttons/interfaces'
@@ -131,6 +136,9 @@ export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
         <EditorBlockTitleH1 {...props} />
         <EditorBlockTitleH2 {...props} />
         <EditorBlockText {...props} />
+        <EditorBlockRule {...props} />
+        <EditorBlockQuote {...props} />
+        <EditorBlockTable {...props} />
         <AddImageWidgetButton {...props} />
         <AddVideoWidgetButton {...props} />
         {/* убрала возможность добавлять компонент Head, т.к. он добавлялся пустым */}

@@ -1,3 +1,4 @@
+import { normalizeStyleProp } from '../components/HtmlTag/helpers'
 import { RedactorComponentObject } from '../RedactorComponent/interfaces'
 
 type TreeObject = RedactorComponentObject
@@ -95,7 +96,8 @@ function questionLines(components: TreeObject[]): TreeObject[] {
 /**
  * Новое содержимое абзаца после правки текста. Если в нём появились блоки
  * (список из тулбара, строки-div), абзац разбивается: строчное содержимое до
- * и после блока остаётся абзацами с тем же тегом и оформлением, список встаёт
+ * и после блока остаётся абзацами с тем же тегом и оформлением (после заголовка —
+ * обычным текстом, см. lineHosts), список встаёт
  * между ними на том же уровне. null — блоков нет, абзац сохраняется как есть.
  *
  * Абзац, целиком ставший списком, заменяется списком. Якорь (props.id)
@@ -114,7 +116,7 @@ export function splitParagraphByBlocks(
   }
 
   const { id: anchor, ...props } = host.props
-  const parts = splitLines({ ...host, props }, components)
+  const parts = splitLines(lineHosts({ ...host, props }), components)
 
   if (anchor && parts.length && !parts[0].props.id) {
     parts[0] = { ...parts[0], props: { ...parts[0].props, id: anchor } }
@@ -123,13 +125,46 @@ export function splitParagraphByBlocks(
   return parts
 }
 
-function splitLines(host: TreeObject, components: TreeObject[]): TreeObject[] {
+/**
+ * Оформление очередной строки. После заголовка идёт обычный текст, как в Word:
+ * тег заголовка остаётся только у первой строки, выравнивание — у всех.
+ */
+function lineHosts(host: TreeObject): () => TreeObject {
+  if (!/^h[1-6]$/.test(getTag(host) ?? '')) return () => host
+
+  let first = true
+
+  return () => {
+    if (first) {
+      first = false
+      return host
+    }
+
+    const { textAlign } = (normalizeStyleProp(host.props.style) ?? {}) as React.CSSProperties
+
+    return {
+      name: 'HtmlTag',
+      component: 'HtmlTag',
+      props: {
+        tag: 'p',
+        style: {
+          fontSize: '16px',
+          fontWeight: '400',
+          ...(textAlign ? { textAlign } : {}),
+        },
+      },
+      components: [],
+    }
+  }
+}
+
+function splitLines(nextHost: () => TreeObject, components: TreeObject[]): TreeObject[] {
   const result: TreeObject[] = []
   let inline: TreeObject[] = []
 
   const flushInline = () => {
     if (inline.length && !isBlankInline(inline)) {
-      result.push(paragraphCopy(host, inline))
+      result.push(paragraphCopy(nextHost(), inline))
     }
 
     inline = []
@@ -149,7 +184,7 @@ function splitLines(host: TreeObject, components: TreeObject[]): TreeObject[] {
       /**
        * Строка-div может сама содержать список
        */
-      result.push(...splitLines(host, node.components ?? []))
+      result.push(...splitLines(nextHost, node.components ?? []))
       continue
     }
 

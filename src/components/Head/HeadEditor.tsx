@@ -38,6 +38,7 @@ export const HeadEditor: React.FC<HeadEditorProps> = ({
         updateObject={updateObject}
         parent={parent}
         updateParent={updateParent}
+        onApplied={closeHandler}
       />
     </Modal2>
   )

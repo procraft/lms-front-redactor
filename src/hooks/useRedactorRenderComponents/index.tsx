@@ -19,6 +19,7 @@ import {
 } from './ParentContext'
 import { hideUndoToastOf } from '../../ui/UndoToast'
 import { isHiddenNode } from '../../helpers/hiddenNode'
+import { isEmptyVideoNode } from '../../helpers/emptyVideo'
 import { isEmptyPlaceholderNode } from '../../helpers/placeholderNode'
 
 /**
@@ -189,9 +190,9 @@ const useRedactorRenderComponents = ({
 
       /**
        * Заготовка из каталога без текста: в правке видна подсказка, посетителю
-       * пустой абзац или заголовок не нужен
+       * пустой абзац или заголовок не нужен. Видео без файла — то же самое
        */
-      if (!inEditMode && isEmptyPlaceholderNode(next)) {
+      if (!inEditMode && (isEmptyPlaceholderNode(next) || isEmptyVideoNode(next))) {
         return curr
       }
 

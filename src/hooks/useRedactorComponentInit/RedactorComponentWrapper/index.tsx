@@ -20,7 +20,6 @@ import {
 import {
   duplicateBlock,
   isBackgroundComponent,
-  isSoleChildWrapper,
   getSelectionTarget,
   isStructuralComponent,
   moveComponent,
@@ -38,6 +37,7 @@ import {
 } from '../../../FrontEditor/Context'
 import { requestOpenCatalog, requestSelectParent } from '../../../selection/actions'
 import { defaultCatalogPosition } from '../../../catalog/insertPlace'
+import { getParentSelectionTarget, isSelectableAncestor } from '../../../selection/path'
 import { getBlockActions } from '../../../selection/blockActions'
 import {
   canCopyComponent,
@@ -478,9 +478,7 @@ export const RedactorComponentWrapper: React.FC<
    * текстового блока пропускаем, фон сайта не предлагаем
    */
   const ancestors = getAncestorsChain(object, parentOperations)
-  const parentIndex = ancestors.findIndex(
-    (ancestor, index) => index > 0 && !isSoleChildWrapper(ancestor)
-  )
+  const parentIndex = ancestors.findIndex(isSelectableAncestor)
   const parentBlock = parentIndex > 0 ? ancestors[parentIndex] : undefined
 
   const parentLabel =
@@ -501,12 +499,9 @@ export const RedactorComponentWrapper: React.FC<
       event.preventDefault()
       event.stopPropagation()
 
-      const chain = getAncestorsChain(object, parentOperations)
-      const target = chain.find(
-        (ancestor, index) => index > 0 && !isSoleChildWrapper(ancestor)
-      )
+      const target = getParentSelectionTarget(object, parentOperations)
 
-      if (target && !isBackgroundComponent(target)) {
+      if (target) {
         requestSelectObject(target)
       }
     },

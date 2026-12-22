@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { AddWidgetModalButtonStyled } from '../../styles'
 import { AddWidgetButtonButtonProps } from '../interfaces'
+import { CATALOG_VIDEO_PROP } from '../../../../../helpers/emptyVideo'
 
 export const AddVideoWidgetButton: React.FC<AddWidgetButtonButtonProps> = ({
   closeHandler,
@@ -30,6 +31,7 @@ export const AddVideoWidgetButton: React.FC<AddWidgetButtonButtonProps> = ({
             maxWidth: '100%',
           },
           controls: true,
+          [CATALOG_VIDEO_PROP]: 'true',
         },
         components: [],
       })

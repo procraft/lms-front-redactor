@@ -1,4 +1,5 @@
 import { getRedactorComponentObjectFromHtmlNode } from '../../../../../helpers/ReactFiber'
+import { EMPTY_VIDEO_PROPS, getEmptyVideoTarget } from '../../../../../helpers/emptyVideo'
 import { ReactComponentTagName } from '../../interfaces'
 
 /**
@@ -85,6 +86,18 @@ function nodeDeepCloneWithReactComponents(node: ChildNode) {
    */
 
   if (clone instanceof HTMLElement) {
+    const emptyVideo =
+      node instanceof HTMLElement ? getEmptyVideoTarget(node) : undefined
+
+    /**
+     * Вид пустого видео — не данные. Кнопки проигрывателя на холсте выключены,
+     * в коде они нужны
+     */
+    if (emptyVideo && node instanceof HTMLElement && node.dataset.lmsUnconfigured) {
+      Object.keys(EMPTY_VIDEO_PROPS).forEach((name) => clone.removeAttribute(name))
+      if (emptyVideo.props.controls) clone.setAttribute('controls', '')
+    }
+
     clone.getAttributeNames().forEach((name) => {
       // console.log('attribute name', name)
 

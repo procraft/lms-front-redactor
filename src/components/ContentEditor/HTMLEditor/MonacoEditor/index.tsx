@@ -33,6 +33,7 @@ export const ContentEditorHTMLEditorMonacoEditor: React.FC<
   parent,
   updateParent,
   toggleModalCollapse,
+  onApplied,
 }) => {
   const html = useMemo(() => object.component === 'Section'
     ? sectionHtmlSource(object, element)
@@ -89,7 +90,8 @@ export const ContentEditorHTMLEditorMonacoEditor: React.FC<
 
       if (object.component === 'Section') {
         // Only replace the contents. Keep the section, its metadata and position.
-        if (html !== null) updateObject(object, { components: sectionHtmlChanges(object, html, components) })
+        if (html === null) return
+        updateObject(object, { components: sectionHtmlChanges(object, html, components) })
       } else if (components.length === 1) {
         updateObject(object, components[0])
       } else {
@@ -130,10 +132,12 @@ export const ContentEditorHTMLEditorMonacoEditor: React.FC<
           })
         }
       }
+
+      onApplied?.()
     } catch (error) {
       setError(error as Error)
     }
-  }, [html, object, parent, updateObject, updateParent, getValue])
+  }, [html, object, parent, updateObject, updateParent, getValue, onApplied])
 
   const buttons = useMemo(() => {
     return [

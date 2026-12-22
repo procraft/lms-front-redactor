@@ -50,3 +50,22 @@ export const IconAccordion = () => (
     <path d="M19 12 5 3v18l14-9z" stroke="#000" strokeWidth="2" />
   </svg>
 )
+
+export const IconRule = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
+    <path d="M4 4v16" stroke="#000" strokeWidth="3" />
+    <path d="M9 7h11M9 12h11M9 17h7" stroke="#000" strokeWidth="2" />
+  </svg>
+)
+
+export const IconQuote = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
+    <path d="M10 7H4v6h4c0 2-1 3-3 4M20 7h-6v6h4c0 2-1 3-3 4" stroke="#000" strokeWidth="2" />
+  </svg>
+)
+
+export const IconTable = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
+    <path d="M3 5h18v14H3zM3 10h18M9 5v14M15 5v14" stroke="#000" strokeWidth="2" />
+  </svg>
+)

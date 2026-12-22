@@ -72,6 +72,24 @@ describe('splitParagraphByBlocks', () => {
     expect(result?.[2].components).toEqual([tag('br'), text('после')])
   })
 
+  it('continues a heading with plain text, keeping its alignment', () => {
+    const h2 = tag('h2', [], { id: 'about', style: { color: 'red', fontSize: '32px', textAlign: 'center' } })
+    const result = splitParagraphByBlocks(h2, [
+      tag('div', [tag('br')]),
+      text('Заголовок'),
+      tag('div', [text('Текст')]),
+      list,
+      tag('div', [text('Ещё')]),
+    ])
+
+    expect(result?.map((node) => node.props.tag)).toEqual(['h2', 'p', 'ul', 'p'])
+    expect(result?.[0].props).toEqual({ ...h2.props })
+    expect(result?.[1].props).toEqual({
+      tag: 'p',
+      style: { fontSize: '16px', fontWeight: '400', textAlign: 'center' },
+    })
+  })
+
   it('drops blank leftovers and turns div lines into paragraphs', () => {
     const result = splitParagraphByBlocks(p, [
       text('  '),

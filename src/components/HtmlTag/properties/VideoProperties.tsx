@@ -67,7 +67,7 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
             title="Ширина"
             name="width"
             onChange={onChangeStyles}
-            placeholder="(50px, 10%)"
+            placeholder="300px или 50%"
           />
 
           <TextField
@@ -76,7 +76,7 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
             title="Макс. ширина"
             name="maxWidth"
             onChange={onChangeStyles}
-            placeholder="(50px, 10%)"
+            placeholder="300px или 50%"
           />
         </div>
         <div className="video-inputs">
@@ -86,7 +86,7 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
             title="Высота"
             name="height"
             onChange={onChangeStyles}
-            placeholder="(50px, 10%)"
+            placeholder="300px или 50%"
           />
 
           <TextField
@@ -95,7 +95,7 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
             title="Макс. высота"
             name="maxHeight"
             onChange={onChangeStyles}
-            placeholder="(50px, 10%)"
+            placeholder="300px или 50%"
           />
         </div>
       </div>

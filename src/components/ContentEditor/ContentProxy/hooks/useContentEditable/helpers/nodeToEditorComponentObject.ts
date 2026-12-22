@@ -5,6 +5,7 @@ import {
 } from './react-utils/DOMProperty'
 import { RedactorComponentObject } from '../../../../../../RedactorComponent/interfaces'
 import { getRedactorComponentObjectFromHtmlNode } from '../../../../../../helpers/ReactFiber'
+import { EMPTY_VIDEO_PROPS, isEmptyVideoElement } from '../../../../../../helpers/emptyVideo'
 import { EDITOR_ONLY_ATTRIBUTE } from '../../../../../../styles'
 import { ReactComponentTagName } from '../../../../HTMLEditor/interfaces'
 
@@ -144,6 +145,16 @@ export const nodeToEditorComponentObject = (
   } else if (node instanceof Element && node.nodeType === Node.ELEMENT_NODE) {
     const attributes = node.attributes
 
+    /**
+     * Вид пустого видео — не данные, а кнопки проигрывателя на холсте выключены.
+     * Правка текста идёт по копиям узлов, поэтому узнаём его по атрибуту
+     */
+    const emptyVideo = isEmptyVideoElement(node)
+
+    if (emptyVideo) {
+      content.props.controls = true
+    }
+
     node.getAttributeNames().forEach((name) => {
       let value: string | Record<string, unknown> | boolean | undefined =
         attributes.getNamedItem(name)?.value ?? undefined
@@ -151,7 +162,10 @@ export const nodeToEditorComponentObject = (
       /**
        * Пропускаем технические атрибуты редактора
        */
-      if (name.startsWith('data-redactor--')) {
+      if (
+        name.startsWith('data-redactor--') ||
+        (emptyVideo && name in EMPTY_VIDEO_PROPS)
+      ) {
         return null
       }
 

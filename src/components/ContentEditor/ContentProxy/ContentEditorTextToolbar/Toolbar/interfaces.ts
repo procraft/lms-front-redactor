@@ -19,6 +19,7 @@ export type ToolbarButtonProps = {
   // onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void
   onClick?: (event: MouseEvent) => void
   className?: string
+  'aria-expanded'?: boolean
 }
 
 export type WorkTag =

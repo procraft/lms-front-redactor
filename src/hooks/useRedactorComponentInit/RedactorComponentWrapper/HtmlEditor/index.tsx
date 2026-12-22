@@ -5,6 +5,7 @@ import {
   ContentEditorStyled,
   EditorStyled,
 } from './styles'
+import { showUndoToast } from '../../../../ui/UndoToast'
 import { RedactorComponentWrapperHTMLEditorProps } from './interfaces'
 
 /**
@@ -25,6 +26,11 @@ export const RedactorComponentWrapperHTMLEditor: React.FC<
   const closeHandler = useCallback(() => {
     htmlEditorOpenedSetter(false)
   }, [htmlEditorOpenedSetter])
+
+  const onApplied = useCallback(() => {
+    closeHandler()
+    showUndoToast({ message: 'Код применён' })
+  }, [closeHandler])
 
   const collapseEditor = useCallback((toggleCollapse) => {
     setToggleCollapse(() => toggleCollapse)
@@ -51,6 +57,7 @@ export const RedactorComponentWrapperHTMLEditor: React.FC<
           parent={parent}
           updateParent={updateParent}
           toggleModalCollapse={toggleCollapse}
+          onApplied={onApplied}
         />
       </ContentEditorStyled>
     </EditorStyled>

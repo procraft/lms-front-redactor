@@ -13,7 +13,10 @@ import {
   resolveInsertPlace,
 } from '../helpers/componentsTree'
 import { hasSectionColumns } from '../helpers/sectionLayout'
+import { findTableSelection, isTableFrame } from '../helpers/table'
 import { isAccordionList } from '../helpers/accordion'
+import { isParagraphNode } from '../helpers/paragraphBlocks'
+import { isEmptyPlaceholderNode } from '../helpers/placeholderNode'
 import { getComponentLabel } from '../helpers/componentLabel'
 import { findComponentInParent } from '../helpers/findComponentInParent'
 import {
@@ -86,7 +89,7 @@ export type CatalogInsertPlace = { sharedArea?: string } & (
 function allowsChildren(object: TreeObject): boolean {
   return (
     object.component === 'Section' ||
-    object.component === 'HtmlTag' ||
+    (object.component === 'HtmlTag' && !isTableFrame(object)) ||
     object.component === 'LandingLayout'
   )
 }
@@ -198,9 +201,12 @@ export function resolveCatalogInsertPlace(
     }
   }
 
+  // Рядом с ячейкой или строкой блок встал бы внутрь таблицы: ставим рядом с ней
+  const table = findTableSelection(object, parentOps)
+  const neighbor = table?.table ?? object
   const target =
     position || place === InsertPlace.After
-      ? resolveOperationTarget(object, parentOps)
+      ? resolveOperationTarget(neighbor, table?.operations ?? parentOps)
       : null
 
   if (!target) {
@@ -230,7 +236,7 @@ export function resolveCatalogInsertPlace(
     /**
      * Подпись выделенного элемента, а не обёртки текстового блока
      */
-    label: getComponentLabel(object, parentOps?.getObject(), {
+    label: getComponentLabel(neighbor, parentOps?.getObject(), {
       parentIsRoot: !!parentOps && !parentOps.parent,
     }),
   }
@@ -294,6 +300,19 @@ export function getCatalogInsertHint(place: CatalogInsertPlace | null): string {
 }
 
 /**
+ * В готовом блоке («Правило», «Цитата») сразу правится первый пустой текст
+ */
+function getInsertedTarget(component: TreeObject): TreeObject {
+  if (component.component === 'Section') {
+    const empty = component.components
+      .map(getSelectionTarget)
+      .find((node) => isParagraphNode(node) && isEmptyPlaceholderNode(node))
+    if (empty) return empty
+  }
+  return getSelectionTarget(component)
+}
+
+/**
  * Вставляет копию выбранного в каталоге и выделяет её. Возвращает вставленный
  * объект; null — место устарело (элемента больше нет у родителя).
  */
@@ -334,7 +353,7 @@ export function insertFromCatalog(
     )
   }
 
-  requestSelectObject(getSelectionTarget(component), 'catalog')
+  requestSelectObject(getInsertedTarget(component), 'catalog')
 
   return component
 }
