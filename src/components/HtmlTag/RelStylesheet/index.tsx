@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react'
 import { RelStylesheetProps } from './interfaces'
 import { useUploader } from '../../../hooks/useUploader'
+import { useApplyFile } from '../../../hooks/useApplyFile'
 
 export const RelStylesheet: React.FC<RelStylesheetProps> = ({
   // src,
@@ -11,17 +12,15 @@ export const RelStylesheet: React.FC<RelStylesheetProps> = ({
   active,
   ...other
 }) => {
+  const applyFile = useApplyFile({ object, updateObject })
+
   const onUpload = useCallback(
-    (url: string) => {
-      updateObject(object, {
+    (url: string) =>
+      applyFile((node) => ({
         components: [],
-        props: {
-          ...object.props,
-          href: url,
-        },
-      })
-    },
-    [object, updateObject]
+        props: { ...node.props, href: url },
+      })),
+    [applyFile]
   )
 
   const { uploader } = useUploader({

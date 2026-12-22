@@ -1,6 +1,7 @@
 import React, { useCallback, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { LmsFrontRedactorContext, RedactorPickFile } from '../../Context'
+import { useMountedRef } from '../../hooks/useApplyFile'
 
 type PickSiteFileButtonProps = {
   accept: NonNullable<Parameters<RedactorPickFile>[0]>['accept']
@@ -71,6 +72,7 @@ export const PickSiteFileButton: React.FC<PickSiteFileButtonProps> = ({
   const contextPickFile = useContext(LmsFrontRedactorContext)?.pickFile
   const pickFile = pickFileProp ?? contextPickFile
   const [waiting, waitingSetter] = useState(false)
+  const mounted = useMountedRef()
 
   const onClick = useCallback(
     (event: React.MouseEvent) => {
@@ -92,11 +94,13 @@ export const PickSiteFileButton: React.FC<PickSiteFileButtonProps> = ({
           }
         })
         .finally(() => {
-          waitingSetter(false)
+          if (mounted.current) {
+            waitingSetter(false)
+          }
           onOpenChange?.(false)
         })
     },
-    [accept, current, onOpenChange, onPick, pickFile]
+    [accept, current, mounted, onOpenChange, onPick, pickFile]
   )
 
   if (!pickFile) {

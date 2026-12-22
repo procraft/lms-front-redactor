@@ -1,4 +1,9 @@
-import { hideUndoToast, hideUndoToastOf, showUndoToast } from '..'
+import {
+  hideUndoToast,
+  hideUndoToastOf,
+  showUndoToast,
+  UNDO_TOAST_DURATION,
+} from '..'
 
 const toast = () => document.querySelector('[data-redactor--undo-toast]')
 
@@ -39,6 +44,28 @@ describe('UndoToast', () => {
     toast()?.querySelector('button')?.click()
 
     expect(onAction).toHaveBeenCalledTimes(1)
+    expect(toast()).toBeNull()
+  })
+
+  it('shows a background message only after the pending undo', () => {
+    const onAction = jest.fn()
+    const saved = { message: 'Файл сохранён', waitForAction: true }
+
+    showUndoToast({ message: 'Удалено', actionLabel: 'Вернуть', onAction })
+    showUndoToast(saved)
+    expect(toast()?.textContent).toBe('УдаленоВернуть')
+
+    toast()?.querySelector('button')?.click()
+    expect(onAction).toHaveBeenCalledTimes(1)
+    expect(toast()?.textContent).toBe('Файл сохранён')
+
+    // Следующее удаление показывается сразу, сообщение ждёт и его
+    showUndoToast({ message: 'Удалено', actionLabel: 'Вернуть', onAction })
+    showUndoToast(saved)
+    jest.advanceTimersByTime(UNDO_TOAST_DURATION)
+    expect(toast()?.textContent).toBe('Файл сохранён')
+
+    jest.advanceTimersByTime(UNDO_TOAST_DURATION)
     expect(toast()).toBeNull()
   })
 

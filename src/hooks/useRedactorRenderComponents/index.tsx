@@ -9,7 +9,9 @@ import { useRedactorRenderComponentsProps } from './interfaces'
 import { RedactorComponentProps } from '../../RedactorComponent/interfaces'
 import { LmsFrontRedactorContext } from '../../Context'
 import { SavedBlock } from './SavedBlock'
+import { editableChildren } from '../../helpers/componentsTree'
 import { findComponentInParent } from '../../helpers/findComponentInParent'
+import { trackReplacement } from '../../helpers/latestNode'
 import { RedactorNodeErrorBoundary } from './RedactorNodeErrorBoundary'
 import {
   RedactorParentContext,
@@ -140,6 +142,7 @@ const useRedactorRenderComponents = ({
           ...current,
           ...data,
         }
+        trackReplacement(current, components[componentIndex])
 
         // console.log('useRedactorRenderComponents updateObject component', component)
 
@@ -167,7 +170,7 @@ const useRedactorRenderComponents = ({
      * Узел без components (сохранён так данными) выводится как пустой,
      * а не роняет SSR всей страницы
      */
-    const children = object.components ?? []
+    const children = editableChildren(object)
 
     if (!children.length) {
       return null

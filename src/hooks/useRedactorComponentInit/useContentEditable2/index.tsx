@@ -52,6 +52,11 @@ function nodeDeepClone(node: ChildNode) {
   return clone
 }
 
+function restoreReactChildren(element: HTMLElement, clone: HTMLElement) {
+  element.textContent = ''
+  while (clone.firstChild) element.appendChild(clone.firstChild)
+}
+
 /**
  * Где нажатие не заканчивает правку текста: тулбар блока, окна редактора и
  * всплывающие окна MUI
@@ -138,6 +143,7 @@ export const useContentEditable2 = ({
    * Флаг того, что контент был изменен и надо обновить стейт редактора
    */
   const [contentEdited, contentEditedSetter] = useState<boolean>(false)
+  const observerRef = useRef<MutationObserver | null>(null)
 
   const pointer = useRef<ReturnType<typeof takeTextClick>>()
   const focusNewParagraph = useRef<HTMLElement | null>(null)
@@ -278,6 +284,15 @@ export const useContentEditable2 = ({
        */
       cloneOwnerRef.current = element
       elementCloneSetter(clone)
+
+      return () => {
+        // A dirty edit restores React's nodes in commit before updating the
+        // model. A clean exit must return them too, or the next edit updates
+        // detached nodes and leaves a stale copy of the text on screen.
+        if (!commitRef.current && clone.hasChildNodes()) {
+          restoreReactChildren(element, clone)
+        }
+      }
     }
   }, [contentEditable, element])
 
@@ -309,11 +324,9 @@ export const useContentEditable2 = ({
        * иначе мы только переключились в редактирование, у нас еще ничего
        * не изменилось, но уже есть флаг того, что что-то поменялось.
        */
-      if (
-        event.length === 1 &&
-        event[0].type === 'attributes' &&
-        event[0].attributeName === 'contenteditable'
-      ) {
+      // Only the children are serialized. Focus, selection and layout may
+      // change multiple editor attributes of the editable host at once.
+      if (event.every(record => record.type === 'attributes' && record.target === element)) {
         return
       }
 
@@ -321,6 +334,7 @@ export const useContentEditable2 = ({
     })
 
     observer.observe(element, config)
+    observerRef.current = observer
 
     return () => {
       observer.disconnect()
@@ -464,6 +478,10 @@ export const useContentEditable2 = ({
 
     const commit = (keepSelection = false) => {
       commitRef.current = null
+      // Every commit ends the edit. Restoring React's nodes below is not a new
+      // edit: otherwise the flag stays set and the next edit does not mark the
+      // page as changed until it is finished.
+      observerRef.current?.disconnect()
 
       const reactFiber = getReactFiber(element)
 
@@ -495,20 +513,7 @@ export const useContentEditable2 = ({
            * полностью в соответствии с новым состоянием.
            */
 
-          /**
-           * Удаляем весь внутренний контент
-           */
-          element.innerHTML = ''
-
-          while (elementClone.childNodes.length > 0) {
-            const node = elementClone.firstChild
-
-            if (node === null) {
-              break
-            }
-
-            element.appendChild(node)
-          }
+          restoreReactChildren(element, elementClone)
 
           if (!split) {
             currentUpdateObject(currentObject, {

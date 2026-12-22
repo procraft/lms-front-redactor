@@ -14,6 +14,11 @@ type UndoToastOptions = {
    * когда владелец размонтирован
    */
   owner?: object
+  /**
+   * Не убирать висящее сообщение с действием («Вернуть»), а показаться после
+   * него. Для сообщений, которые приходят сами, а не в ответ на действие.
+   */
+  waitForAction?: boolean
 }
 
 type ActiveToast = {
@@ -21,6 +26,7 @@ type ActiveToast = {
   timer: ReturnType<typeof setTimeout>
   pageWatcher: ReturnType<typeof setInterval>
   owner?: object
+  hasAction: boolean
 }
 
 /**
@@ -30,10 +36,11 @@ type ActiveToast = {
 const currentPage = () => window.location.pathname + window.location.search
 
 let activeToast: ActiveToast | null = null
+let waitingToast: UndoToastOptions | null = null
 
 export const UNDO_TOAST_DURATION = 8000
 
-export function hideUndoToast() {
+function removeActiveToast() {
   if (!activeToast) {
     return
   }
@@ -42,6 +49,17 @@ export function hideUndoToast() {
   clearInterval(activeToast.pageWatcher)
   activeToast.element.remove()
   activeToast = null
+}
+
+export function hideUndoToast() {
+  removeActiveToast()
+
+  if (waitingToast) {
+    const next = waitingToast
+
+    waitingToast = null
+    showUndoToast(next)
+  }
 }
 
 /**
@@ -59,18 +77,26 @@ export function hideUndoToastOf(owner: object) {
  * Живёт вне дерева React: компонент, который его вызвал, к этому моменту
  * обычно уже размонтирован. Одновременно показывается одно сообщение.
  */
-export function showUndoToast({
-  message,
-  actionLabel,
-  onAction,
-  duration = UNDO_TOAST_DURATION,
-  owner,
-}: UndoToastOptions) {
+export function showUndoToast(options: UndoToastOptions) {
+  const {
+    message,
+    actionLabel,
+    onAction,
+    duration = UNDO_TOAST_DURATION,
+    owner,
+    waitForAction,
+  } = options
+
   if (typeof document === 'undefined') {
     return
   }
 
-  hideUndoToast()
+  if (waitForAction && activeToast?.hasAction) {
+    waitingToast = options
+    return
+  }
+
+  removeActiveToast()
 
   const page = currentPage()
 
@@ -147,5 +173,6 @@ export function showUndoToast({
       }
     }, 300),
     owner,
+    hasAction: !!(actionLabel && onAction),
   }
 }

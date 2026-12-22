@@ -2,11 +2,14 @@
  * @jest-environment jsdom
  */
 import {
+  defaultCatalogPosition,
   getCatalogInsertHint,
   insertFromCatalog,
   resolveCatalogInsertPlace,
 } from '../insertPlace'
-import { buildPage, node } from '../../__tests__/helpers/tree'
+import { pasteComponent } from '../../clipboard/paste'
+import { editableChildren } from '../../helpers/componentsTree'
+import { buildPage, node, ops } from '../../__tests__/helpers/tree'
 import { REDACTOR_SELECT_OBJECT_EVENT } from '../../FrontEditor/Context'
 
 function must<T>(value: T | null): T {
@@ -18,6 +21,93 @@ function must<T>(value: T | null): T {
 }
 
 describe('resolveCatalogInsertPlace', () => {
+  it.each(['element', 'layout'] as const)('keeps explicit %s positions beside the text wrapper in its column', kind => {
+    const { heading, column, image, wrapper, wrapperOps } = buildPage()
+    const selected = { object: heading, updateObject: jest.fn(), parentOps: wrapperOps }
+    expect(defaultCatalogPosition(selected, null)).toBe('after')
+    expect(resolveCatalogInsertPlace(selected, null, kind, 'inside')).toBeNull()
+    const before = must(resolveCatalogInsertPlace(selected, null, kind, 'before'))
+    const after = must(resolveCatalogInsertPlace(selected, null, kind, 'after'))
+    expect(getCatalogInsertHint(before)).toBe('Встанет перед «Заголовок»')
+    const a = insertFromCatalog(before, node('Section'))
+    const b = insertFromCatalog(after, node('Section'))
+    expect(column.components).toEqual([a, wrapper, b, image])
+  })
+
+  it('only offers inside for a column and never redirects invalid explicit requests to the page end', () => {
+    const { column, sectionOps, page, section, pageOps } = buildPage()
+    section.props = { style: { gridTemplateColumns: 'repeat(2, 6fr)' } }
+    const root = { object: page, updateObject: jest.fn() }
+    const selection = { object: column, parentOps: sectionOps, updateObject: jest.fn() }
+    expect(defaultCatalogPosition(selection, root)).toBe('inside')
+    expect(resolveCatalogInsertPlace(null, root, 'element', 'after')).toBeNull()
+    expect(resolveCatalogInsertPlace(selection, root, 'layout', 'before')).toBeNull()
+    expect(resolveCatalogInsertPlace(selection, root, 'element', 'after')).toBeNull()
+    expect(resolveCatalogInsertPlace(selection, root, 'layout', 'inside')).toMatchObject({ object: column })
+    const grid = { ...selection, object: section, parentOps: pageOps }
+    expect(defaultCatalogPosition(grid, root)).toBe('after')
+    expect(resolveCatalogInsertPlace(grid, root, 'element', 'inside')).toBeNull()
+    const target = must(resolveCatalogInsertPlace(grid, root, 'element', 'after'))
+    pageOps.isMounted = () => false
+    expect(insertFromCatalog(target, node('Section'))).toBeNull()
+    expect(pageOps.setComponents).not.toHaveBeenCalled()
+    expect(root.updateObject).not.toHaveBeenCalled()
+  })
+
+  it.each(['LayoutHeader', 'LayoutFooter'])(
+    'keeps layouts, elements and clipboard content inside %s',
+    (area) => {
+      const legacy = node('Section')
+      const root = node(area, { color: 'blue' }, [legacy])
+      const layout = ops(node('LayoutRoot', {}, [root, node('LayoutBody')]))
+      const page = { object: buildPage().page, updateObject: jest.fn() }
+      const updateObject = jest.fn((object, patch) => Object.assign(object, patch))
+      const selection = { object: root, parentOps: layout, updateObject }
+      expect(defaultCatalogPosition(selection, page)).toBe('inside')
+
+      expect(editableChildren(root)).toEqual([])
+      const place = must(resolveCatalogInsertPlace(selection, page, 'layout'))
+      expect(getCatalogInsertHint(place)).toBe(
+        area === 'LayoutHeader'
+          ? 'Добавится в шапку на всех страницах'
+          : 'Добавится в подвал на всех страницах'
+      )
+      const section = must(insertFromCatalog(place, node('Section')))
+      expect(root.props).toMatchObject({
+        sharedBlocks: true,
+        color: 'blue',
+        legacyComponents: [legacy],
+      })
+      const item = insertFromCatalog(
+        must(resolveCatalogInsertPlace(selection, page)),
+        node('CourseOrder')
+      )
+      const pasted = pasteComponent({
+        object: root,
+        updateObject,
+        operations: layout,
+        component: node('HtmlTag', { tag: 'img' }),
+      })
+      const after = must(resolveCatalogInsertPlace(
+        { ...selection, object: section, parentOps: ops(root, layout) },
+        page,
+        'layout'
+      ))
+      expect(getCatalogInsertHint(after)).toContain(
+        area === 'LayoutHeader' ? 'В шапке' : 'В подвале'
+      )
+      expect(resolveCatalogInsertPlace(
+        { ...selection, object: node('CourseOrder'), parentOps: ops(root, layout) },
+        page,
+        'layout'
+      )).toBeNull()
+      const next = insertFromCatalog(after, node('Section'))
+      expect(editableChildren(root)).toEqual([section, next, item, pasted])
+      expect(layout.setComponents).not.toHaveBeenCalled()
+      expect(page.updateObject).not.toHaveBeenCalled()
+    }
+  )
+
   it('without a selection inserts at the end of the page root', () => {
     const { page } = buildPage()
     const updateObject = jest.fn()

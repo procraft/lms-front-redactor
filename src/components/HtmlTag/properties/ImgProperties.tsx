@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react'
 import { TextField } from '@procraft/ui/dist/form/TextField'
 import { useUploader } from '../../../hooks/useUploader'
+import { useApplyFile } from '../../../hooks/useApplyFile'
 import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
 import { PickSiteFileButton } from '../../../ui/PickSiteFileButton'
 import { HtmlTagPropertiesProps } from './interfaces'
@@ -12,22 +13,26 @@ import { PropertiesLayout } from './styles'
 export const ImgProperties: React.FC<HtmlTagPropertiesProps> = ({
   object,
   updateObject,
+  parentOps,
   pickFile,
   onSourcePicked,
   layout = 'panel',
 }) => {
+  const applyFile = useApplyFile({
+    object,
+    updateObject,
+    parentOps,
+    toSiteFiles: true,
+    onApplied: onSourcePicked,
+  })
+
   const setSrc = useCallback(
-    (url: string) => {
-      updateObject(object, {
+    (url: string) =>
+      applyFile((node) => ({
         components: [],
-        props: {
-          ...object.props,
-          src: url,
-        },
-      })
-      onSourcePicked?.()
-    },
-    [object, updateObject, onSourcePicked]
+        props: { ...node.props, src: url },
+      })),
+    [applyFile]
   )
 
   const { uploader } = useUploader({

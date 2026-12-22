@@ -1,22 +1,13 @@
-import React, { useCallback } from 'react'
-
-import { TextArea } from '@procraft/ui/dist/form/TextArea'
+import React from 'react'
 
 export const HtmlTextarea = (
   { value, onChange }: { value: string, onChange: (content: string) => void }
-) => {
-  const handleChange = useCallback((evt: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const v = evt.target.value
-    onChange(v)
-  }, [onChange])
-
-  return (
-    <TextArea
-      onChange={handleChange}
-      value={value}
-      fullWidth
-      style = {{ minHeight: '300px' }}
-      // multiline
-    />
-  )
-}
+) => (
+  <textarea
+    aria-label="Исходный код"
+    spellCheck={false}
+    value={value}
+    onChange={event => onChange(event.currentTarget.value)}
+    style={{ display: 'block', width: '100%', height: 'calc(100% - 32px)', minHeight: 140, boxSizing: 'border-box', fontFamily: 'monospace' }}
+  />
+)

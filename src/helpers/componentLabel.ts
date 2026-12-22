@@ -1,4 +1,5 @@
 import { RedactorComponentObject } from '../RedactorComponent/interfaces'
+import { isLegacyGrid } from './sectionLayout'
 
 type TreeObject = Readonly<RedactorComponentObject>
 
@@ -81,7 +82,7 @@ const TECHNICAL_SECTION_NAMES = new Set(['Section', 'Inline section'])
  * У общего блока (object.id) name — имя шаблона, а не этой секции: не берём.
  */
 export function getSectionName(object: TreeObject): string | null {
-  if (object.component !== 'Section' || object.id) {
+  if ((object.component !== 'Section' && !isLegacyGrid(object)) || object.id) {
     return null
   }
 
@@ -106,7 +107,8 @@ export function getComponentLabel(
   parent?: TreeObject,
   options?: { parentIsRoot?: boolean }
 ): string {
-  if (object.component === 'Section') {
+  if (parent && isLegacyGrid(parent)) return 'Колонка'
+  if (object.component === 'Section' || isLegacyGrid(object)) {
     /**
      * Секция без родителя — корень страницы. Её прямые потомки — секции
      * страницы, а не колонки.
@@ -163,7 +165,7 @@ const TEXT_LABELS = new Set(['Заголовок', 'Подзаголовок', '
  * Вид компонента по тем же правилам, что и его название
  */
 export function getComponentKind(object: TreeObject): EditorComponentKind {
-  if (object.component === 'Section') {
+  if (object.component === 'Section' || isLegacyGrid(object)) {
     return 'section'
   }
 

@@ -13,6 +13,7 @@ import { RedactorComponent } from '../../RedactorComponent/interfaces'
 import { EDITOR_ONLY_ATTRIBUTE } from '../../styles'
 import { SectionEmptyPlaceholderStyled, SectionStyled } from './styles'
 import { LmsFrontRedactorContext } from '../../Context'
+import { requestOpenCatalog } from '../../selection/actions'
 
 /**
  * @deprecated
@@ -32,7 +33,9 @@ export const Section: RedactorComponent = ({
   const { ref, element, active, activeSetter } =
     useRedactorComponentRef<HTMLDivElement>()
 
-  const editorChrome = useContext(LmsFrontRedactorContext)?.editorChrome
+  const context = useContext(LmsFrontRedactorContext)
+  const editorChrome = context?.editorChrome
+  const v2 = context?.shell === 'v2'
 
   const {
     wrapperContent,
@@ -79,14 +82,17 @@ export const Section: RedactorComponent = ({
       return
     }
 
-    const onClick = () => catalogOpenedSetter(true)
+    const onClick = () => {
+      if (v2 && requestOpenCatalog(object, 'inside')) return
+      catalogOpenedSetter(true)
+    }
 
     element.addEventListener('click', onClick)
 
     return () => {
       element.removeEventListener('click', onClick)
     }
-  }, [element, isEmpty])
+  }, [element, isEmpty, object, v2])
 
   useEffect(() => {
     if (!isEmpty) {

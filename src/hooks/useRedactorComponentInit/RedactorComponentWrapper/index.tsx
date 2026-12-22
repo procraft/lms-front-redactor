@@ -20,7 +20,7 @@ import {
   WRAPPER_TITLE_BELOW_ATTRIBUTE,
   WRAPPER_TITLE_INSIDE_ATTRIBUTE,
 } from './styles'
-import { getChromePlacement } from './chromePlacement'
+import { columnToolbarShift, getChromePlacement, toolbarLift } from './chromePlacement'
 import { readCanvasInsets } from '../../../ui/Modal2/shellPosition'
 import { RedactorComponentWrapperHTMLEditor } from './HtmlEditor'
 import { RedactorComponentWrapperToolbar } from './ui/Toolbar'
@@ -30,6 +30,7 @@ import {
   getComponentPath,
 } from '../../../helpers/componentLabel'
 import {
+  duplicateBlock,
   duplicateComponent,
   isBackgroundComponent,
   isSoleChildWrapper,
@@ -42,6 +43,7 @@ import {
   getAncestorsChain,
   resolveMoveTarget,
   resolveOperationTarget,
+  resolveTopLevelTarget,
   useParentOperations,
 } from '../../useRedactorRenderComponents/ParentContext'
 import { showUndoToast } from '../../../ui/UndoToast'
@@ -50,11 +52,13 @@ import {
   requestSelectObject,
 } from '../../../FrontEditor/Context'
 import { LmsFrontRedactorContext } from '../../../Context'
-import { requestSelectParent } from '../../../selection/actions'
+import { requestOpenCatalog, requestSelectParent } from '../../../selection/actions'
+import { defaultCatalogPosition } from '../../../catalog/insertPlace'
+import { getBlockActions } from '../../../selection/blockActions'
 import {
   canCopyComponent,
   copyToEditorClipboard,
-  readEditorClipboard,
+  readEditorClipboardEntry,
 } from '../../../clipboard/editorClipboard'
 import { pasteComponent, resolvePastePlace } from '../../../clipboard/paste'
 import {
@@ -161,7 +165,7 @@ export const RedactorComponentWrapper: React.FC<
    * При наведении мышью будем определять куда выводить кнопки добавления блоков (вверх или вниз)
    */
   useEffect(() => {
-    if (!element) {
+    if (v2 || !element) {
       return
     }
 
@@ -190,7 +194,7 @@ export const RedactorComponentWrapper: React.FC<
     return () => {
       element.removeEventListener('mousemove', onMouseMove)
     }
-  }, [element])
+  }, [element, v2])
 
   const [addBlockOpened, addBlockOpenedSetter] = useState(false)
 
@@ -208,7 +212,7 @@ export const RedactorComponentWrapper: React.FC<
     active,
     direction: addBlockButtonDirection,
     onClick: addBlockButtonOnClick,
-    parent,
+    parent: v2 ? undefined : parent,
   })
 
   /**
@@ -279,7 +283,7 @@ export const RedactorComponentWrapper: React.FC<
       const rowWidth =
         (title?.scrollWidth ?? 0) + (buttons?.offsetWidth || TOOLBAR_WIDTH) + 32
 
-      const narrow = width < Math.max(NARROW_WIDTH, rowWidth)
+      const narrow = !v2 && width < Math.max(NARROW_WIDTH, rowWidth)
 
       wrapper.toggleAttribute(NARROW_WRAPPER_ATTRIBUTE, narrow)
 
@@ -288,12 +292,14 @@ export const RedactorComponentWrapper: React.FC<
        * «Скрыто»: над рамкой, без места сверху — под ней, у элемента выше
        * экрана — внутри, у видимого верхнего края
        */
+      const insets = readCanvasInsets()
       const placement = getChromePlacement({
         top,
         bottom: top + height,
         narrow,
+        toolbarHeight: v2 && buttons ? buttons.offsetHeight : undefined,
         viewportHeight: window.innerHeight,
-        insets: readCanvasInsets(),
+        insets,
       })
 
       wrapper.toggleAttribute(
@@ -309,7 +315,6 @@ export const RedactorComponentWrapper: React.FC<
         `${placement.insideOffset}px`
       )
 
-      const insets = readCanvasInsets()
       const viewportWidth = document.documentElement.clientWidth
 
       /**
@@ -331,8 +336,27 @@ export const RedactorComponentWrapper: React.FC<
        * Широкий элемент правее видимой части холста (панель свойств v2):
        * тулбар у правого края держим в пределах экрана
        */
-      const outside = left + width + 40 <= viewportWidth - insets.right
-      wrapper.toggleAttribute('data-redactor-action-beside', outside)
+      if (v2 && buttons) {
+        const toolbarLeft = Math.max(
+          insets.left + 4,
+          Math.min(left + width, viewportWidth - insets.right - 4) - buttons.offsetWidth
+        )
+        const shift = placement.side === 'above'
+          ? columnToolbarShift(
+              element,
+              toolbarLeft,
+              toolbarLeft + buttons.offsetWidth,
+              top - buttons.offsetHeight - 4,
+              viewportWidth - insets.right - 4
+            )
+          : 0
+        buttons.style.left = `${toolbarLeft + shift - left}px`
+        buttons.style.right = 'auto'
+        const lift = placement.side === 'above' && width <= 2 * buttons.offsetWidth
+          ? toolbarLift(element, top, buttons.offsetHeight, insets.top)
+          : 0
+        buttons.style.bottom = lift ? `calc(100% + ${4 + lift}px)` : ''
+      }
       const rightOverflow = left + width - (viewportWidth - insets.right)
 
       wrapper.style.setProperty(
@@ -419,7 +443,7 @@ export const RedactorComponentWrapper: React.FC<
       window.removeEventListener('scroll', setRect, true)
       document.removeEventListener('transitionend', scheduleRect, true)
     }
-  }, [container, element, wrapper])
+  }, [container, element, wrapper, v2])
 
   /**
    * Показать модалку добавления блока
@@ -447,7 +471,11 @@ export const RedactorComponentWrapper: React.FC<
    * Каркас сайта (шапку, подвал, точки вывода страницы) из тулбара
    * нельзя ни удалить, ни переставить, ни продублировать
    */
-  const structural = isStructuralComponent(object)
+  const selection = { object, updateObject, parentOps: parentOperations }
+  const actions = v2 && active ? getBlockActions(selection) : undefined
+  const structural = isStructuralComponent(object) || !!actions?.pageRoot
+  const operationTarget = structural ? null : actions
+    ? actions.target : resolveOperationTarget(object, parentOperations)
 
   /**
    * Удаление компонента
@@ -456,7 +484,8 @@ export const RedactorComponentWrapper: React.FC<
     (event: MouseEvent) => {
       event.stopPropagation()
 
-      const target = resolveOperationTarget(object, parentOperations)
+      if (actions && !actions.canRemove) return
+      const target = operationTarget
 
       if (!target) {
         console.error('Не был найден текущий компонент в массиве компонентов')
@@ -474,7 +503,7 @@ export const RedactorComponentWrapper: React.FC<
       operations.setComponents(components)
 
       showUndoToast({
-        message: 'Удалено',
+        message: actions?.isQuestion ? 'Вопрос с ответом удалён' : 'Удалено',
         actionLabel: 'Вернуть',
         owner: operations,
         onAction: () => {
@@ -493,19 +522,20 @@ export const RedactorComponentWrapper: React.FC<
         },
       })
     },
-    [object, parentOperations]
+    [actions, operationTarget]
   )
 
   /**
-   * Перестановка. Если у компонента нет соседа с нужной стороны, двигается
-   * ближайший предок, у которого он есть (см. resolveMoveTarget)
+   * В v2 границы перемещения заданы соседями самого блока. Подъём
+   * к ближайшему подвижному предку остался только в v1.
    */
   const moveObject = useCallback(
     (event: MouseEvent, delta: -1 | 1) => {
       event.preventDefault()
       event.stopPropagation()
 
-      const target = resolveMoveTarget(object, parentOperations, delta)
+      if (actions && !(delta === -1 ? actions.canMoveUp : actions.canMoveDown)) return
+      const target = actions ? actions.target : resolveMoveTarget(object, parentOperations, delta)
 
       if (!target) {
         return
@@ -528,7 +558,7 @@ export const RedactorComponentWrapper: React.FC<
        */
       requestSelectObject(object)
     },
-    [object, parentOperations]
+    [object, parentOperations, actions]
   )
 
   const moveUpHandler = useCallback(
@@ -549,16 +579,16 @@ export const RedactorComponentWrapper: React.FC<
       event.preventDefault()
       event.stopPropagation()
 
-      const target = resolveOperationTarget(object, parentOperations)
+      const target = operationTarget
 
       if (!target || target.object.id) {
         return
       }
 
-      const components = duplicateComponent(
-        target.operations.getObject().components,
-        target.index
-      )
+      const siblings = target.operations.getObject().components
+      const components = actions
+        ? duplicateBlock(siblings, target.index, actions.horizontal)
+        : duplicateComponent(siblings, target.index)
 
       if (!components) {
         return
@@ -570,15 +600,16 @@ export const RedactorComponentWrapper: React.FC<
 
       requestSelectObject(getSelectionTarget(copy))
     },
-    [object, parentOperations]
+    [operationTarget, actions]
   )
 
   /**
    * Считаем на каждый рендер: соседи меняются без смены object и parent
    */
-  const operationTarget = structural
-    ? null
-    : resolveOperationTarget(object, parentOperations)
+  const addPosition = v2 && active ? defaultCatalogPosition(selection, null) : undefined
+  const sectionTarget = v2 && active && !!operationTarget && !actions?.isQuestion
+    ? resolveTopLevelTarget(object, parentOperations)?.object
+    : undefined
 
   const describeMove = (delta: -1 | 1): string | null => {
     if (structural) {
@@ -609,8 +640,8 @@ export const RedactorComponentWrapper: React.FC<
   /**
    * null — двигать некуда
    */
-  const moveUpLabel = describeMove(-1)
-  const moveDownLabel = describeMove(1)
+  const moveUpLabel = actions ? (actions.canMoveUp ? actions.moveUpLabel : null) : describeMove(-1)
+  const moveDownLabel = actions ? (actions.canMoveDown ? actions.moveDownLabel : null) : describeMove(1)
 
   /**
    * Копия общего блока получила бы тот же id: findComponentInParent ищет его
@@ -628,14 +659,18 @@ export const RedactorComponentWrapper: React.FC<
   )
   const parentBlock = parentIndex > 0 ? ancestors[parentIndex] : undefined
 
-  const selectParentLabel =
+  const parentLabel =
     parentBlock && !isBackgroundComponent(parentBlock)
-      ? `Выделить родительский блок: ${getComponentLabel(
-          parentBlock,
-          ancestors[parentIndex + 1],
-          { parentIsRoot: ancestors.length === parentIndex + 2 }
-        )}`
+      ? getComponentLabel(parentBlock, ancestors[parentIndex + 1], {
+          parentIsRoot: ancestors.length === parentIndex + 2,
+        })
       : null
+  const parentAction = parentBlock?.component === 'Section' && !ancestors[parentIndex + 1]
+    ? 'страницу'
+    : getComponentLabelAccusative(parentLabel ?? '')
+  const selectParentLabel = !parentLabel ? null : v2
+    ? `Выбрать ${parentAction === 'блок' ? 'родительский блок' : parentAction}`
+    : `Выделить родительский блок: ${parentLabel}`
 
   const selectParentHandler = useCallback(
     (event: MouseEvent) => {
@@ -668,10 +703,8 @@ export const RedactorComponentWrapper: React.FC<
       return
     }
 
-    const target =
-      resolveOperationTarget(object, parentOperations)?.object ?? object
-
-    if (!copyToEditorClipboard(target)) {
+    if (!copyTarget) return
+    if (!copyToEditorClipboard(copyTarget, undefined, actions?.horizontal)) {
       showUndoToast({ message: 'Общий блок нельзя копировать', duration: 3000 })
       return
     }
@@ -680,14 +713,16 @@ export const RedactorComponentWrapper: React.FC<
       message: 'Скопировано. Вставить: Ctrl+V или «Ещё» → «Вставить»',
       duration: 3000,
     })
-  }, [object, parentOperations, structural])
+  }, [copyTarget, structural, actions?.horizontal])
 
-  const canPasteHere = !!resolvePastePlace(object, parentOperations)
+  const canPasteHere = !actions?.pageRoot && (!actions || !!operationTarget || structural)
+    && !!resolvePastePlace(object, parentOperations)
 
   const pasteObject = useCallback(() => {
-    const component = readEditorClipboard()
+    if (!canPasteHere) return
+    const entry = readEditorClipboardEntry()
 
-    if (!component) {
+    if (!entry) {
       showUndoToast({ message: 'Буфер пуст: сначала скопируйте элемент', duration: 3000 })
       return
     }
@@ -696,7 +731,9 @@ export const RedactorComponentWrapper: React.FC<
       object,
       updateObject,
       operations: parentOperations,
-      component,
+      component: entry.component,
+      column: entry.column,
+      actions,
     })
 
     if (!inserted) {
@@ -705,7 +742,7 @@ export const RedactorComponentWrapper: React.FC<
     }
 
     requestSelectObject(getSelectionTarget(inserted))
-  }, [object, parentOperations, updateObject])
+  }, [actions, canPasteHere, object, parentOperations, updateObject])
 
   /**
    * Ctrl/Cmd+C и Ctrl/Cmd+V у выделенного элемента, когда фокус не в тексте
@@ -735,7 +772,7 @@ export const RedactorComponentWrapper: React.FC<
       }
 
       if (event.code === 'KeyC') {
-        if (window.getSelection()?.toString()) {
+        if (!copyTarget || window.getSelection()?.toString()) {
           return
         }
 
@@ -744,8 +781,10 @@ export const RedactorComponentWrapper: React.FC<
         return
       }
 
-      event.preventDefault()
-      pasteObject()
+      if (canPasteHere) {
+        event.preventDefault()
+        pasteObject()
+      }
     }
 
     document.addEventListener('keydown', onKeyDown)
@@ -753,11 +792,11 @@ export const RedactorComponentWrapper: React.FC<
     return () => {
       document.removeEventListener('keydown', onKeyDown)
     }
-  }, [active, copyObject, pasteObject])
+  }, [active, canPasteHere, copyObject, copyTarget, pasteObject])
 
   /**
-   * «Раскладка»: у секции — её колонки; у выделенной колонки — колонки
-   * родительской секции
+   * В v2 «Раскладка» относится только к выбранной секции.
+   * Изменение раскладки родителя через колонку доступно лишь в v1.
    */
   const parentObjectForLayout = parentOperations?.getObject()
   const layoutOfParent =
@@ -766,7 +805,7 @@ export const RedactorComponentWrapper: React.FC<
     !!parentObjectForLayout &&
     hasSectionColumns(parentObjectForLayout)
   const layoutSection: RedactorComponentObject | null =
-    structural || !isSectionNode(object)
+    actions ? (actions.canChangeLayout ? object : null) : structural || !isSectionNode(object)
       ? null
       : layoutOfParent
       ? parentObjectForLayout ?? null
@@ -777,6 +816,22 @@ export const RedactorComponentWrapper: React.FC<
 
   const changeLayout = useCallback(
     (count: SectionColumnCount) => {
+      if (actions) {
+        if (!actions.canChangeLayout || !actions.target || count === layoutColumns) return
+        const patch = changeSectionColumns(object, count)
+        if (patch.component === 'Section') {
+          // Converting a legacy div grid remounts the block. Select its exact replacement.
+          const { operations, index } = actions.target
+          const components = [...operations.getObject().components]
+          const converted = { ...object, ...patch }
+          components[index] = converted
+          operations.setComponents(components)
+          requestSelectObject(converted)
+        } else {
+          updateObject(object, patch)
+        }
+        return
+      }
       if (structural || !isSectionNode(object)) {
         return
       }
@@ -812,7 +867,7 @@ export const RedactorComponentWrapper: React.FC<
 
       updateObject(object, changeSectionColumns(object, count))
     },
-    [object, parentOperations, structural, updateObject]
+    [actions, layoutColumns, object, parentOperations, structural, updateObject]
   )
 
   const [stateEditorOpened, setStateEditorOpened] = useState(false)
@@ -858,8 +913,12 @@ export const RedactorComponentWrapper: React.FC<
     event.preventDefault()
     event.stopPropagation()
 
-    addSectionOpenedSetter(true)
-  }, [])
+    if (v2) {
+      if (sectionTarget) requestOpenCatalog(getSelectionTarget(sectionTarget), 'after', 'layouts')
+    } else {
+      addSectionOpenedSetter(true)
+    }
+  }, [v2, sectionTarget])
 
   const closeAddSection = useCallback(() => addSectionOpenedSetter(false), [])
 
@@ -921,14 +980,19 @@ export const RedactorComponentWrapper: React.FC<
             updateParent={updateParent}
           />
         ) : null}
-        {active || isDirty
+        {active || (!v2 && isDirty)
           ? ReactDOM.createPortal(
               <RedactorComponentWrapperToolbar
+                actions={actions}
+                addPosition={addPosition}
+                addLayout={!!sectionTarget}
                 addObjectHandler={addObjectHandler}
                 showContentHandler={showContentHandler}
                 allowChildComponents={allowChildComponents}
                 object={object}
-                canEditHTML={canEditHTML}
+                canEditHTML={canEditHTML && !actions?.pageRoot && !(
+                  actions?.accordion && (!actions.isQuestion || actions.target?.object === object)
+                )}
                 updateObject={updateObject}
                 openHtmlEditor={openHtmlEditor}
                 parent={parent}
@@ -950,7 +1014,7 @@ export const RedactorComponentWrapper: React.FC<
                 moveDownHandler={moveDownHandler}
                 duplicateHandler={duplicateHandler}
                 canDuplicate={canDuplicate}
-                copyHandler={structural ? undefined : copyObject}
+                copyHandler={copyTarget ? copyObject : undefined}
                 canCopy={canCopy}
                 pasteHandler={canPasteHere ? pasteObject : undefined}
                 layoutColumns={layoutColumns}
@@ -998,6 +1062,10 @@ export const RedactorComponentWrapper: React.FC<
     )
   }, [
     active,
+    actions,
+    copyTarget,
+    addPosition,
+    sectionTarget,
     addBlockButtonDirection,
     addBlockOpened,
     addObjectHandler,

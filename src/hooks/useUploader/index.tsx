@@ -10,6 +10,7 @@ import { useUploaderProps } from './interfaces'
 import { uploadToS3 } from '../../helpers/S3Uploader'
 import { uploadFileFromComputer } from '../../helpers/uploadFromComputer'
 import { LmsFrontRedactorContext } from '../../Context'
+import { useMountedRef } from '../useApplyFile'
 import { normalizeFileName } from '../../helpers/normalizeFileName'
 import { UploaderInputStyled, UploaderStyled } from './styles'
 import {
@@ -70,6 +71,7 @@ export const useUploader = ({
   )
 
   const [loading, loadingSetter] = useState(false)
+  const mounted = useMountedRef()
 
   const [input, inputRef] = useState<HTMLInputElement | null>(null)
 
@@ -102,14 +104,16 @@ export const useUploader = ({
           alert(error.message)
         })
         .finally(() => {
-          loadingSetter(false)
+          if (mounted.current) {
+            loadingSetter(false)
+          }
           /**
            * Тот же файл можно выбрать ещё раз (повтор после ошибки)
            */
           fileInput.value = ''
         })
     },
-    [loading, onUpload, uploadSiteFile, uploadToLms]
+    [loading, mounted, onUpload, uploadSiteFile, uploadToLms]
   )
 
   const uploader = useMemo(() => {

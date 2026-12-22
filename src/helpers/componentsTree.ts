@@ -1,5 +1,6 @@
 import { RedactorComponentObject } from '../RedactorComponent/interfaces'
 import { InsertPlace } from '../hooks/useAddComponent/interfaces'
+import { isLegacyGrid, isSectionNode } from './sectionLayout'
 
 type TreeObject = Readonly<RedactorComponentObject>
 
@@ -100,6 +101,33 @@ export function getSelectionTarget<T extends TreeObject>(component: T): T {
     : component
 }
 
+export function isSharedArea(object: TreeObject): boolean {
+  return object.component === 'LayoutHeader' || object.component === 'LayoutFooter'
+}
+
+// Older layouts ignored header/footer children. Never expose them on first edit.
+export function editableChildren(object: TreeObject): RedactorComponentObject[] {
+  return isSharedArea(object) && object.props?.sharedBlocks !== true
+    ? []
+    : object.components ?? []
+}
+
+export function appendChildPatch(object: TreeObject, child: RedactorComponentObject) {
+  const components = [...editableChildren(object), child]
+  if (!isSharedArea(object) || object.props?.sharedBlocks === true) {
+    return { components }
+  }
+
+  return {
+    components,
+    props: {
+      ...object.props,
+      sharedBlocks: true,
+      ...(object.components?.length ? { legacyComponents: object.components } : {}),
+    },
+  }
+}
+
 export function isStructuralComponent(object: TreeObject): boolean {
   return STRUCTURAL_COMPONENTS.has(object.component)
 }
@@ -148,7 +176,7 @@ function isStructuralComponentWithoutChildren(object: TreeObject): boolean {
   /**
    * LandingRouter выводит страницу, а не свои components: вложенное в него не видно нигде
    */
-  return isStructuralComponent(object) && object.component !== 'LandingLayout'
+  return isStructuralComponent(object) && object.component !== 'LandingLayout' && !isSharedArea(object)
 }
 
 /**
@@ -230,6 +258,37 @@ export function duplicateComponent<T>(
 
   result.splice(index + 1, 0, cloneComponent(components[index]))
 
+  return result
+}
+
+// V2 copies get fresh section anchors. Never change shared block identities,
+// imported HTML ids, link destinations or an original retained by undo.
+export function withoutSectionAnchors(
+  object: RedactorComponentObject,
+  column = false
+): RedactorComponentObject {
+  const legacy = isLegacyGrid(object)
+  const clear = object.props?.id && (column || legacy || isSectionNode(object))
+  const components = object.components?.map((child) =>
+    withoutSectionAnchors(child, legacy)
+  )
+  if (!clear && !components?.some((child, index) => child !== object.components[index])) {
+    return object
+  }
+  const props = { ...object.props }
+  if (clear) delete props.id
+  return { ...object, props, components }
+}
+
+export function duplicateBlock(
+  components: readonly RedactorComponentObject[],
+  index: number,
+  column = false
+): RedactorComponentObject[] | null {
+  const result = duplicateComponent(components, index)
+  if (result) {
+    result[index + 1] = withoutSectionAnchors(result[index + 1], column)
+  }
   return result
 }
 

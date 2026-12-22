@@ -67,9 +67,29 @@ function isBlankInline(components: TreeObject[]): boolean {
 }
 
 function paragraphCopy(host: TreeObject, components: TreeObject[]): TreeObject {
-  const { id: _id, ...rest } = host
+  const copy = { ...host, props: { ...host.props }, components }
 
-  return { ...rest, props: { ...host.props }, components }
+  delete copy.id
+
+  return copy
+}
+
+// Enter and paste may introduce div/p/list nodes inside a question. A list
+// requires exactly one title followed by exactly one answer. Keep line breaks
+// inline so an edit cannot create extra spoiler-title or spoiler-content nodes.
+function questionLines(components: TreeObject[]): TreeObject[] {
+  const lines: TreeObject[] = []
+  let previousBlock = false
+  for (const part of components) {
+    const block = isBlockNode(part) || getTag(part) === 'li'
+    if ((block || previousBlock) && lines.length && getTag(lines[lines.length - 1]) !== 'br') {
+      lines.push({ name: 'HtmlTag', component: 'HtmlTag', props: { tag: 'br' }, components: [] })
+    }
+    if (block) lines.push(...questionLines(part.components ?? []))
+    else lines.push(part)
+    previousBlock = block
+  }
+  return lines
 }
 
 /**
@@ -78,7 +98,8 @@ function paragraphCopy(host: TreeObject, components: TreeObject[]): TreeObject {
  * и после блока остаётся абзацами с тем же тегом и оформлением, список встаёт
  * между ними на том же уровне. null — блоков нет, абзац сохраняется как есть.
  *
- * Абзац, целиком ставший списком, заменяется списком.
+ * Абзац, целиком ставший списком, заменяется списком. Якорь (props.id)
+ * остаётся только у первой части: иначе на странице было бы два одинаковых id.
  */
 export function splitParagraphByBlocks(
   host: TreeObject,
@@ -88,6 +109,21 @@ export function splitParagraphByBlocks(
     return null
   }
 
+  if (host.props.role === 'spoiler-title' || host.props.role === 'spoiler-content') {
+    return [paragraphCopy(host, questionLines(components))]
+  }
+
+  const { id: anchor, ...props } = host.props
+  const parts = splitLines({ ...host, props }, components)
+
+  if (anchor && parts.length && !parts[0].props.id) {
+    parts[0] = { ...parts[0], props: { ...parts[0].props, id: anchor } }
+  }
+
+  return parts
+}
+
+function splitLines(host: TreeObject, components: TreeObject[]): TreeObject[] {
   const result: TreeObject[] = []
   let inline: TreeObject[] = []
 
@@ -113,14 +149,7 @@ export function splitParagraphByBlocks(
       /**
        * Строка-div может сама содержать список
        */
-      const nested = splitParagraphByBlocks(host, node.components ?? [])
-
-      if (nested) {
-        result.push(...nested)
-      } else if (!isBlankInline(node.components ?? [])) {
-        result.push(paragraphCopy(host, node.components ?? []))
-      }
-
+      result.push(...splitLines(host, node.components ?? []))
       continue
     }
 

@@ -12,6 +12,11 @@ export type LandingTemplateFrFragment = {
   props: any
 }
 
+/**
+ * Текст фрагмента (с точностью до пробелов) совпадает с генерированным
+ * `landingTemplateFr` лендинга: иначе graphql-tag пишет посетителю в консоль
+ * «fragment with name landingTemplateFr already exists»
+ */
 export const LandingTemplateFrFragmentDoc = gql`
   fragment landingTemplateFr on LandingTemplate__Fragment {
     id
@@ -21,6 +26,8 @@ export const LandingTemplateFrFragmentDoc = gql`
     component
     components
     props
-    favicon {url}
+    favicon {
+      url
+    }
   }
 `

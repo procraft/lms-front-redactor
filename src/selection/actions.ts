@@ -6,6 +6,48 @@ import {
 } from '../FrontEditor/Context'
 import { getParentSelectionTarget } from './path'
 import type { EditorSelection } from './store'
+import type { CatalogPosition } from '../catalog/insertPlace'
+import type { CatalogTabName } from '../ui/AddWidgetButton/AddWidgetModal/AddWidgetCatalog'
+
+const OPEN_CATALOG_EVENT = 'redactorOpenCatalog'
+type CatalogRequest = {
+  object: EditorSelection['object']
+  position?: CatalogPosition
+  tab?: CatalogTabName
+}
+
+export function requestOpenCatalog(
+  object: EditorSelection['object'],
+  position?: CatalogPosition,
+  tab?: CatalogTabName
+): boolean {
+  if (typeof document === 'undefined') return false
+  // Outside the landing shell a standalone editor keeps its own catalog.
+  return !document.dispatchEvent(
+    new CustomEvent<CatalogRequest>(OPEN_CATALOG_EVENT, {
+      cancelable: true,
+      detail: { object, position, tab },
+    })
+  )
+}
+
+export function subscribeOpenCatalog(
+  listener: (
+    object: EditorSelection['object'],
+    position?: CatalogPosition,
+    tab?: CatalogTabName
+  ) => void
+) {
+  if (typeof document === 'undefined') return () => undefined
+  const onRequest = (event: Event) => {
+    const { object, position, tab } = (event as CustomEvent<CatalogRequest>)
+      .detail
+    event.preventDefault()
+    listener(object, position, tab)
+  }
+  document.addEventListener(OPEN_CATALOG_EVENT, onRequest)
+  return () => document.removeEventListener(OPEN_CATALOG_EVENT, onRequest)
+}
 
 /**
  * Выделить компонент по объекту (крошки, «на уровень выше»). Срабатывает,
@@ -61,10 +103,7 @@ export function subscribeOpenSettings(
 export function requestSelectParent(
   selection: Pick<EditorSelection, 'object' | 'parentOps'>
 ) {
-  const target = getParentSelectionTarget(
-    selection.object,
-    selection.parentOps
-  )
+  const target = getParentSelectionTarget(selection.object, selection.parentOps)
 
   if (target) {
     requestSelectObject(target)

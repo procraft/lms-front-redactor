@@ -6,6 +6,7 @@ import { Button } from '@procraft/ui/dist/Button'
 import Btn from '@mui/material/Button'
 import { ContentEditorHTMLEditorMonacoEditorStyled } from './styles'
 import { RedactorComponentObject } from '../../../..'
+import { sectionHtmlChanges, sectionHtmlSource } from './helpers/sectionHtml'
 import { NodeToHtml } from './helpers/NodeToHtml'
 
 /**
@@ -33,15 +34,12 @@ export const ContentEditorHTMLEditorMonacoEditor: React.FC<
   updateParent,
   toggleModalCollapse,
 }) => {
-  const [source, setSource] = useState(NodeToHtml(element))
+  const html = useMemo(() => object.component === 'Section'
+    ? sectionHtmlSource(object, element)
+    : NodeToHtml(element), [element, object])
+  const source = html ?? ''
   const [error, setError] = useState<Error | null>(null)
   const [isDirty, setIsDirty] = useState(false)
-
-  // Отслеживаем измненения в объекте
-  useEffect(() => {
-    object
-    setSource(NodeToHtml(element))
-  }, [element, object, setSource])
 
   const { editorJsx, resetValue, getValue, editor } = useMonacoEditor({
     active,
@@ -51,6 +49,7 @@ export const ContentEditorHTMLEditorMonacoEditor: React.FC<
 
   useEffect(() => {
     setIsDirty(getValue() !== source)
+    setError(null)
   }, [getValue, source])
 
   useEffect(() => {
@@ -88,7 +87,10 @@ export const ContentEditorHTMLEditorMonacoEditor: React.FC<
 
       const components = newObject.components
 
-      if (components.length === 1) {
+      if (object.component === 'Section') {
+        // Only replace the contents. Keep the section, its metadata and position.
+        if (html !== null) updateObject(object, { components: sectionHtmlChanges(object, html, components) })
+      } else if (components.length === 1) {
         updateObject(object, components[0])
       } else {
         /**
@@ -131,7 +133,7 @@ export const ContentEditorHTMLEditorMonacoEditor: React.FC<
     } catch (error) {
       setError(error as Error)
     }
-  }, [object, parent, updateObject, updateParent, getValue])
+  }, [html, object, parent, updateObject, updateParent, getValue])
 
   const buttons = useMemo(() => {
     return [
@@ -189,10 +191,19 @@ export const ContentEditorHTMLEditorMonacoEditor: React.FC<
     )
   }, [toggleModalCollapse])
 
+  if (html === null) {
+    return (
+      <p role="status">
+        HTML не сохранит все настройки этой секции. Выберите вложенный текст или другой элемент и откройте его меню «⋯».
+      </p>
+    )
+  }
+
   return (
     <>
       <ContentEditorHTMLEditorMonacoEditorStyled>
-        <div style={{ flex: 1 }}>
+        {object.component === 'Section' && <p>Редактируется содержимое секции. Название, якорь и оформление секции сохранятся.</p>}
+        <div style={{ flex: 1, minHeight: 0 }}>
           {editorJsx}
         </div>
 

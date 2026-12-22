@@ -43,6 +43,44 @@ export function isSectionNode(object: TreeObject): boolean {
   return object.component === 'Section'
 }
 
+// The legacy builder serialized the statistics grid and its columns as divs
+// with a shared generated class. Never treat an arbitrary CSS grid as a Section.
+export function isLegacyGrid(object: TreeObject): boolean {
+  const style = getStyle(object)
+  const className = object.props?.className
+  const columns = object.components ?? []
+  return object.component === 'HtmlTag' && object.props?.tag === 'div' &&
+    !object.props.role && !object.id && style.display === 'grid' &&
+    /^repeat\(\s*[234]\s*,\s*\d+fr\s*\)$/.test(String(style.gridTemplateColumns)) &&
+    typeof className === 'string' && /(^|\s)sc-[a-zA-Z]+\s+\w+/.test(className) &&
+    columns.every(column => column.component === 'HtmlTag' && column.props?.tag === 'div' &&
+      !column.props.role && !column.id && column.props.className === className) &&
+    columns.some(column => column.components?.some(child => child.props?.role === 'text-block-widget'))
+}
+
+function asSection(object: TreeObject): RedactorComponentObject {
+  const props = { ...object.props }
+  delete props.tag
+  return { ...object, component: 'Section', props, name: object.name === 'HtmlTag' ? 'Section' : object.name }
+}
+
+// Keep the destination grid recognizable when pasting a column copied from
+// a different template. Only the new column adopts the destination format.
+export function columnForGrid(
+  grid: TreeObject,
+  column: RedactorComponentObject
+): RedactorComponentObject {
+  if (isLegacyGrid(grid)) {
+    return {
+      ...column,
+      component: 'HtmlTag',
+      name: column.name === 'Section' ? 'HtmlTag' : column.name,
+      props: { ...column.props, tag: 'div', className: grid.props.className },
+    }
+  }
+  return isSectionNode(column) ? column : asSection(column)
+}
+
 /**
  * Секция-сетка, у которой все дети — колонки (Section)
  */
@@ -50,7 +88,7 @@ export function hasSectionColumns(object: TreeObject): boolean {
   const style = getStyle(object)
   const components = object.components ?? []
 
-  return (
+  return isLegacyGrid(object) || (
     isSectionNode(object) &&
     typeof style.gridTemplateColumns === 'string' &&
     components.length > 0 &&
@@ -115,7 +153,11 @@ function emptyColumn(): RedactorComponentObject {
 export function changeSectionColumns(
   section: TreeObject,
   count: SectionColumnCount
-): Pick<RedactorComponentObject, 'props' | 'components'> {
+): Pick<RedactorComponentObject, 'props' | 'components'> & Partial<RedactorComponentObject> {
+  if (isLegacyGrid(section)) {
+    const converted = { ...asSection(section), components: section.components.map(asSection) }
+    return { ...converted, ...changeSectionColumns(converted, count) }
+  }
   const columns: RedactorComponentObject[] = hasSectionColumns(section)
     ? (section.components ?? []).map(withoutPlacement)
     : [

@@ -125,7 +125,7 @@ function nodeDeepCloneWithReactComponents(node: ChildNode) {
  * Внутренние реакт-компоненты (которые не HtmlTag) должны стать спецтегами.
  * Так же надо вычистить технические стили и атрибуты.
  */
-export function NodeToHtml(element: HTMLElement) {
+export function NodeToHtml(element: HTMLElement, contentsOnly = false) {
   // element;
 
   /**
@@ -139,7 +139,7 @@ export function NodeToHtml(element: HTMLElement) {
     return ''
   }
 
-  const html = clone.outerHTML.replace(/ data-redactor--.+?=".*?"+/g, '')
+  const html = (contentsOnly ? clone.innerHTML : clone.outerHTML).replace(/ data-redactor--.+?=".*?"+/g, '')
 
   // const html = element.outerHTML.replace(/ data-redactor--.+?=".*?"+/g, '')
 

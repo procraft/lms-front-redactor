@@ -151,6 +151,20 @@ describe('accordion', () => {
     expect(appendAccordionItem([])).toBeNull()
   })
 
+  it('takes tags and roles by role when the pair has whitespace nodes', () => {
+    const sample = createAccordionItem(1)
+    const blank = { ...sample.components[0], props: { text: '\n' }, components: [] }
+    const [title, content] = sample.components
+    const added = appendAccordionItem([
+      { ...sample, components: [blank, title, blank, content, blank] },
+    ])?.item
+
+    expect(added?.components.map((part) => part.props)).toEqual([
+      title.props,
+      content.props,
+    ])
+  })
+
   it('labels items as questions', () => {
     const item = createAccordionItem(1)
 

@@ -13,7 +13,7 @@ import {
   copyToEditorClipboard,
   EDITOR_CLIPBOARD_STORAGE_KEY,
   parseClipboard,
-  readEditorClipboard,
+  readEditorClipboardEntry,
   resetEditorClipboardMemory,
   serializeClipboard,
 } from '../../clipboard/editorClipboard'
@@ -91,6 +91,19 @@ describe('splitParagraphByBlocks', () => {
     const result = splitParagraphByBlocks(withId, [text('a'), list])
 
     expect(result?.[0].id).toBeUndefined()
+  })
+
+  it.each([
+    ['text first', [text('a'), list, text('b')]],
+    ['list first', [list, text('b')]],
+    ['nested lines', [tag('div', [text('a'), list]), tag('div', [text('b')])]],
+  ])('keeps the anchor only on the first part, %s', (_name, components) => {
+    const heading = tag('h2', [], { id: 'zapis' })
+    const [first, ...rest] = splitParagraphByBlocks(heading, components) ?? []
+
+    expect(first.props.id).toBe('zapis')
+    expect(rest.length).toBeGreaterThan(0)
+    expect(rest.some((n) => n.props.id)).toBe(false)
   })
 })
 
@@ -179,7 +192,7 @@ describe('editor clipboard', () => {
     copyToEditorClipboard(text('old'), store)
     store.setItem = () => { throw new Error('quota') }
     copyToEditorClipboard(text('new'), store)
-    expect(readEditorClipboard(store)).toEqual(text('new'))
+    expect(readEditorClipboardEntry(store)?.component).toEqual(text('new'))
   })
 
   it('refuses shared blocks', () => {
@@ -192,10 +205,10 @@ describe('editor clipboard', () => {
     const node = tag('p', [text('x')])
 
     expect(copyToEditorClipboard(node, store)).toBe(true)
-    expect(parseClipboard(store.getItem(EDITOR_CLIPBOARD_STORAGE_KEY))).toEqual(node)
+    expect(parseClipboard(store.getItem(EDITOR_CLIPBOARD_STORAGE_KEY))?.component).toEqual(node)
 
-    const first = readEditorClipboard(store)
-    const second = readEditorClipboard(store)
+    const first = readEditorClipboardEntry(store)?.component
+    const second = readEditorClipboardEntry(store)?.component
 
     expect(first).toEqual(node)
     expect(first).not.toBe(second)
@@ -204,10 +217,10 @@ describe('editor clipboard', () => {
   it('falls back to memory without storage and ignores broken data', () => {
     copyToEditorClipboard(text('mem'), null)
 
-    expect(readEditorClipboard(null)).toEqual(text('mem'))
+    expect(readEditorClipboardEntry(null)?.component).toEqual(text('mem'))
     expect(parseClipboard('{')).toBeNull()
     expect(parseClipboard(JSON.stringify({ version: 99, component: text('x') }))).toBeNull()
-    expect(parseClipboard(serializeClipboard(text('ok')))).toEqual(text('ok'))
+    expect(parseClipboard(serializeClipboard(text('ok')))?.component).toEqual(text('ok'))
   })
 })
 
@@ -254,10 +267,26 @@ describe('paste place', () => {
     expect(set).toHaveBeenCalledWith([p, pasted, other])
   })
 
+  it.each(['LayoutHeader', 'LayoutFooter'])('pastes inside %s, never next to it', (component) => {
+    const legacy = text('a')
+    const area = { ...section([legacy]), component }
+    const updateObject = jest.fn()
+    const operations = ops(section([area]), jest.fn())
+    const pasted = tag('p')
+
+    expect(resolvePastePlace(area, operations)).toEqual({ kind: 'inside' })
+    pasteComponent({ object: area, updateObject, operations, component: pasted })
+    expect(updateObject).toHaveBeenCalledWith(area, {
+      components: [pasted],
+      props: { ...area.props, sharedBlocks: true, legacyComponents: [legacy] },
+    })
+    expect(operations.setComponents).not.toHaveBeenCalled()
+  })
+
   it('has no place next to the site shell', () => {
     expect(
       resolvePastePlace(
-        { ...section([text('a')]), component: 'LayoutHeader' },
+        { ...section([text('a')]), component: 'LayoutBody' },
         ops(section(), jest.fn())
       )
     ).toBeNull()

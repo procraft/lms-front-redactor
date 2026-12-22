@@ -72,8 +72,8 @@ const styleProps = (props: RedactorComponentObject['props'] | undefined) => {
   return rest
 }
 
-const isItem = (object: TreeObject | undefined) =>
-  object?.props?.role === ACCORDION_ITEM_ROLE
+export const isAccordionItem = (object: TreeObject | undefined) =>
+  object?.component === 'HtmlTag' && object.props?.role === ACCORDION_ITEM_ROLE
 
 /**
  * Раскрывающийся блок нового вида (lms-accordion): в правке у него есть
@@ -83,48 +83,68 @@ export function isAccordionNode(object: TreeObject | undefined): boolean {
   return (
     object?.component === 'HtmlTag' &&
     object.props?.role === ACCORDION_ROLE &&
-    String(object.props?.class ?? '')
+    String(object.props?.class ?? object.props?.className ?? '')
       .split(/\s+/)
       .includes('lms-accordion')
   )
 }
 
+/** V2 также поддерживает сохранённые списки .accordion с теми же ролями. */
+export function isAccordionList(object: TreeObject | undefined): boolean {
+  return (
+    object?.component === 'HtmlTag' &&
+    object.props?.role === ACCORDION_ROLE &&
+    object.props.tag === 'div' &&
+    !!object.components?.some(isAccordionItem)
+  )
+}
+
 /**
- * Дети блока с новым пунктом после последнего. Пункт копирует оформление
- * последнего (классы, стили), тексты — заготовки с номером.
- * Возвращает null, если в блоке нет ни одного пункта.
+ * Добавление после выбранного или последнего вопроса. Оформление берётся
+ * из текущего списка, тексты — из буфера или заготовки с номером.
  */
 export function appendAccordionItem(
-  components: readonly RedactorComponentObject[]
+  components: readonly RedactorComponentObject[],
+  after?: TreeObject,
+  source?: TreeObject
 ): { components: RedactorComponentObject[]; item: RedactorComponentObject } | null {
-  let lastIndex = -1
+  const items = components.filter(isAccordionItem)
+  const template = after ?? items[items.length - 1]
+  const index = components.indexOf(template)
 
-  components.forEach((child, index) => {
-    if (isItem(child)) {
-      lastIndex = index
-    }
-  })
-
-  if (lastIndex === -1) {
+  if (index < 0 || !isAccordionItem(template)) {
     return null
   }
 
-  const count = components.filter(isItem).length
-  const fresh = createAccordionItem(count + 1)
-  const last = components[lastIndex]
+  if (
+    source &&
+    (!isAccordionItem(source) ||
+      source.components?.length !== 2 ||
+      source.components[0].props?.role !== 'spoiler-title' ||
+      source.components[1].props?.role !== 'spoiler-content')
+  ) {
+    return null
+  }
 
+  const fresh = source ?? createAccordionItem(items.length + 1)
+  // Классы и теги задаёт принимающий список. У старых шаблонов свои CSS и JS.
   const item: RedactorComponentObject = {
     ...fresh,
-    props: styleProps(last.props),
-    components: fresh.components.map((part, index) => ({
+    props: styleProps(template.props),
+    components: fresh.components.map((part) => ({
       ...part,
-      props: styleProps(last.components?.[index]?.props ?? part.props),
+      // По роли, а не по индексу: в пункте бывают пробельные узлы
+      props: styleProps(
+        template.components?.find(
+          (sample) => sample.props?.role === part.props.role
+        )?.props ?? part.props
+      ),
     })),
   }
 
   const next = [...components]
 
-  next.splice(lastIndex + 1, 0, item)
+  next.splice(index + 1, 0, item)
 
   return { components: next, item }
 }

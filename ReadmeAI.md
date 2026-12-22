@@ -92,6 +92,12 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
 - **Parent access goes through `RedactorParentContext`** (`useParentOperations`), not the
   `parent`/`updateParent` props captured at render: a deferred action (undo of a delete, insert from
   a modal) must see the current parent. Outside edit mode its value is `null`.
+- **Section HTML**: Monaco edits section contents only. Never replace a Section with its DOM
+  wrapper or flatten its columns, widgets or saved blocks. The v2 toolbar explains when to select
+  a nested element. `sectionHtmlChanges` compares the original HTML projection with the new HTML,
+  retaining editor metadata and original styles when only the contents change. Reject structural
+  changes when the projection cannot represent all stored data. Typing into the fallback textarea
+  keeps it active even if Monaco loads later.
 - **A text block is two nodes**: `HtmlTag div role=text-block-widget` with one child. Delete, move,
   duplicate and "insert after" are lifted to the wrapper by `resolveOperationTarget`; selection goes
   back down through `getSelectionTarget`.
@@ -122,11 +128,15 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
 - **A click selects the innermost block** under the cursor (`useRedactorComponentInit`). Structural
   containers from `isBackgroundComponent` (`LayoutRoot/Body/Header/Footer`, `LandingLayout`,
   `LandingRouter`) are selected only by a direct click, `LandingRouter` only with Alt. The parent is
-  chosen with the toolbar button «Выделить родительский блок», not by clicking again.
-- **Move target**: `resolveMoveTarget` walks up to the nearest ancestor that has a sibling and
-  returns it with a label for the tooltip; no target means a visibly disabled arrow. The arrow is a
-  `disabled` button, so its tooltip is CSS-only (disabled buttons get no mouse events).
+  chosen through the toolbar (v2 «Ещё» → «Выбрать …»), never by clicking again.
+- **Move target** in v2 comes from `getBlockActions` for the toolbar, keyboard and inspector.
+  Actions target the selection, its transparent text wrapper or a complete question/answer pair.
+  Movement stops at sibling boundaries. Columns move horizontally and duplicating one may wrap
+  the last column to a new row. Only v1 uses the ancestor fallback in `resolveMoveTarget`.
   `resolveTopLevelTarget` finds the top-level section for «Добавить секцию ниже».
+- **Layout** applies to sections. The page root and columns have no layout command. Only
+  `changeSectionColumns` converts a legacy statistics grid recognized by `isLegacyGrid` to
+  a Section with Section children, on an explicit layout change.
 - **Empty section**: `Section` renders the «+ Добавить элемент» button only in edit mode and marks
   it with `EDITOR_ONLY_ATTRIBUTE`; `nodeToEditorComponentObject` skips such nodes, so the button
   never reaches saved content. Visitors get an empty `div`.
@@ -135,10 +145,14 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   MUI popovers). The hook writes through `object`/`updateObject` props, never through the React
   fiber: a stale fiber erases a block inserted right after typing. New editor windows must
   carry `data-redactor--modal` (`Modal2` does), or a click in them ends text editing.
-  A v2 inspector marked `data-redactor-properties` instead commits text on mouse down or
+  A v2 inspector or block toolbar marked `data-redactor-properties` commits text on mouse down or
   keyboard focus while keeping selection, so the control receives its click and insertion target.
-- **Toolbar** switches to the narrow layout by measured width (label path + buttons), not by a
-  fixed threshold, and is shifted by `--redactor-toolbar-shift` to stay inside the window.
+  Restore the original React children even on a clean exit. Otherwise a later edit updates
+  detached DOM nodes while the old copy stays on screen.
+- **Toolbar** in v2 belongs only to the selection, including while editing text. Hover and a dirty
+  ancestor must never spawn another toolbar. Hover insertion buttons are v1 only. In v2 the
+  toolbar stays inside the canvas. `toolbarLift` avoids a heading in a narrow column and
+  `columnToolbarShift` moves the first column toolbar clear of a heading above the grid.
 - **Columns on phones**: the layout is an inline `style` grid of the section, so `SectionStyled`
   stacks a section below 600px with `!important` only when its `grid-template-columns` is
   `repeat(3,`/`repeat(4,` (both `prop:value` as SSR writes it and `prop: value` as the browser
@@ -171,7 +185,7 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
 
 - `src/components/HtmlTag/properties/{Img,Button,Video}Properties.tsx` hold the form fields only
   (no window, title or close button); props are `HtmlTagPropertiesProps`
-  (`object`, `updateObject`, `pickFile?`, `onSourcePicked?`, `layout?`). Site pages and the
+  (`object`, `updateObject`, `parentOps?`, `pickFile?`, `onSourcePicked?`, `layout?`). Site pages and the
   default `pickFile` still come from `LmsFrontRedactorContext`.
 - `layout="panel"` (default) is a single full-width column that fits the 316 px side panel and the
   390 px phone sheet; `layout="modal"` renders a bare fragment so the v1 window styles
@@ -180,6 +194,16 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   window: neither on click nor on `REDACTOR_OPEN_SETTINGS_EVENT`. The toolbar still calls
   `requestOpenSettings(element)`; the app listens via `subscribeOpenSettings` from
   `dist/selection/actions` and opens its panel for the current selection.
+- **A file arrives seconds after it was chosen**, so an upload or media library callback never writes
+  through the `object`/`updateObject` captured at that moment: a page-root write would restore the
+  old siblings. It calls `useApplyFile`, whose patch receives the current node. `updateLatestNode`
+  finds that node by the identity label which `useRedactorRenderComponents` passes from the old
+  version to the new one on every child update (`trackReplacement`), starting from the nearest
+  mounted parent and going up. The label must not reference versions: the original node stays in
+  the Apollo cache and would keep them all in memory. Copies must be new objects
+  (`cloneComponent`): they have no label, so a file cannot land in a copy. A
+  closed form does not cancel the file; when the node is gone the tree stays untouched and a toast
+  says where the file is, after a pending «Вернуть» (`waitForAction`). The v2 panel is outside the tree and must pass `parentOps`.
 - The app gets the forms from `editorChrome.properties` (same lazy chunk as the rest of the chrome).
 
 ## MUI
@@ -203,11 +227,21 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
 - In edit mode every component spreads `data-redactor--index` (its index in `parent.components`,
   saved blocks by `id`) from `useRedactorComponentInit`; visitors get no such attribute. DOM parsing
   skips all `data-redactor--` attributes, so it never reaches the tree.
-- Insertion from the panel goes through `dist/catalog/insertPlace`: `resolveCatalogInsertPlace`
-  (built on `resolveInsertPlace`; no selection → end of the page root; a layout goes after the
-  top-level section, like «Добавить секцию ниже») and `insertFromCatalog` (inserts a clone and calls
-  `requestSelectObject`). The page root (`LandingRouter` renders it with `RedactorParentContext`
-  `null`) is passed by the app as `{ object, updateObject }`.
+- `LayoutHeader` and `LayoutFooter` accept both elements and layouts. Their roots are
+  structural and cannot be moved, duplicated or removed. Blocks inside each area use the
+  normal component actions. The catalog, toolbar and clipboard use `appendChildPatch` on
+  first insertion to set `props.sharedBlocks` and preserve previously ignored children in
+  `props.legacyComponents`. Use `editableChildren` for rendering these areas.
+- V2 `duplicateBlock` and `pasteComponent` clear section and column anchors recursively on copies.
+  Keep `cloneComponent` lossless for restore operations. Preserve arbitrary HTML ids and the original
+  tree. A clipboard entry records whether its source was a column separately from the saved block.
+  On a selected column paste another column after it, and ordinary content inside it.
+- In v2 the toolbar and empty section call `requestOpenCatalog` for the landing's panel.
+  `defaultCatalogPosition` chooses after the selection, or inside empty containers, columns and
+  shared areas. `resolveCatalogInsertPlace` respects explicit before/inside/after across catalog
+  tabs. A missing target must never redirect into the page root. Grid children are columns only.
+  `insertFromCatalog` inserts a clone and calls `requestSelectObject`. Without a selection or
+  explicit position the app can pass a page root as `{ object, updateObject }` to append there.
 - v2 click (`useRedactorComponentInit`): inline formatting inside text
   (`shouldPassSelectionToParent`) leaves the click to its parent, a text block wrapper hands the
   selection to its element; Alt keeps the deepest node. On touch (`helpers/touch`) there is no hover
@@ -258,9 +292,13 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   for marked buttons.
 - **Accordion** (`helpers/accordion`): the catalog block has `ACCORDION_INITIAL_ITEMS` items.
   `HtmlTag` renders `editorChrome.AccordionAddItem` («+ Добавить вопрос», `EDITOR_ONLY_ATTRIBUTE`)
-  inside an `isAccordionNode` block in edit mode only; it listens to the native click and stops it,
+  in edit mode only. It listens to the native click and stops it,
   otherwise the block's own selection handler (on the DOM node, before React) takes the click.
-  `appendAccordionItem` copies the last item's look without `id`/«Скрыть».
+  V2 recognizes `div[role=accordion]` with `role=spoiler` children in legacy and new templates.
+  `resolveAccordionSelection` applies structural actions to the pair, preserving style/script nodes.
+  `appendAccordionItem` takes classes from the destination item, adding after selection or at end.
+  It matches the question and the answer by `role`: hand-edited HTML leaves whitespace nodes between.
+  Keep at least one pair as the template and turn paragraph breaks in its text into inline breaks.
 - **Toolbar and label** sit outside the frame (`chromePlacement.getChromePlacement`): above, below
   when the shell top bar (`html` padding) leaves no room, inside at the visible top only for a frame
   taller than the screen. Positions are recomputed on container mutations, `html` style/class

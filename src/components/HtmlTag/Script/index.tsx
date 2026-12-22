@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo } from 'react'
 import { useUploader } from '../../../hooks/useUploader'
+import { useApplyFile } from '../../../hooks/useApplyFile'
 import { InlineScript } from './InlineScript'
 import { ScriptProps } from './interfaces'
 
@@ -14,17 +15,15 @@ export const Script: React.FC<ScriptProps> = ({
   element,
   ...other
 }) => {
+  const applyFile = useApplyFile({ object, updateObject })
+
   const onUpload = useCallback(
-    (url: string) => {
-      updateObject(object, {
+    (url: string) =>
+      applyFile((node) => ({
         components: [],
-        props: {
-          ...object.props,
-          src: url,
-        },
-      })
-    },
-    [object, updateObject]
+        props: { ...node.props, src: url },
+      })),
+    [applyFile]
   )
 
   const { uploader } = useUploader({

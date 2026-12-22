@@ -39,7 +39,11 @@ export const RedactorComponentWrapperAddComponentButton: React.FC<
   }
 
   const tooltip =
-    place === InsertPlace.Child
+    object.component === 'LayoutHeader'
+      ? 'Добавить в шапку'
+      : object.component === 'LayoutFooter'
+      ? 'Добавить в подвал'
+      : place === InsertPlace.Child
       ? 'Добавить элемент внутрь'
       : 'Добавить элемент ниже'
 

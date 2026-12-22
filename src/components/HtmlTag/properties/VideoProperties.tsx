@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react'
 import { TextField } from '@procraft/ui/dist/form/TextField'
 import { useUploader } from '../../../hooks/useUploader'
+import { useApplyFile } from '../../../hooks/useApplyFile'
 import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
 import { HtmlTagPropertiesProps } from './interfaces'
 import { PropertiesLayout } from './styles'
@@ -11,12 +12,21 @@ import { PropertiesLayout } from './styles'
 export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
   object,
   updateObject,
+  parentOps,
   onSourcePicked,
   layout = 'panel',
 }) => {
+  const applyFile = useApplyFile({
+    object,
+    updateObject,
+    parentOps,
+    toSiteFiles: true,
+    onApplied: onSourcePicked,
+  })
+
   const setSrc = useCallback(
-    (url: string) => {
-      updateObject(object, {
+    (url: string) =>
+      applyFile(() => ({
         components: [
           {
             name: 'HtmlTag',
@@ -28,10 +38,8 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
             components: [],
           },
         ],
-      })
-      onSourcePicked?.()
-    },
-    [object, updateObject, onSourcePicked]
+      })),
+    [applyFile]
   )
 
   const { uploader } = useUploader({

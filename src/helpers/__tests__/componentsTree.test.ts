@@ -77,9 +77,12 @@ describe('resolveInsertPlace', () => {
     ).toBeNull()
   })
 
-  it('never inserts into the header, the footer or the page outlet', () => {
+  it('inserts into shared areas but never into the page outlet', () => {
     expect(resolveInsertPlace(node('LayoutHeader'), inside)).toBe(
-      InsertPlace.After
+      InsertPlace.Child
+    )
+    expect(resolveInsertPlace(node('LayoutFooter'), inside)).toBe(
+      InsertPlace.Child
     )
     expect(resolveInsertPlace(node('LandingRouter'), inside)).toBe(
       InsertPlace.After

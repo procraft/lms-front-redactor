@@ -60,6 +60,7 @@ export const ContentEditorHTMLEditorMonacoEditorStyled = styled.div`
 
     .error {
       flex: 1;
+      white-space: normal;
       color: red;
     }
   }

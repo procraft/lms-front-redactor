@@ -14,7 +14,7 @@ import {
   isLinkButton,
   omitLinkButtonProps,
 } from '../../helpers/buttonLink'
-import { isAccordionNode } from '../../helpers/accordion'
+import { isAccordionList, isAccordionNode } from '../../helpers/accordion'
 
 export const HtmlTag: RedactorComponent = ({
   object,
@@ -35,7 +35,9 @@ export const HtmlTag: RedactorComponent = ({
    * Редакторский хром из контекста. Без него (просмотр сайта, хром ещё не
    * загружен) выводится только содержимое тега.
    */
-  const chrome = useContext(LmsFrontRedactorContext)?.editorChrome
+  const context = useContext(LmsFrontRedactorContext)
+  const chrome = context?.editorChrome
+  const shell = context?.shell
   const editors = useMemo(
     () => ({
       ...chrome?.HtmlTagEditors,
@@ -367,7 +369,10 @@ export const HtmlTag: RedactorComponent = ({
      * только в правке, из хрома
      */
     const AccordionAddItem =
-      inEditMode && isAccordionNode(object) ? chrome?.AccordionAddItem : undefined
+      inEditMode &&
+      (shell === 'v2' ? isAccordionList(object) : isAccordionNode(object))
+        ? chrome?.AccordionAddItem
+        : undefined
 
     return (
       <Tag
@@ -404,6 +409,7 @@ export const HtmlTag: RedactorComponent = ({
     tagsDisabled,
     editors,
     chrome,
+    shell,
   ])
 
   // TODO: Было: Пока отключил этот перехватчик, но надо будет понаблюдать (за кнопками, селектами и т.п.)

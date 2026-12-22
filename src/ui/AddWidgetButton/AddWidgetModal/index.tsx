@@ -3,6 +3,9 @@ import ReactDOM from 'react-dom'
 import { RedactorComponentObject } from '../../..'
 import { InsertPlace } from '../../../hooks/useAddComponent/interfaces'
 import {
+  appendChildPatch,
+  cloneComponent,
+  isSharedArea,
   insertComponent,
   getSelectionTarget,
   resolveInsertPlace,
@@ -50,9 +53,7 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
       requestSelectObject(getSelectionTarget(component), 'catalog')
 
       if (place === InsertPlace.Child) {
-        return updateObject(object, {
-          components: insertComponent(object.components, -1, place, component),
-        })
+        return updateObject(object, appendChildPatch(object, component))
       }
 
       /**
@@ -78,14 +79,25 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
   )
 
   const onPick = useCallback(
-    (item: CatalogItem) => addComponent(item.component),
-    [addComponent]
+    (item: CatalogItem) => {
+      if (item.kind === 'layout') {
+        addComponent(cloneComponent(item.component))
+        closeHandler()
+      } else {
+        addComponent(item.component)
+      }
+    },
+    [addComponent, closeHandler]
   )
+
+  const title = isSharedArea(object)
+    ? object.component === 'LayoutHeader' ? 'Добавить в шапку' : 'Добавить в подвал'
+    : 'Добавить элемент'
 
   const tabs = useMemo(
     () => (
       <AddWidgetCatalog
-        layout="modal"
+        layout={isSharedArea(object) ? 'panel' : 'modal'}
         object={object}
         closeHandler={closeHandler}
         onPick={onPick}
@@ -99,7 +111,7 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
       <AddWidgetModalStyled
         modal
         preventClickEvent
-        title="Добавить элемент"
+        title={title}
         closeHandler={closeHandler}
         moveable
         role="redactor--modal"
@@ -108,5 +120,5 @@ export const AddWidgetModal: React.FC<AddWidgetModalProps> = ({
       </AddWidgetModalStyled>,
       document.body
     )
-  }, [closeHandler, tabs])
+  }, [closeHandler, tabs, title])
 }

@@ -16,6 +16,10 @@ import {
 } from './styles'
 import { Button } from '@procraft/ui/dist/Button'
 import { useUploader } from '../../../../../../../../hooks/useUploader'
+import {
+  showFileNotApplied,
+  useMountedRef,
+} from '../../../../../../../../hooks/useApplyFile'
 import { applyLinkTarget } from '../../../../../../../../helpers/linkTarget'
 import { PickSiteFileButton } from '../../../../../../../../ui/PickSiteFileButton'
 
@@ -197,9 +201,22 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
     }
   }, [listElement])
 
-  const onUpload = useCallback((url: string) => {
-    linkSetter(url)
-  }, [])
+  const mounted = useMountedRef()
+  const inSiteFiles = !!context?.uploadSiteFile
+
+  /**
+   * Пока файл грузился, форму могли закрыть: ссылку ставить уже некуда
+   */
+  const onUpload = useCallback(
+    (url: string) => {
+      if (mounted.current) {
+        linkSetter(url)
+      } else {
+        showFileNotApplied(inSiteFiles)
+      }
+    },
+    [inSiteFiles, mounted]
+  )
 
   const { uploader } = useUploader({
     onUpload,
@@ -239,7 +256,7 @@ export const LinkForm: React.FC<LinkFormProps> = ({ opened, closePopover }) => {
               <PickSiteFileButton
                 accept="any"
                 current={link}
-                onPick={linkSetter}
+                onPick={onUpload}
                 onOpenChange={onPickOpenChange}
                 title="Из файлов"
               />

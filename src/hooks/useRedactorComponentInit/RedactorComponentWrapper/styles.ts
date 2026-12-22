@@ -127,29 +127,75 @@ export const RedactorComponentWrapperStyled = styled.div`
     top: calc(var(--redactor-inside-offset, 0px) + 26px);
   }
 
-  .studio-actions {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: var(--redactor-toolbar-right, 14px);
-    width: 32px;
-    height: 32px;
+  && .studio-toolbar {
+    align-items: center;
+    width: max-content;
+    padding: 3px;
+    gap: 2px;
     border-radius: 10px;
     border: 1px solid #d5dce7;
-    background: white;
-    color: #2448b7;
-    box-shadow: 0 2px 6px rgba(20, 40, 80, 0.12);
-    font: 600 18px/1 Inter, sans-serif;
-    padding: 0;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(20, 40, 80, 0.14);
+    pointer-events: auto;
+    > * { margin: 0; }
+  }
+
+  && .studio-insert, && .studio-duplicate, && .studio-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    margin: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #1d46b8;
+    font: 600 13px/1 'Inter', sans-serif;
+    letter-spacing: normal;
+    text-transform: none;
+    box-shadow: none;
+    white-space: nowrap;
+
     &:hover, &:focus-visible, &[aria-expanded='true'] {
-      color: white;
-      background: #335cdc;
+      background: #eaf0ff;
     }
   }
 
-  [data-redactor-action-beside] & .studio-actions {
-    top: calc(50% - 16px);
-    left: calc(100% + 6px);
-    right: auto;
+  && .studio-insert {
+    background: #edf2ff;
+    color: #234add;
+    font-weight: 500;
+    &:hover, &:focus-visible { background: #dce6ff; }
+  }
+
+  && .studio-duplicate, && .studio-more {
+    padding: 0;
+    color: #334155;
+    font-size: 20px;
+  }
+
+  && .studio-duplicate[data-tooltip]::after {
+    right: -36px;
+    width: 166px;
+    white-space: normal;
+    text-align: left;
+    padding: 8px;
+    line-height: 1.35;
+  }
+
+  && .studio-toolbar > button + div {
+    padding-left: 3px;
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      height: 18px;
+      border-left: 1px solid #dce3ee;
+    }
   }
 
   button {

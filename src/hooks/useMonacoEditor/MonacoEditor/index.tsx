@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as monacoEditor from 'monaco-editor/esm/vs/editor/editor.api'
 
 import loader from '@monaco-editor/loader'
@@ -25,6 +25,14 @@ export const Editor: React.FC<MonacoEditorProps> = ({
    * долгое время редактор выглядит пустым.
    */
   const [inited, setInited] = useState(false)
+  const [offline, setOffline] = useState(false)
+  const editingFallback = useRef(false)
+  const changeFallback = useCallback((next: string) => {
+    // Don't replace a textarea in use if Monaco arrives after typing started.
+    editingFallback.current = true
+    setOffline(true)
+    onChange(next)
+  }, [onChange])
 
   /**
    * Очень важно: если извне передаются переменные, обновляемые при каждом изменении в редакторе,
@@ -39,9 +47,13 @@ export const Editor: React.FC<MonacoEditorProps> = ({
     let editorInstance: monacoEditor.editor.IStandaloneCodeEditor | null = null
     let model: monacoEditor.editor.ITextModel | null = null
 
+    let closed = false
+    const timeout = setTimeout(() => setOffline(true), 5000)
+
     // Инициализация строго один раз!
     loader.init().then((monaco: typeof monacoEditor) => {
-      setInited(true)
+      if (closed || editingFallback.current) return
+      clearTimeout(timeout)
       editorInstance = monaco.editor.create(editorContainer, {
         value,
         language,
@@ -56,10 +68,15 @@ export const Editor: React.FC<MonacoEditorProps> = ({
 
       model = editorInstance.getModel()
       onEditorInit && onEditorInit(editorInstance)
+      setInited(true)
+    }).catch(() => {
+      if (!closed) setOffline(true)
     })
 
     // При закрытии редактора
     return () => {
+      closed = true
+      clearTimeout(timeout)
       onClose && onClose()
       editorInstance?.dispose()
       model?.dispose()
@@ -68,17 +85,17 @@ export const Editor: React.FC<MonacoEditorProps> = ({
 
   return useMemo(() => {
     return (
-      <div ref={editorContainerRef} style={{ minHeight: '100%', height: '360' }}>
+      <div ref={editorContainerRef} style={{ height: '100%', minHeight: 180 }}>
         {/* Пока редактор не загрузился, выводим фолбечный редактор (вдруг так и не загрузится) */}
         {!inited && (
           <>
-            <div>Редактор загружается...</div>
-            {onChange && <HtmlTextarea value={value} onChange={onChange} />}
+            <div>{offline ? 'Режим без подсветки синтаксиса' : 'Можно редактировать код, пока загружается подсветка.'}</div>
+            <HtmlTextarea value={value} onChange={changeFallback} />
           </>
         )}
       </div>
     )
-  }, [editorContainerRef, inited, value, onChange])
+  }, [editorContainerRef, inited, offline, value, changeFallback])
 }
 
 export default Editor

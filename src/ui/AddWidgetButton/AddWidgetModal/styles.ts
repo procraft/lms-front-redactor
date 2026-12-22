@@ -62,7 +62,7 @@ export const AddWidgetModalButtonStyled = styled.button.attrs(() => ({
   cursor: pointer;
   border: none;
   padding: 8px 4px;
-  font-family: 'Inter';
+  font-family: 'Inter', sans-serif;
   font-style: normal;
   font-weight: 400;
   font-size: 14px;

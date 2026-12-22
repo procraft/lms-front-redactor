@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { findComponentInParent } from '../../helpers/findComponentInParent'
-import { insertComponent } from '../../helpers/componentsTree'
+import { appendChildPatch, insertComponent } from '../../helpers/componentsTree'
 import { InsertPlace, useAddComponentProps } from './interfaces'
 
 /**
@@ -24,14 +24,7 @@ export const useAddComponent = () => {
         /**
          * Добавляем новый компонент в текущий
          */
-        updateObject(object, {
-          components: insertComponent(
-            object.components,
-            -1,
-            place,
-            componentData.template
-          ),
-        })
+        updateObject(object, appendChildPatch(object, componentData.template))
       } else if (parent && updateParent) {
         /**
          * Иначе До или После текущего, в родительский компонент

@@ -6,7 +6,9 @@ import { LmsFrontRedactorContext } from '../../../Context'
 import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
 import { PickSiteFileButton } from '../../../ui/PickSiteFileButton'
 import { useUploader } from '../../../hooks/useUploader'
+import { useApplyFile } from '../../../hooks/useApplyFile'
 import { HtmlTagPropertiesProps } from './interfaces'
+import { RedactorComponentObject } from '../../../RedactorComponent/interfaces'
 import { ButtonAction } from './ButtonAction'
 import { PropertiesLayout } from './styles'
 import { isLinkButton, NEW_TAB_PROP } from '../../../helpers/buttonLink'
@@ -22,6 +24,28 @@ const PRESET_COLORS = [
   '#14b8a6',
 ]
 
+const linkPatch = (
+  button: Readonly<RedactorComponentObject>,
+  value: string
+): Partial<RedactorComponentObject> => ({
+  components: [
+    {
+      name: 'HtmlTag',
+      component: 'HtmlTag',
+      props: {
+        ...button.components[0]?.props,
+        href: value,
+      },
+      components: [],
+    },
+  ],
+  props: {
+    ...button.props,
+    // Аттрибут для перехода по клику в режиме просмотра
+    'data-href': value,
+  },
+})
+
 /**
  * Свойства кнопки: текст, куда ведёт, размеры и цвета.
  * Текст и адрес лежат в единственном дочернем HtmlTag кнопки.
@@ -29,6 +53,7 @@ const PRESET_COLORS = [
 export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
   object,
   updateObject,
+  parentOps,
   pickFile,
   layout = 'panel',
 }) => {
@@ -76,26 +101,21 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
 
   const setLink = useCallback(
     (value: string) => {
-      updateObject(object, {
-        components: [
-          {
-            name: 'HtmlTag',
-            component: 'HtmlTag',
-            props: {
-              ...object.components[0]?.props,
-              href: value,
-            },
-            components: [],
-          },
-        ],
-        props: {
-          ...object.props,
-          // Аттрибут для перехода по клику в режиме просмотра
-          'data-href': value,
-        },
-      })
+      updateObject(object, linkPatch(object, value))
     },
     [object, updateObject]
+  )
+
+  const applyFile = useApplyFile({
+    object,
+    updateObject,
+    parentOps,
+    toSiteFiles: true,
+  })
+
+  const setFile = useCallback(
+    (url: string) => applyFile((node) => linkPatch(node, url)),
+    [applyFile]
   )
 
   const onChangeLink = useCallback(
@@ -139,7 +159,7 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
    * приложения кнопки нет, как и раньше
    */
   const { uploader } = useUploader({
-    onUpload: setLink,
+    onUpload: setFile,
     title: 'Загрузить файл с компьютера',
     toSiteFiles: true,
   })
@@ -172,7 +192,7 @@ export const ButtonProperties: React.FC<HtmlTagPropertiesProps> = ({
           className="btn-pick-file"
           accept="any"
           current={href}
-          onPick={setLink}
+          onPick={setFile}
           title="Файл из файлов сайта"
           pickFile={pickFile}
         />

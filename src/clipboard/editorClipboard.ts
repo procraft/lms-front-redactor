@@ -16,12 +16,14 @@ const CLIPBOARD_VERSION = 1
 type ClipboardPayload = {
   version: number
   component: RedactorComponentObject
+  // A column and an ordinary section look identical outside their parent.
+  column?: boolean
 }
 
 type ClipboardStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 let preferMemory = false
-let memory: RedactorComponentObject | null = null
+let memory: ClipboardPayload | null = null
 
 /**
  * Общий (сохранённый) блок не копируется, как и не дублируется: копия с тем же
@@ -31,10 +33,11 @@ export function canCopyComponent(object: TreeObject | null | undefined): boolean
   return !!object && !object.id
 }
 
-export function serializeClipboard(component: TreeObject): string {
+export function serializeClipboard(component: TreeObject, column = false): string {
   const payload: ClipboardPayload = {
     version: CLIPBOARD_VERSION,
-    component: cloneComponent(component) as RedactorComponentObject,
+    component,
+    column: column || undefined,
   }
 
   return JSON.stringify(payload)
@@ -45,7 +48,7 @@ export function serializeClipboard(component: TreeObject): string {
  */
 export function parseClipboard(
   value: string | null | undefined
-): RedactorComponentObject | null {
+): ClipboardPayload | null {
   if (!value) {
     return null
   }
@@ -64,7 +67,7 @@ export function parseClipboard(
       return null
     }
 
-    return component
+    return { version: CLIPBOARD_VERSION, component, column: payload.column === true }
   } catch (_error) {
     return null
   }
@@ -83,15 +86,16 @@ function getStorage(): ClipboardStorage | null {
  */
 export function copyToEditorClipboard(
   object: TreeObject,
-  storage: ClipboardStorage | null = getStorage()
+  storage: ClipboardStorage | null = getStorage(),
+  column = false
 ): boolean {
   if (!canCopyComponent(object)) {
     return false
   }
 
-  const value = serializeClipboard(object)
+  const value = serializeClipboard(object, column)
 
-  memory = (JSON.parse(value) as ClipboardPayload).component
+  memory = JSON.parse(value) as ClipboardPayload
 
   try {
     storage?.setItem(EDITOR_CLIPBOARD_STORAGE_KEY, value)
@@ -101,8 +105,6 @@ export function copyToEditorClipboard(
     preferMemory = true
   }
 
-  notify()
-
   return true
 }
 
@@ -110,26 +112,18 @@ export function copyToEditorClipboard(
  * Новая копия содержимого буфера для вставки, null — буфер пуст.
  * Хранилище читается первым: там последнее копирование из любой вкладки сайта.
  */
-export function readEditorClipboard(
+export function readEditorClipboardEntry(
   storage: ClipboardStorage | null = getStorage()
-): RedactorComponentObject | null {
-  let stored: RedactorComponentObject | null = null
-
-  try {
-    stored = parseClipboard(storage?.getItem(EDITOR_CLIPBOARD_STORAGE_KEY))
-  } catch (_error) {
-    stored = null
+): ClipboardPayload | null {
+  if (!preferMemory) {
+    try {
+      const stored = parseClipboard(storage?.getItem(EDITOR_CLIPBOARD_STORAGE_KEY))
+      if (stored) return stored
+    } catch (_error) {
+      // Storage may be disabled. Fall back to the in-memory copy.
+    }
   }
-
-  const source = preferMemory ? memory : stored ?? memory
-
-  return source ? cloneComponent(source) : null
-}
-
-export function hasEditorClipboard(
-  storage: ClipboardStorage | null = getStorage()
-): boolean {
-  return !!readEditorClipboard(storage)
+  return memory ? cloneComponent(memory) : null
 }
 
 /**
@@ -138,21 +132,4 @@ export function hasEditorClipboard(
 export function resetEditorClipboardMemory() {
   memory = null
   preferMemory = false
-}
-
-const listeners = new Set<() => void>()
-
-function notify() {
-  listeners.forEach((listener) => listener())
-}
-
-/**
- * Изменение буфера в этой вкладке (кнопка «Вставить» становится доступной)
- */
-export function subscribeEditorClipboard(listener: () => void): () => void {
-  listeners.add(listener)
-
-  return () => {
-    listeners.delete(listener)
-  }
 }
