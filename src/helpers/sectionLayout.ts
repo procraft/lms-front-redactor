@@ -224,3 +224,48 @@ export function changeSectionColumns(
     components: next,
   }
 }
+
+/**
+ * «На телефоне» (до 600 px и холст телефона редактора): колонки секции в
+ * столбик или рядом. Хранится атрибутом секции, его же читает CSS SectionStyled.
+ */
+export const SECTION_MOBILE_PROP = 'data-lms-mobile'
+
+export type SectionMobileLayout = 'stack' | 'row'
+
+/**
+ * Поведение без атрибута, как у правила SectionStyled: в столбик встают только
+ * repeat(3, …) и repeat(4, …), остальные сетки (2 колонки, 2fr 8fr 2fr) остаются рядом.
+ */
+export function getDefaultSectionMobileLayout(object: TreeObject): SectionMobileLayout {
+  return /^repeat\([34],/.test(String(getStyle(object).gridTemplateColumns ?? ''))
+    ? 'stack'
+    : 'row'
+}
+
+export function getSectionMobileLayout(object: TreeObject): SectionMobileLayout {
+  const value = object.props?.[SECTION_MOBILE_PROP]
+
+  return value === 'stack' || value === 'row'
+    ? value
+    : getDefaultSectionMobileLayout(object)
+}
+
+export function withSectionMobileLayout(
+  props: RedactorComponentObject['props'],
+  value: SectionMobileLayout
+): RedactorComponentObject['props'] {
+  return { ...props, [SECTION_MOBILE_PROP]: value }
+}
+
+/**
+ * Новая секция из каталога раскладок: колонки на телефоне в столбик при любом
+ * их числе. Секция без сетки возвращается как есть.
+ */
+export function withNewSectionMobileLayout<T extends TreeObject>(object: T): T {
+  if (typeof getStyle(object).gridTemplateColumns !== 'string') {
+    return object
+  }
+
+  return { ...object, props: withSectionMobileLayout(object.props, 'stack') }
+}

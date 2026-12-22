@@ -159,6 +159,11 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
   does); `grid-template-rows: repeat(3, …)` and `repeat(30, …)` do not match. Children placement
   (`grid-column`/`grid-row`) is reset only inside such a section: in one column an explicit column
   number would add implicit columns. Two columns stay side by side.
+  The section setting «На телефоне» (`SECTION_MOBILE_PROP`, `data-lms-mobile`, helpers in
+  `helpers/sectionLayout.ts`) overrides this: `stack` stacks any grid, `row` keeps any grid side by
+  side. Only catalog layouts (`SECTION_LAYOUTS`) and an explicit choice in the v2 panel write it;
+  sections without it (all older content) keep the rule above, and `getSectionMobileLayout` derives
+  their current value from the same rule.
 - **Accordion widget** ships its own vanilla script and is opened by the `active` class in CSS. It
   must not depend on jQuery: the site does not load it. Its classes are `lms-accordion*`: older
   saved blocks use `.accordion`/`.spoiler-*` with their own jQuery script, and the new CSS and

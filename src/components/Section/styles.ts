@@ -1,10 +1,11 @@
 import styled, { css } from 'styled-components'
 
 const sectionMobileLayout = css`
-  &[style*='grid-template-columns:repeat(3,'],
-  &[style*='grid-template-columns: repeat(3,'],
-  &[style*='grid-template-columns:repeat(4,'],
-  &[style*='grid-template-columns: repeat(4,'] {
+  &[style*='grid-template-columns:repeat(3,']:not([data-lms-mobile='row']),
+  &[style*='grid-template-columns: repeat(3,']:not([data-lms-mobile='row']),
+  &[style*='grid-template-columns:repeat(4,']:not([data-lms-mobile='row']),
+  &[style*='grid-template-columns: repeat(4,']:not([data-lms-mobile='row']),
+  &[data-lms-mobile='stack'] {
     grid-template-columns: 1fr !important;
     grid-template-rows: auto !important;
 
@@ -37,6 +38,10 @@ export const SectionStyled = styled.div.withConfig({
    * Ручная раскладка детей (grid-row/grid-column «на две колонки») сбрасывается только
    * внутри такой секции: в одной колонке номер второй-третьей колонки создал бы лишние
    * неявные колонки, и блоки снова встали бы рядом.
+   *
+   * Настройка секции «На телефоне» (SECTION_MOBILE_PROP) перекрывает правило:
+   * data-lms-mobile="stack" ставит в столбик любые колонки, "row" оставляет рядом.
+   * Без атрибута (все секции, созданные раньше) — как описано выше.
    */
   @media (max-width: 600px) {
     ${sectionMobileLayout}

@@ -1,4 +1,5 @@
 import { RedactorComponentObject } from '../../../../RedactorComponent/interfaces'
+import { withNewSectionMobileLayout } from '../../../../helpers/sectionLayout'
 
 export type SectionLayout = {
   /**
@@ -531,10 +532,11 @@ const LAYOUT_TITLES = [
 /**
  * Раскладки секций: окно «Добавить секцию» (v1) и вкладка «Раскладки»
  * каталога. Вставлять копию (cloneComponent): объект общий.
+ * Новая секция с колонками встаёт на телефоне в столбик (data-lms-mobile="stack").
  */
 export const SECTION_LAYOUTS: SectionLayout[] = LAYOUT_COMPONENTS.map(
   (component, index) => ({
     title: LAYOUT_TITLES[index] ?? 'Секция',
-    component,
+    component: withNewSectionMobileLayout(component),
   })
 )
