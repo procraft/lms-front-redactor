@@ -10,6 +10,7 @@ import {
   isStructuralComponent,
   withoutSectionAnchors,
 } from '../helpers/componentsTree'
+import { isFormulaNode } from '../helpers/formula'
 import { columnForGrid } from '../helpers/sectionLayout'
 import { InsertPlace } from '../hooks/useAddComponent/interfaces'
 import { isAccordionItem } from '../helpers/accordion'
@@ -54,9 +55,14 @@ export function resolvePastePlace(
     return { kind: 'inside' }
   }
 
-  const target = isStructuralComponent(object)
+  let target = isStructuralComponent(object)
     ? null
     : resolveOperationTarget(object, operations)
+
+  // Формулу выделяют и внутри абзаца, а блок в абзаце сломал бы страницу
+  while (target && isFormulaNode(object) && !canContainBlockChildren(target.operations.getObject())) {
+    target = resolveOperationTarget(target.operations.getObject(), target.operations.parent)
+  }
 
   if (target) {
     return { kind: 'after', operations: target.operations, index: target.index }

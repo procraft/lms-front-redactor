@@ -1,5 +1,6 @@
 import { getRedactorComponentObjectFromHtmlNode } from '../../../../../helpers/ReactFiber'
 import { EMPTY_VIDEO_PROPS, getEmptyVideoTarget } from '../../../../../helpers/emptyVideo'
+import { unwrapPlayer } from '../../../../../helpers/videoLink'
 import { ReactComponentTagName } from '../../interfaces'
 
 /**
@@ -63,7 +64,8 @@ function nodeDeepCloneWithReactComponents(node: ChildNode) {
   /**
    * Делаем клон узла
    */
-  const clone = node.cloneNode()
+  const player = unwrapPlayer(node)
+  const clone = player ?? node.cloneNode()
 
   /**
    * Копируем все пользовательские свойства
@@ -73,7 +75,7 @@ function nodeDeepCloneWithReactComponents(node: ChildNode) {
   /**
    * Если есть дочерние элементы, клонируем и их
    */
-  if (node.childNodes.length) {
+  if (!player && node.childNodes.length) {
     node.childNodes.forEach((child) => {
       const childClone = nodeDeepCloneWithReactComponents(child)
 

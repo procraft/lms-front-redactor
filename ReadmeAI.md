@@ -100,6 +100,14 @@ Tree operations are pure functions with tests (`src/helpers/componentsTree.ts`,
 - **A text block is two nodes**: `HtmlTag div role=text-block-widget` with one child. Delete, move,
   duplicate and "insert after" are lifted to the wrapper by `resolveOperationTarget`; selection goes
   back down through `getSelectionTarget`.
+- **Formula** (`helpers/formula`) is an `HtmlTag span` whose props hold the LaTeX source and a ready SVG.
+  The SVG goes into the page as is, so everything parsed from HTML passes `serializeFormulaSvg`
+  (allow-list of shapes and attributes). Text editing and the code window keep it atomic. The app
+  draws formulas: without `pickFormula` the catalog item and the toolbar button are absent.
+- **Video by link** (`helpers/videoLink`): a player is an `iframe` with `data-lms-video=<owner's link>`;
+  an iframe without the mark came from the site HTML and keeps its old behavior. In edit mode the
+  player stands in a `div` (an iframe would swallow clicks); `unwrapPlayer` removes the `div` from
+  saved text and HTML code. Changing file ↔ link changes the tag: use `updateKeepingSelection`.
 - **Where a new element goes** is decided by `resolveInsertPlace`: inside only for a real container,
   otherwise after the current node. Never insert a block into `h1`/`p`/`img`/`button`.
 - **Structural nodes** (`isStructuralComponent`: layout root/header/body/footer, router, landing

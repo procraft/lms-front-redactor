@@ -33,6 +33,7 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
   showHiddenTags,
   tagsDisabled,
   pickFile,
+  pickFormula,
   uploadSiteFile,
   editorChrome,
 }) => {
@@ -44,6 +45,7 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
       linksList,
       showHiddenTags,
       pickFile,
+      pickFormula,
       uploadSiteFile,
       editorChrome,
     }
@@ -55,6 +57,7 @@ const LmsFrontRedactor: React.FC<LmsFrontRedactorProps> = ({
     linksList,
     objectTemplates,
     pickFile,
+    pickFormula,
     showHiddenTags,
   ])
 

@@ -99,6 +99,46 @@ export const PropertiesPanelStyled = styled.div`
     }
   }
 
+  .video-link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+    font-size: 12px;
+
+    & input {
+      width: 100%;
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: #1e293b;
+      font: inherit;
+      font-size: 14px;
+      text-overflow: ellipsis;
+
+      &:focus {
+        outline: 2px solid #2563eb;
+        outline-offset: 1px;
+      }
+
+      &[aria-invalid='true'] {
+        border-color: #b91c1c;
+      }
+    }
+
+    & [role='alert'] {
+      color: #b91c1c;
+      font-size: 13px;
+    }
+
+    & .hint {
+      color: #64748b;
+      font-size: 13px;
+    }
+  }
+
   .btn-page-select {
     display: flex;
     flex-direction: column;

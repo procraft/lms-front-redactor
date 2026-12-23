@@ -28,6 +28,11 @@ export type LmsFrontRedactorProps = {
   pickFile?: LmsFrontRedactorContextValue['pickFile']
 
   /**
+   * Окно «Формула» приложения
+   */
+  pickFormula?: LmsFrontRedactorContextValue['pickFormula']
+
+  /**
    * Загрузка с компьютера в файлы сайта
    */
   uploadSiteFile?: LmsFrontRedactorContextValue['uploadSiteFile']

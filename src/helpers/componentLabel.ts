@@ -1,4 +1,6 @@
 import { RedactorComponentObject } from '../RedactorComponent/interfaces'
+import { isFormulaNode } from './formula'
+import { isVideoPlayerNode } from './videoLink'
 import { isLegacyGrid } from './sectionLayout'
 
 type TreeObject = Readonly<RedactorComponentObject>
@@ -140,7 +142,21 @@ export function getComponentLabel(
     return COMPONENT_LABELS[object.component] ?? 'Блок'
   }
 
+  if (isFormulaNode(object)) {
+    return 'Формула'
+  }
+
+  if (isVideoPlayerNode(object)) {
+    return 'Видео'
+  }
+
   const { role, tag } = object.props ?? {}
+
+  // Формула и таблица из каталога стоят в обёртке текста, но это не текст
+  if (role === 'text-block-widget' && object.components.length === 1) {
+    const [child] = object.components
+    if (isFormulaNode(child) || child.props?.tag === 'table') return getComponentLabel(child, object)
+  }
 
   if (typeof role === 'string' && ROLE_LABELS[role]) {
     return ROLE_LABELS[role]
@@ -181,6 +197,14 @@ export function getComponentKind(object: TreeObject): EditorComponentKind {
 
   if (object.component !== 'HtmlTag') {
     return `widget:${object.component}`
+  }
+
+  if (isFormulaNode(object)) {
+    return 'widget:Formula'
+  }
+
+  if (isVideoPlayerNode(object)) {
+    return 'video'
   }
 
   const { role, tag } = object.props ?? {}

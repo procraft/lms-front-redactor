@@ -13,6 +13,8 @@ import {
   isEmptyVideoNode,
   setEmptyVideoTarget,
 } from '../../helpers/emptyVideo'
+import { getFormula, getFormulaAttributes, isFormulaNode } from '../../helpers/formula'
+import { isVideoPlayerNode, PLAYER_FRAME_PROPS } from '../../helpers/videoLink'
 import { PLACEHOLDER_NODE_PROP } from '../../helpers/placeholderNode'
 import {
   getLinkButtonAttributes,
@@ -159,8 +161,11 @@ export const HtmlTag: RedactorComponent = ({
       }
     }
 
-    return { hoverable, canContentEditable }
-  }, [Tag, inEditMode])
+    return {
+      hoverable,
+      canContentEditable: canContentEditable && !isFormulaNode(object) && !isVideoPlayerNode(object),
+    }
+  }, [Tag, inEditMode, object])
 
   const {
     wrapperContent,
@@ -182,7 +187,9 @@ export const HtmlTag: RedactorComponent = ({
     hasSettings:
       inEditMode &&
       typeof Tag === 'string' &&
-      ['img', 'button', 'video'].includes(Tag.toLowerCase()),
+      (['img', 'button', 'video'].includes(Tag.toLowerCase()) ||
+        isFormulaNode(object) ||
+        isVideoPlayerNode(object)),
   })
 
   _hovered
@@ -216,6 +223,21 @@ export const HtmlTag: RedactorComponent = ({
     }
 
     const tagLower = Tag.toLowerCase()
+
+    if (isFormulaNode(object)) {
+      const { tex, svg } = getFormula(object)
+
+      return (
+        <span
+          ref={ref as React.LegacyRef<HTMLSpanElement> | undefined}
+          className={componentClassName}
+          style={tagProps.style}
+          {...getFormulaAttributes(tex)}
+          contentEditable={inEditMode ? false : undefined}
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+      )
+    }
 
     const isRawHtmlBlock = object.props['data-raw-html'] !== undefined
 
@@ -262,6 +284,22 @@ export const HtmlTag: RedactorComponent = ({
     // Возможность отключить какие-то теги через hash, например '#no-script'
     if (tagsDisabled?.has(tagLower)) {
       return null
+    }
+
+    if (inEditMode && isVideoPlayerNode(object)) {
+      const { className, style, controls: _controls, ...iframeProps } = tagPropsExt
+      _controls
+
+      return (
+        <div
+          ref={ref as React.LegacyRef<HTMLDivElement> | undefined}
+          className={className}
+          style={style}
+          {...PLAYER_FRAME_PROPS}
+        >
+          <iframe {...iframeProps} tabIndex={-1} />
+        </div>
+      )
     }
 
     if (renderToHead && !inEditMode) {

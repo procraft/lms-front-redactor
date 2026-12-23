@@ -1,4 +1,5 @@
 import React from 'react'
+import type { Formula } from '../helpers/formula'
 import type { EditorChrome } from '../editorChrome/types'
 import { LmsFrontRedactorProps } from '../interfaces'
 import {
@@ -48,6 +49,15 @@ export type RedactorPickFile = (options?: {
  */
 export type RedactorUploadSiteFile = (file: File) => Promise<string>
 
+/**
+ * Окно «Формула»: пустое, с готовой формулой (tex) или с обычным текстом, из
+ * которого её делают (text: «1/2», «x^2»). Возвращает формулу с готовым
+ * рисунком или null, если окно закрыли.
+ */
+export type RedactorPickFormula = (
+  source?: { tex: string } | { text: string }
+) => Promise<Formula | null>
+
 export type LmsFrontRedactorContextValue = {
   inEditMode: boolean
 
@@ -74,6 +84,11 @@ export type LmsFrontRedactorContextValue = {
    * медиатеке сайта не появляется.
    */
   uploadSiteFile?: RedactorUploadSiteFile
+
+  /**
+   * Набор формул приложения. Если не передан, кнопок «Формула» нет.
+   */
+  pickFormula?: RedactorPickFormula
 
   /**
    * Редакторский хром, загруженный приложением отдельным чанком

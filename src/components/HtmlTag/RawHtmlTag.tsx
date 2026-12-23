@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
 import { RawHtmlIsland } from './RawHtmlIsland'
+import { getFormula, getFormulaAttributes, isFormulaNode } from '../../helpers/formula'
 
 type RawHtmlTagProps = {
   object: any
@@ -121,6 +122,13 @@ function serializeNode(node: any): string {
 
   if (!tag) {
     return escapeHtml(String(text))
+  }
+
+  if (isFormulaNode(node)) {
+    const { tex, svg } = getFormula(node)
+    const { style } = node.props
+
+    return `<span ${propsToAttributes({ ...getFormulaAttributes(tex), style })}>${svg}</span>`
   }
 
   const tagLower = String(tag).toLowerCase()

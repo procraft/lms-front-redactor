@@ -69,3 +69,9 @@ export const IconTable = () => (
     <path d="M3 5h18v14H3zM3 10h18M9 5v14M15 5v14" stroke="#000" strokeWidth="2" />
   </svg>
 )
+
+export const IconFormula = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none">
+    <path d="M2 13h3l3 7 4-16h10M13 10l7 8M20 10l-7 8" stroke="#000" strokeWidth="2" />
+  </svg>
+)

@@ -57,11 +57,11 @@ function restoreReactChildren(element: HTMLElement, clone: HTMLElement) {
 }
 
 /**
- * Где нажатие не заканчивает правку текста: тулбар блока, окна редактора и
- * всплывающие окна MUI
+ * Где нажатие не заканчивает правку текста: тулбар блока, окна редактора,
+ * всплывающие окна MUI и экранная клавиатура формул
  */
 const EDITING_CHROME_SELECTOR =
-  '[data-redactor--wrapper], [data-redactor--modal], .MuiPopover-root, .MuiModal-root'
+  '[data-redactor--wrapper], [data-redactor--modal], .MuiPopover-root, .MuiModal-root, .ML__keyboard'
 
 /** Count the paragraphs up to the caret using the same rules as the actual
  * split. An unfocused editor (e.g. after Tab) inserts after the last line. */

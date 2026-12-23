@@ -5,7 +5,9 @@ import {
 } from './react-utils/DOMProperty'
 import { RedactorComponentObject } from '../../../../../../RedactorComponent/interfaces'
 import { getRedactorComponentObjectFromHtmlNode } from '../../../../../../helpers/ReactFiber'
+import { unwrapPlayer } from '../../../../../../helpers/videoLink'
 import { EMPTY_VIDEO_PROPS, isEmptyVideoElement } from '../../../../../../helpers/emptyVideo'
+import { formulaFromElement } from '../../../../../../helpers/formula'
 import { EDITOR_ONLY_ATTRIBUTE } from '../../../../../../styles'
 import { ReactComponentTagName } from '../../../../HTMLEditor/interfaces'
 
@@ -13,9 +15,16 @@ import { ReactComponentTagName } from '../../../../HTMLEditor/interfaces'
  * Convert HTML Node to EditorComponentObject JSON
  */
 export const nodeToEditorComponentObject = (
-  node: NonNullable<Text | ChildNode>,
+  source: NonNullable<Text | ChildNode>,
   object?: RedactorComponentObject
 ): RedactorComponentObject | undefined => {
+  const node = unwrapPlayer(source) ?? source
+  const formula = formulaFromElement(node)
+
+  if (formula) {
+    return formula
+  }
+
   const content = object || {
     name: 'HtmlTag',
     component: 'HtmlTag',
@@ -180,6 +189,10 @@ export const nodeToEditorComponentObject = (
 
         case 'srcset':
           name = 'srcSet'
+          break
+
+        case 'referrerpolicy':
+          name = 'referrerPolicy'
           break
 
         case 'style':

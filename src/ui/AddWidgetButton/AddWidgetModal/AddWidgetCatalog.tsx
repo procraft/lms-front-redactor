@@ -13,6 +13,7 @@ import {
   EditorBlockRule,
   EditorBlockTable,
 } from './buttons/EditorBlockLesson'
+import { EditorBlockFormula } from './buttons/EditorBlockFormula'
 import { EditorBlockAccordionButton } from './buttons/EditorBlockAccordion'
 import { AddWidgetModalContext } from './Context'
 import { AddWidgetButtonButtonProps } from './buttons/interfaces'
@@ -139,6 +140,7 @@ export const AddWidgetCatalog: React.FC<AddWidgetCatalogProps> = ({
         <EditorBlockRule {...props} />
         <EditorBlockQuote {...props} />
         <EditorBlockTable {...props} />
+        <EditorBlockFormula {...props} />
         <AddImageWidgetButton {...props} />
         <AddVideoWidgetButton {...props} />
         {/* убрала возможность добавлять компонент Head, т.к. он добавлялся пустым */}

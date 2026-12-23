@@ -1,5 +1,7 @@
 import { createGlobalStyle } from 'styled-components'
 import { redactor2ComponentAttributes } from '../styles'
+import { CATALOG_VIDEO_PROP } from '../helpers/emptyVideo'
+import { FORMULA_PROP } from '../helpers/formula'
 import { HIDDEN_NODE_PROP } from '../helpers/hiddenNode'
 
 /**
@@ -11,6 +13,21 @@ import { HIDDEN_NODE_PROP } from '../helpers/hiddenNode'
  * hidden не трогаем: в правке узел скрыт так же, как у посетителя.
  */
 export const EditModeStyle = createGlobalStyle`
+  /* Рамка выделения строчного узла ниже дроби: в правке формула — блок в строке */
+  [${FORMULA_PROP}] {
+    display: inline-block;
+  }
+
+  /* Клик по проигрывателю выделяет блок, а не запускает ролик */
+  iframe[${CATALOG_VIDEO_PROP}] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #f1f5f9;
+    pointer-events: none;
+  }
+
   [${redactor2ComponentAttributes.component}][${HIDDEN_NODE_PROP}] {
     position: relative;
     opacity: 0.45;

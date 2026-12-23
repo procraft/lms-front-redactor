@@ -1,5 +1,6 @@
 import { RedactorComponentObject } from '../RedactorComponent/interfaces'
 import { InsertPlace } from '../hooks/useAddComponent/interfaces'
+import { isFormulaNode } from './formula'
 import { isLegacyGrid, isSectionNode } from './sectionLayout'
 
 type TreeObject = Readonly<RedactorComponentObject>
@@ -356,7 +357,7 @@ export function shouldPassSelectionToParent(
   object: TreeObject,
   parent: TreeObject | undefined
 ): boolean {
-  if (!parent || object.component !== 'HtmlTag') {
+  if (!parent || object.component !== 'HtmlTag' || isFormulaNode(object)) {
     return false
   }
 

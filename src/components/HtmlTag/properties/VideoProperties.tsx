@@ -3,11 +3,15 @@ import { TextField } from '@procraft/ui/dist/form/TextField'
 import { useUploader } from '../../../hooks/useUploader'
 import { useApplyFile } from '../../../hooks/useApplyFile'
 import { useOnChangeStyles } from '../../../hooks/useOnChangeStyles'
+import { getVideoLink, setVideoFile } from '../../../helpers/videoLink'
+import { updateKeepingSelection } from '../../../selection/keepSelection'
+import { editorSelectionStore } from '../../../selection/store'
+import { VideoLinkField } from './VideoLinkField'
 import { HtmlTagPropertiesProps } from './interfaces'
 import { PropertiesLayout } from './styles'
 
 /**
- * Свойства видео: файл и размеры
+ * Свойства видео: ссылка или файл и размеры
  */
 export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
   object,
@@ -23,23 +27,21 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
     onApplied: onSourcePicked,
   })
 
-  const setSrc = useCallback(
-    (url: string) =>
-      applyFile(() => ({
-        components: [
-          {
-            name: 'HtmlTag',
-            component: 'HtmlTag',
-            props: {
-              tag: 'source',
-              src: url,
-            },
-            components: [],
-          },
-        ],
-      })),
-    [applyFile]
+  /** Файл и проигрыватель — разные теги: после замены блок остаётся выделенным */
+  const applyVideo = useCallback(
+    (patch: ReturnType<typeof setVideoFile>) => {
+      const apply = () => applyFile(patch)
+
+      if (parentOps && editorSelectionStore.getSnapshot()?.object === object) {
+        updateKeepingSelection({ object, parentOps }, apply)
+      } else {
+        apply()
+      }
+    },
+    [applyFile, object, parentOps]
   )
+
+  const setSrc = useCallback((url: string) => applyVideo(setVideoFile(url)), [applyVideo])
 
   const { uploader } = useUploader({
     onUpload: setSrc,
@@ -50,6 +52,8 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
     },
   })
 
+  const link = getVideoLink(object)
+
   const { onChangeStyles } = useOnChangeStyles({
     object,
     updateObject,
@@ -57,6 +61,8 @@ export const VideoProperties: React.FC<HtmlTagPropertiesProps> = ({
 
   return (
     <PropertiesLayout className="video-properties">
+      <VideoLinkField key={link} link={link} onChange={applyVideo} />
+
       {uploader}
 
       <div className="controls">

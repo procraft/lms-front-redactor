@@ -29,6 +29,7 @@ import {
 import Grid from '@mui/material/Grid'
 import { ColorPalette, TextColorKind } from './ColorPalette'
 import { useCreateLinkButton } from './buttons/CreateLink'
+import { useFormulaButton } from './buttons/useFormulaButton'
 // import { useHTMLEditorModeButton } from './buttons/HTMLEditorMode'
 import { IconButton } from '@procraft/ui/dist/IconButton'
 // import { getReactFiber } from '../../../../../helpers/ReactFiber'
@@ -173,6 +174,8 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
     hasSelection,
     selection,
   })
+
+  const formulaButton = useFormulaButton(contentEditableContainer, hasSelection)
 
   // const HTMLEditorModeButton = useHTMLEditorModeButton({
   //   hasSelection,
@@ -403,6 +406,7 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
         icon: <FormatIndentIncreaseIcon />,
       },
       createLinkButton,
+      ...(formulaButton ? [formulaButton] : []),
       // HTMLEditorModeButton,
       {
         name: 'selectAll',
@@ -454,6 +458,7 @@ export const ContentEditorToolbar: React.FC<ContentEditorToolbarProps> = (
   }, [
     closestInSelection,
     createLinkButton,
+    formulaButton,
     hasSelection,
     insertTableCell,
     insertTableRow,
